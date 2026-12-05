@@ -89,6 +89,58 @@ Ayrıntı ve gerekçeler: `docs/SECURITY.md`.
 | V30 | **`.env` dosyasını ajan oluşturmaz, okumaz, içeriğini göstermez ve değiştirmez.** Kullanıcı `.env`'yi `.env.example`'dan elle oluşturup doldurur. Ajan yalnızca hatırlatır ve `.env.example`'a bakarak doldurulacak değişkenleri listeler. Bir değişkenin tanımlı olup olmadığı gerekirse yalnızca "tanımlı / tanımsız" bilgisini veren kodla kontrol edilir; değer asla gösterilmez. MySQL şifresi komuta yazılmaz, terminalde şifre soran komut önerilmez; şifre gerektiren işlemler kullanıcıya MySQL Workbench'te veya kendi PowerShell penceresinde adım adım anlatılır ya da şifreyi `.env`'den okuyan `sequelize-cli` komutları kullanılır. | Kullanıcı kararı (20 Kasım 2026). Gizli bilgi sızıntısını önlemek. |
 | V31 | `npm audit`'te **8 moderate** açık var (`glob`, `minimatch`, `uuid`). Kaynakları geliştirme araçları (`sequelize-cli`, `nodemon`) ve `sequelize`'ın alt bağımlılığıdır. `npm audit fix --force` **uygulanmadı**, çünkü paketleri uyumsuz eski sürümlere düşürüyor (sequelize 3.30.0 gibi). Bilinen risk olarak kabul edildi. Sunum öncesi (TASKS 12.3) ve Aşama 3'te yeniden kontrol edilir. Yeni bir **high** veya **critical** açık çıkarsa ajan kullanıcıya bildirir. | Kullanıcı kararı (20 Kasım 2026). Uyumluluk, riskin düşük olması (araçlar production'a girmiyor). |
 | V32 | Sunucu yalnızca **`127.0.0.1`** üzerinden dinler (`app.listen(PORT, '127.0.0.1', ...)`). Aynı ağdaki başka cihazlar erişemez. Sunum aynı bilgisayardan yapılacağı için telefon veya başka cihazdan erişim gerekmez. | Kullanıcı kararı (21 Kasım 2026). Geliştirme sunucusunun ağa açılmaması. |
+| V33 | **Bütün Git işlemlerini (add, commit, push, branch) kullanıcı kendi PowerShell penceresinden yapar.** Ajan git komutu çalıştırmaya çalışmaz (yalnızca salt okuma gerekirse `git status` gibi bir komut çalıştırabilir, ancak `.git` klasörüne yazma yapan hiçbir komut çalıştırılmaz). Ajan her test edilmiş adımın sonunda yalnızca **önerdiği commit mesajını** yazar. Bu karar V27'nin "ajan yerel commit yapar" kısmının yerine geçer. | Kullanıcı kararı (5 Aralık 2026). Korumalı ortam `.git` klasörüne yazmaya izin vermiyor (0.7'de `HEAD.lock` izin hatası). |
+
+## 5 Aralık 2026 yeniden planlaması (KESİN — kullanıcı kararı)
+
+> **Bu bölümdeki kararlar eski kararlarla çelişirse YENİLERİ GEÇERLİDİR.** Eski satırlar tarihçe için silinmedi; aşağıdaki "Geçersiz kılınanlar" tablosu hangilerinin etkilendiğini gösterir.
+
+| # | Karar |
+|---|---|
+| V34 | **Süre ve takvim:** 2,5 hafta, haftada 3 gün, günde yaklaşık 3 saat (toplam 8 çalışma günü). Sunum **28 Aralık haftasında**. V25'in 6 haftalık planı geçersizdir. |
+| V35 | **Aşama 1 kapsamı (yalnızca bunlar):** kayıt/giriş/çıkış; profil (ad-soyad, şifre); ana sayfa (duyurular, galeri, SSS); footer'da ziyaretçi sayacı, çevrimiçi sayısı ve site haritası linki; tema (LocalStorage); site haritası (`/site-haritasi`, `/sitemap.xml`); platform duyuruları (admin ekler, slug'lı sayfa); galeri (admin yükler, ızgara, tam ekran büyütme, ileri-geri butonları ve klavye okları); SSS (admin ekler, ana sayfada açılır-kapanır); Soru-Cevap (SSS'den ayrı; giriş yapan soru sorar ve cevap yazar, kendi sorusunu/cevabını siler, admin uygunsuz olanı siler, ziyaretçi yalnızca okur; sorular slug'lı); admin paneli (istatistikler, kullanıcı aktif/pasif, çevrimiçi listesi, duyuru/galeri/SSS/soru-cevap yönetimi); çalışma alanı (oluştur, slug, e-postayla üye ekle, 3 rol); görevler (oluştur, dropdown ile kişiye ata, zorluk, son tarih, Atandı → Devam Ediyor → Tamamlandı, süresi geçene "Gecikti" etiketi); puan ve puan sıralaması. **Zaman kalırsa:** dashboard, aylık takvim. **Gerisi Aşama 2.** |
+| V36 | **Teknoloji değişti:** Node.js + Express; MySQL + Sequelize; **EJS** (partial, include, `res.locals` middleware'i) + Bootstrap 5; **express-session** (session'da yalnızca `userId`, rol, ad); **csurf**; bcryptjs (async/await); cookie-parser, multer, slugify, express-validator, helmet, express-rate-limit. **Kaldırılacak:** `jsonwebtoken`, `csrf-csrf`, `sequelize-cli`. **Kurulacak:** `express-session`, `csurf`, `ejs`. Klasör yapısı **MVC**: `models`, `controllers`, `routes`, `views`. Ayrı JSON API yoktur; sayfa rotaları vardır (GET sayfa, POST form işlemi). `cors` paketinin akıbeti 1. günde kullanıcı onayıyla belirlenir (aynı origin ve sunucu taraflı sayfa olduğu için gerekmeyebilir). |
+| V37 | **Şema yönetimi: `sync({ alter: true })`.** Tablolar migration dosyasıyla değil, modellerden oluşturulur. `sync` sunucu açılışında **çalışmaz**; ayrı komutla çalışır: `npm run db:sync`. Demo veri `bulkCreate` ile: `npm run db:seed`. Hoca derste `sync({ alter: true })` gösterdi. *Uyarı:* `alter: true` MySQL'de her çalışmada tabloyu değiştirir; veri kaybı riski olabilir ve UNIQUE indeksleri çoğaltabilir. Bu yüzden yalnızca geliştirmede ve elle çalıştırılır. |
+| V38 | **Bilinen risk (csurf):** `csurf` paketi artık güncellenmiyor (bakımı bırakıldı, deprecated). Kullanıcı bilerek seçti. Önlem: yalnızca `csurf` ile birlikte `sameSite: 'lax'` session cookie'si kullanılır, sunumdan önce (12.3 yerine son kontrol oturumunda) `npm audit` ile yeniden bakılır. Kurulumda çıkan uyarılar V31 gibi kaydedilir. |
+| V39 | **Hoca kriterleri düzeltmesi:** Resmî kriter listesi 10 maddedir (Site Map, Ziyaretçi Sayacı, Online Kullanıcı, Duyuru-Haber, Resim Galerisi, Admin Panel ve Yetkilendirme, CSRF, Slugify, Tasarım-Düzen-Emek, Soru-Cevap). `AGENTS.md`'deki "ek teknik isterler" (Migration, token vb.) eski bir varsayımdı, kaldırıldı. **"Token isteri CSRF token'ı ile karşılanıyor"**; oturum session ile tutulur. |
+| V40 | **Yetki:** 3 platform rolü: ziyaretçi (girişsiz), kullanıcı, admin. `isAuth` middleware'i: giriş yoksa `/giris?url=<adres>`; girişten sonra o adrese dönülür, **yalnızca `/` ile başlayan ve `//` ile başlamayan adresler** kabul edilir (open redirect koruması). Çıkışta `session.destroy()`. Girişte 15 dakikada 10 deneme sınırı (`express-rate-limit`). Ajanın varsayımı: aynı sınır kayıt formuna da uygulanır; girişte oturum sabitlemeye karşı `session.regenerate()` kullanılır; `isAuth` her istekte `is_active` bilgisini veritabanından kontrol eder (pasif yapılan kullanıcı hemen düşer). |
+| V41 | **Veritabanı: 11 tablo** (`users`, `workspaces`, `workspace_members`, `tasks`, `announcements`, `gallery_images`, `faqs`, `questions`, `answers`, `user_sessions`, `visitor_logs`). `AUTO_INCREMENT` id, timestamps, model içinde `validate`, `association` ile ilişkiler, `ON UPDATE CASCADE`. **ON DELETE:** üyelikler ve görevler çalışma alanına `CASCADE`; duyuru, galeri, soru ve cevaplar kullanıcıya `CASCADE`; cevaplar soruya `CASCADE`; görevin atanan ve oluşturan kişisi `SET NULL`. Ajanın varsayımı: `workspace_members.user_id` ve `user_sessions.user_id` de kullanıcıya `CASCADE`. Ayrıntı: `DATABASE.md`. |
+| V42 | **Çalışma alanı rolleri:** `workspace_members.role` değerleri `kurucu`, `yonetici`, `uye`. `owner_id` yoktur; oluşturan kişi `kurucu` üye olur. Üye ekleme kurucu ve yöneticiye aittir; rol değiştirme kurucuya. Yardımcı yönetici ve `permissions` alanı yoktur. |
+| V43 | **Görev ve puan:** Durumlar `atandi` → `devam_ediyor` → `tamamlandi`. **"Gecikti" veritabanında saklanmaz**; son tarihi geçmiş ve tamamlanmamış görevlere sayfa gösterilirken etiket eklenir (zamanlanmış iş yok). Puan tablosu yoktur: tamamlanan görevlerin zorluğundan hesaplanır (Kolay 5, Orta 10, Zor 20, Çok Zor 30), çalışma alanı bazında toplanır. Gecikme cezası, mazeret, havuz ve tekrar ceza Aşama 2'dedir. Geç tamamlanan görev de puan verir. |
+| V44 | **Soft delete kalktı** (`paranoid` yok, `deleted_at` yok). Kullanıcı silinmez, admin tarafından pasifleştirilir. Hesap silme Aşama 2. |
+| V45 | **Çevrimiçi takibi:** `user_sessions` tablosunda ziyaretçi başına tek satır (`visitor_id`) tutulur; her **sayfa isteğinde** `last_seen_at` güncellenir (statik dosyalar ve yüklemeler hariç). Son 5 dakikada görülenler çevrimiçidir; `user_id` doluysa üye, boşsa misafirdir. Ayrı heartbeat isteği yoktur. Ziyaretçi sayacı `visitor_logs` ile (günde bir kez, V2) aynen kalır. |
+| V46 | **Arayüz:** işlem sonrası toast mesajları (session'da geçici mesaj, "flash"), boş listelerde yönlendiren mesajlar, tek ana renk ve tutarlı başlıklar, her sayfa telefonda da düzgün. |
+| V47 | **Çalışma düzeni:** Ayrı bir "son gün" yok. Her gün, o günün özelliği için örnek veri `seed` dosyasına eklenir. Sunumdan önce son kontrol ve prova için kısa bir oturum yapılır. Bir günün işi erken biterse **kullanıcı onayıyla** sonraki günün işine geçilir. Her günün sonunda ajan o gün yazılan kodu dosya dosya, basit Türkçeyle anlatır ve `docs/SUNUM_NOTLARI.md`'ye "olası hoca soruları ve cevapları" ekler. Commit mesajını ajan önerir, git işlemlerini kullanıcı yapar (V33). |
+| V48 | **Yüklemeler:** Yalnızca admin yükler: galeri görselleri ve duyuru görselleri; hepsi herkese açıktır (`uploads/public/gallery`, `uploads/public/announcements`). Profil fotoğrafı, çalışma alanı kapağı ve görev eki yoktur; `uploads/private` kullanılmaz. Multer `memoryStorage` ve magic bytes kontrolü (G6) aynen geçerlidir. |
+| V49 | **Seed parolaları:** Seed dosyasındaki şifreler koda düz metin yazılmaz; admin parolası `.env` içindeki `ADMIN_PASSWORD`'dan okunur. `.env.example` kullanıcının `.env` yapısıyla birebir aynı tutuldu (`SESSION_SECRET` eklendi, `JWT_EXPIRES_IN` ve `CSRF_SECRET` silindi). Demo kullanıcılar için aynı ortam değişkeni mi yoksa isteğe bağlı ayrı bir değişken mi kullanılacağı Gün 1.9'da `seed.js` yazılırken netleştirilir. |
+
+### Geçersiz kılınan veya değişen eski kararlar
+
+| Eski karar | Durum |
+|---|---|
+| K3, K4, K5, K10, K11, K12 | K3 (Aşama 2-3 sunumdan sonra) ve K11, K12 (SSS, hibrit ana sayfa) geçerli. K4 (takvim) ve K17 (dashboard) → "zaman kalırsa". K5 (görev filtreleri) ve K10 (bildirim) → **kapsam dışı** (Aşama 2) |
+| K6, K7 | **V43 ile değişti** (ceza ve mazeret yok; puan zorluktan hesaplanır, çalışma alanına özel) |
+| K8, K9, K13, K16 | **Kapsam dışı** (davet kodu/bağlantı/talep, ayrılma-devir, çalışma alanı türü, görev havuzu). Üyelik e-posta ile eklemeyle olur |
+| K14 | **V42:** 4 rol yerine 3 rol (`kurucu`, `yonetici`, `uye`) |
+| K15 | **V43:** `kabul_edildi` ve `iptal` durumları kalktı; "gecikti" etiket olarak hesaplanır |
+| T2 (Code First + Migration) | **V37:** migration yok, `sync({alter:true})` |
+| T4 (JWT) | **V36, V39:** JWT yok, session + CSRF token |
+| T6, T7 | Geçerli (helmet, rate limit, express-validator, multer, slugify) |
+| G2, G4, G6, G7, G8 | Geçerli (G4: EJS `<%= %>` otomatik escape ile) |
+| G1 | Geçerli |
+| G3 | Yalnızca giriş/kayıt (15 dk 10) ve dosya yükleme (dakikada 10) kaldı; davet ve heartbeat sınırları kalktı |
+| G5 (`csrf-csrf`, `visitor_id`) | **Geçersiz**; V36, V38 |
+| V1, V2, V4, V18, V23 | Geçerli |
+| V3, V14, V10, V11 | **V45** ve V43 ile değişti (heartbeat ve zamanlanmış iş yok) |
+| V5, V6, V12, V20 | **V42** ile değişti |
+| V7 | **V44:** soft delete yok |
+| V8, V9, V16 | Kapsam dışı (ceza, mazeret, bonus yok) |
+| V13, V24 (FullCalendar) | Yalnızca takvim yapılırsa geçerli; Bootstrap ve Bootstrap Icons CDN'i geçerli |
+| V17 (CommonJS) | Geçerli |
+| V19 | **Değişti:** tek Express sunucusu geçerli, ama `uploads/private` yok (V48), sayfalar EJS ile sunucuda üretilir |
+| V21, V22 | Kapsam dışı (admin çalışma alanı moderasyonu ve hesap silme yok) |
+| V25 | **V34** ile değişti |
+| V26, V27, V28, V29, V30, V31, V32, V33 | Geçerli (V27'nin commit kısmı V33 ile değişmişti) |
 
 ## Kayıp kayıtlar
 İlk tasarım konuşmasında bazı soruların yalnızca cevapları korundu: Soru 1 "C + ek düşünce", Soru 2 "2", sonra "3", "yeterli", "3-4", "yeterli", "3". Soru metinleri elde olmadığı için bu cevaplar yorumlanmamalı ve sorular tahmin edilmemelidir.

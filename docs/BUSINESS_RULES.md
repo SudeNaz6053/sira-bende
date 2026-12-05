@@ -1,100 +1,90 @@
 # BUSINESS RULES — Sıra Bende
 
-İş kuralları `server/services` içinde uygulanır. Bütün kontroller backend'de yapılır.
+> **Güncelleme (5 Aralık 2026, V34-V49):** Kurallar yeni kapsama göre yeniden yazıldı. Yardımcı yönetici, davet, katılım talebi, bildirim, ceza, mazeret, havuz ve puan hareket defteri kuralları geçersizdir (Aşama 2). İş kuralları controller ve model `validate` içinde, **sunucuda** uygulanır.
 
-## 1. Yetki matrisi (çalışma alanı)
+## 1. Yetki matrisi
 
-Sütunlar: **K** = Kurucu (`workspaces.owner_id`), **Y** = Yönetici, **YY** = Yardımcı Yönetici (yalnızca ilgili `permissions` anahtarı `true` ise), **Ü** = Üye.
+**Platform seviyesi**
 
-| İşlem | K | Y | YY | Ü |
-|---|---|---|---|---|
-| Çalışma alanını görüntüleme | ✓ | ✓ | ✓ | ✓ |
-| Çalışma alanını düzenleme (ad, açıklama, kapak) | ✓ | ✓ | — | — |
-| Arşivleme ve silme | ✓ | — | — | — |
-| Sahiplik devri | ✓ | — | — | — |
-| Yönetici atama veya yöneticiyi düşürme | ✓ | — | — | — |
-| Yardımcı yönetici atama ve yetkilerini düzenleme | ✓ | ✓ | — | — |
-| Davet kodu veya bağlantısı oluşturma ve iptal etme | ✓ | ✓ | manage_members | — |
-| Katılım talebini onaylama veya reddetme | ✓ | ✓ | manage_members | — |
-| Üye çıkarma (yalnızca kendinden düşük roldekileri) | ✓ | ✓ | manage_members | — |
-| Görev oluşturma, düzenleme, atama ve iptal | ✓ | ✓ | manage_tasks | — |
-| Görev havuzundan görev alma | ✓ | ✓ | ✓ | ✓ |
-| Kendine atanan görevi kabul etme, reddetme ve ilerletme | ✓ | ✓ | ✓ | ✓ |
-| Yorum yazma; kendi yorumunu düzenleme ve silme | ✓ | ✓ | ✓ | ✓ |
-| Başkasının yorumunu silme (moderasyon) | ✓ | ✓ | manage_content | — |
-| Çalışma alanı duyurusu oluşturma, düzenleme ve silme | ✓ | ✓ | manage_content | — |
-| Galeriye görsel yükleme; kendi görselini silme | ✓ | ✓ | ✓ | ✓ |
-| Başkasının görselini silme | ✓ | ✓ | manage_content | — |
-| Soru sorma ve cevap verme | ✓ | ✓ | ✓ | ✓ |
-| Kabul edilen cevabı işaretleme | soru sahibi + ✓ | ✓ | manage_content | soru sahibiyse |
-| Mazeret inceleme | ✓ | ✓ | review_excuses | — |
-| Puan sıralamasını görme | ✓ | ✓ | ✓ | ✓ |
-| Üyelikten ayrılma | sahiplik devri olmadan ✗ | ✓ | ✓ | ✓ |
+| İşlem | Ziyaretçi | Kullanıcı | Admin |
+|---|:-:|:-:|:-:|
+| Ana sayfa, duyuru, galeri, SSS, soru-cevap okuma, site haritası | ✓ | ✓ | ✓ |
+| Kayıt ve giriş | ✓ | — | — |
+| Profil, şifre değiştirme | — | ✓ | ✓ |
+| Soru sorma ve cevap yazma | — | ✓ | ✓ |
+| Kendi soru ve cevabını silme | — | ✓ | ✓ |
+| Başkasının soru/cevabını silme (moderasyon) | — | — | ✓ |
+| Duyuru, galeri ve SSS yönetimi | — | — | ✓ |
+| Kullanıcıyı aktif/pasif yapma | — | — | ✓ (kendisi hariç) |
+| İstatistik ve çevrimiçi listesi | — | — | ✓ |
+| Çalışma alanı oluşturma | — | ✓ | ✓ |
 
-- **Admin'in çalışma alanlarına erişimi:** Sistem Yöneticisi, moderasyon amacıyla çalışma alanlarını ve içeriklerini görebilir; uygunsuz içeriği silebilir, çalışma alanını pasifleştirebilir. Görev atama veya puan işlemi yapamaz.
-- **Arşivlenmiş çalışma alanı:** Salt okunurdur. Yeni görev, duyuru veya yükleme yapılamaz ve zamanlanmış iş bu alanı atlar.
+**Çalışma alanı seviyesi** (K = Kurucu, Y = Yönetici, Ü = Üye)
 
-## 2. Görev durum makinesi
+| İşlem | K | Y | Ü |
+|---|:-:|:-:|:-:|
+| Alanı, üyeleri, görevleri ve sıralamayı görüntüleme | ✓ | ✓ | ✓ |
+| E-postayla üye ekleme | ✓ | ✓ | — |
+| Üye rolünü değiştirme (`yonetici` ↔ `uye`) | ✓ | — | — |
+| Görev oluşturma, düzenleme ve silme | ✓ | ✓ | — |
+| Görevi bir üyeye atama | ✓ | ✓ | — |
+| Kendine atanan görevin durumunu ilerletme | ✓ | ✓ | ✓ |
 
-| Mevcut durum | Geçebileceği durumlar | Kim yapar |
+- Admin, çalışma alanlarını **kullanıcı olarak** kullanır; üye değilse göremez (404). Admin için özel çalışma alanı moderasyonu yoktur.
+- Üye olmayan kişi çalışma alanına erişirse **404**, yetkisi yetmeyen üye **403** alır (G8).
+- Alan başına tek `kurucu` vardır; kurucu oluşturan kişidir ve rolü değiştirilemez.
+
+## 2. Görev kuralları
+
+**Durumlar:** `atandi`, `devam_ediyor`, `tamamlandi`. Normal akış:
+
+| Mevcut durum | Sonraki durum | Kim yapar |
 |---|---|---|
-| `atandi` (atanmış kişisi var) | `kabul_edildi` | atanan kişi |
-| `atandi` (atanmış kişisi var) | ret → `atandi` + atanan kişi boşaltılır | atanan kişi (gerekçe zorunlu) |
-| `atandi` (havuz, atanmış kişisi yok) | `kabul_edildi` (üstlenme) | herhangi bir üye |
-| `kabul_edildi` | `devam_ediyor`, `tamamlandi` | atanan kişi |
+| `atandi` | `devam_ediyor` | atanan kişi |
 | `devam_ediyor` | `tamamlandi` | atanan kişi |
-| `gecikti` | `devam_ediyor`, `tamamlandi` | atanan kişi |
-| `atandi`, `kabul_edildi`, `devam_ediyor` | `gecikti` | sistem (zamanlanmış iş) |
-| `tamamlandi` ve `iptal` dışındaki her durum | `iptal` | yönetici veya yetkili kişi |
+| `tamamlandi` | (son durum) | — |
 
-`tamamlandi` ve `iptal` son durumlardır; bu durumlardan çıkılmaz.
+- **Durum body'den gelmez.** Rota yalnızca "bir sonraki adıma geç" der; sunucu mevcut duruma bakıp geçişi belirler. Atlama (örn. `atandi → tamamlandi`) ve geri dönüş yoktur.
+- **Atama:** Görev, çalışma alanının üyesi olan birine atanır (dropdown yalnızca alanın üyelerini listeler; sunucu da doğrular). Görev oluşturulurken atama zorunludur.
+- **Son tarih:** Zorunlu. Yeni görevde geçmiş tarih olamaz. Düzenlemede, görev zaten gecikmişse geçmiş tarih korunabilir.
+- **Gecikti:** Saklanmaz. `status != 'tamamlandi'` ve `due_date < şimdi` ise sayfada "Gecikti" etiketi gösterilir (V43).
+- **Tamamlanma:** Tamamlanınca `completed_at` yazılır. Geç tamamlanan görev de puan verir.
+- **Kişi silinir/pasifleşirse** görevde atanan kişi `SET NULL` olur; görev "atanmamış" görünür ve kurucu/yönetici yeniden atar. Kullanıcı normalde pasifleştirilir, silinmez.
+- **Alanlar:** başlık 2-150 karakter, açıklama en fazla 5000, zorluk enum (`kolay`, `orta`, `zor`, `cok_zor`).
 
-**Ek kurallar:**
-- Havuz görevi: `assignment_type = havuz`, `status = atandi`, `assigned_to_user_id = NULL`. Arayüzde "Havuzda" olarak gösterilir.
-- Doğrudan atanan görev reddedilirse `assigned_to_user_id` NULL yapılır, `rejection_reason` doldurulur, görevi oluşturan kişiye bildirim gider ve işlem geçmişine kayıt düşülür. Yönetici görevi yeniden atar veya havuza taşır.
-- Kabul edilince `accepted_at`, tamamlanınca `completed_at` yazılır.
-- Tarih değişikliği ve yeniden atama işlem geçmişine kaydedilir ve ilgili kişiye bildirim gider.
-- Yeni görev oluşturulurken `due_date` geçmiş bir tarih olamaz. `start_date` girilmişse `due_date` ondan önce olamaz.
+## 3. Puan kuralları
 
-## 3. Puan ve ceza kuralları
-
-- **Tamamlama:** Görev `tamamlandi` olunca atanan kişiye `type = tamamlama` kaydı yazılır (Kolay +5, Orta +10, Zor +20, Çok Zor +30).
-- **Geç tamamlama:** Ceza kesilmiş olsa bile normal tamamlama puanı verilir. Ceza silinmez. Görev, `completed_at > due_date` olduğu için arayüzde "geç tamamlandı" olarak gösterilir.
-- **Gecikme cezası:** Zamanlanmış iş uygular (-5 / -10 / -20 / -30). Ceza yalnızca atanmış kişisi olan ve `atandi`, `kabul_edildi` veya `devam_ediyor` durumundaki görevlere uygulanır. Hiç kabul edilmemiş ama reddedilmemiş doğrudan görev **kabul edilmiş sayılır** ve ceza alır.
-- **Havuzda kalan görev:** Gecikirse kimseye ceza kesilmez.
-- **Tekrar ceza yok:** `UNIQUE(task_id, user_id, type)` kuralı aynı gecikme için ikinci cezayı engeller.
-- **Mazeret:**
-  - Her ceza için yalnızca bir mazeret bildirilebilir (`penalty_excuses.point_transaction_id` UK).
-  - Kabul edilirse aynı transaction içinde `type = ceza_iptali` ve `points = +ceza` olan ters bir kayıt yazılır; `reverses_transaction_id` cezayı gösterir.
-  - Reddedilirse puan değişmez.
-  - İki durumda da kullanıcıya bildirim gider.
-- **İptal edilen görev:** Tamamlama puanı verilmez. Daha önce kesilmiş ceza otomatik geri alınmaz; mazeret yolu kullanılır.
-- **Sıralama:** `SUM(points)`, `workspace_id` ve `user_id` bazında hesaplanır. Çalışma alanından ayrılan üyenin kayıtları silinmez ama sıralamada gösterilmez.
-- **Zamanında tamamlama bonusu:** Aşama 1'de yok.
+- Puan **hesaplanır, saklanmaz** (V43): `status = 'tamamlandi'` görevler `assigned_to` ve `workspace_id` bazında toplanır.
+- Zorluk puanı: Kolay 5, Orta 10, Zor 20, Çok Zor 30.
+- Sıralama yalnızca o çalışma alanının üyeleri arasındadır, en yüksek puan başta; eşitlikte ad sırası.
+- Alanlar arasında ortak sıralama yoktur. Profilde alan bazlı puan özeti ve toplam gösterilir.
+- Ceza, mazeret ve bonus yoktur (Aşama 2).
 
 ## 4. Üyelik kuralları
 
-- **Davet kodu ile katılım:** Kod geçerli olmalıdır: iptal edilmemiş, süresi dolmamış ve `used_count < max_uses`. Katılım olunca `used_count` artırılır. Üye zaten üyeyse 409 döner.
-- **Katılım talebi:** Kullanıcı slug veya davet sayfası üzerinden talep gönderir. Aynı çalışma alanına aynı anda tek bekleyen talebi olabilir. Onaylanınca üyelik açılır; iki durumda da bildirim gider.
-- **Yeni üyenin rolü** her zaman `uye`'dir.
-- **Sahiplik devri:** Yalnızca mevcut bir üyeye yapılabilir. Transaction içinde `owner_id` değişir, yeni sahibin rolü `yonetici` olur. Eski sahip `yonetici` olarak kalır.
-- **Kurucunun ayrılması:** `owner_id` kendisi olduğu sürece ayrılamaz (409).
-- **Hesap silme:** Aktif bir çalışma alanının sahibi olan kullanıcı hesabını silemez (409).
+- Üye ekleme e-posta ile yapılır; e-posta kayıtlı ve aktif bir kullanıcıya ait olmalıdır. Aksi halde anlaşılır hata ("Bu e-posta ile kayıtlı kullanıcı bulunamadı."). *Not (G7):* bu mesaj kayıtlı e-postaları ortaya çıkarabilir; yalnızca kurucu ve yönetici görür, kabul edilmiş bir risktir.
+- Aynı kullanıcı aynı alana iki kez eklenemez (`UNIQUE(user_id, workspace_id)`; 409/uyarı mesajı).
+- Yeni üye `uye` olur. Rol değiştirme yalnızca kurucuya aittir; kurucunun kendi rolü değiştirilemez.
+- Üye çıkarma ve ayrılma Aşama 2'dedir.
 
-## 5. Bildirim tetikleyicileri
+## 5. İçerik kuralları
 
-| Olay | Alıcı |
-|---|---|
-| Görev atandı | atanan kişi |
-| Görev reddedildi | görevi oluşturan kişi |
-| Göreve yorum yazıldı | atanan kişi ve görevi oluşturan kişi (yorumu yazan hariç) |
-| Teslim tarihine 24 saatten az kaldı | atanan kişi (görev başına bir kez) |
-| Görev gecikti ve ceza uygulandı | atanan kişi |
-| Mazeret gönderildi | mazereti inceleyebilecek kişiler |
-| Mazeret sonuçlandı | mazereti gönderen kişi |
-| Katılım talebi geldi | yönetici ve yetkili kişiler |
-| Katılım talebi onaylandı veya reddedildi | talep sahibi |
-| Yeni çalışma alanı duyurusu | alan üyeleri (yayınlayan hariç) |
-| Rol değişti veya üyelikten çıkarıldı | ilgili üye |
-| Sahiplik devredildi | yeni sahip |
-| Sorusuna cevap geldi | soru sahibi |
+- **Duyuru:** yalnızca admin; başlık 2-150, içerik düz metin en fazla 5000; slug ilk başlıktan üretilir ve sabit kalır; `is_published = false` ise yalnızca admin panelinde görünür.
+- **Galeri:** yalnızca admin yükler; jpg/png/webp, en fazla 5 MB; magic bytes kontrolü zorunlu.
+- **SSS:** yalnızca admin; pasif kayıt ana sayfada görünmez; `sort_order` küçükten büyüğe.
+- **Soru:** giriş yapmış kullanıcı; başlık 2-150, içerik en fazla 5000, slug üretilir. Soruyu yalnızca sahibi siler (admin moderasyon olarak siler); soru silinince cevapları da silinir.
+- **Cevap:** giriş yapmış kullanıcı; içerik 1-5000. Cevabı yalnızca sahibi siler (admin moderasyon olarak siler).
+
+## 6. Hesap kuralları
+
+- Kayıt: ad, soyad (1-50), geçerli ve benzersiz e-posta, parola 8-64 karakter (en az bir harf ve rakam). Yeni kullanıcı rolü `user`'dır.
+- Admin hesabı seed ile oluşur (`ADMIN_EMAIL`, `ADMIN_PASSWORD`).
+- Pasif kullanıcı giriş yapamaz ve açık oturumu düşer. Admin kendini pasifleştiremez.
+- Şifre değiştirmek için mevcut şifre gerekir.
+- Profilde e-posta değişimi ve hesap silme Aşama 2'dedir.
+
+## 7. Sayaç kuralları
+
+- **Ziyaretçi sayacı:** Aynı `visitor_id` aynı gün bir kez sayılır. Toplam = farklı `visitor_id` sayısı; bugün = bugünün satırları.
+- **Çevrimiçi:** Son 5 dakikada `last_seen_at` güncellenmiş kayıtlar. `user_id` doluysa üye, boşsa misafir. Giriş yapıp çıkan aynı tarayıcı tek `visitor_id`'dir.
+- Statik dosya ve yükleme istekleri sayaçları etkilemez.

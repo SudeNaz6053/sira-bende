@@ -1,251 +1,177 @@
 # ARCHITECTURE — Sıra Bende
 
+> **Güncelleme (5 Aralık 2026, V34-V49):** Mimari, sunucu taraflı sayfa üreten **MVC** yapısına çevrildi (EJS + express-session + csurf). JWT, csrf-csrf, sequelize-cli, migration, JSON API ve ayrı `client/` klasörü geçersizdir.
+
 ## 0. Mevcut kod durumu
 
-> **Henüz kod yazılmadı; proje sıfırdan kurulacak.**
->
-> - Kullanıcıya kurulum adımları anlatıldı (Node.js, MySQL, paketler, klasörler, `app.js`, `.env`, `.gitignore`), ancak bunların yapıldığı ve çalıştığı **doğrulanmadı**.
-> - Dosya, klasör veya paket olduğu varsayılmamalıdır.
-> - Açık hata kaydı yoktur, çünkü henüz bir şey çalıştırılmadı.
-> - Hazır olan tek teknik çıktı, revize edilmiş ER diyagramıdır (`docs/DATABASE.md`).
+- **Yapıldı (Faz 0):** Git deposu, `.gitignore`, 16 paketlik ilk kurulum, `.env`, `server/app.js` (minimal: zorunlu değişken kontrolü, `GET /` test ucu, `127.0.0.1` dinleme) ve ilk commit.
+- **Henüz yok:** Veritabanı bağlantısı, model, controller, route, view, `public/`. Paket değişikliği (jsonwebtoken, csrf-csrf ve sequelize-cli kaldırma; express-session, csurf ve ejs kurma) **henüz yapılmadı**; 1. günde onayla yapılacak.
+- Dosya, klasör veya paket olduğu varsayılmamalıdır; doğrulanır.
 
 ## 1. Genel mimari
 
 ```
-Tarayıcı (HTML + Bootstrap 5 + Vanilla JS)
-   │  fetch('/api/...', { credentials: 'include', headers: { 'X-CSRF-Token': ... } })
+Tarayıcı (EJS ile üretilmiş HTML + Bootstrap 5 + az miktarda Vanilla JS)
+   │  GET: sayfa     POST: form (gizli _csrf alanı)
    ▼
-Express sunucusu (tek süreç, tek port)
-   ├─ Statik dosyalar: client/  (sayfalar, css, js, assets)
-   ├─ Herkese açık yüklemeler: uploads/public  → /uploads/public/...
-   ├─ Sayfa rotaları: /, /duyurular/:slug, /site-haritasi, /sitemap.xml ...
-   ├─ REST API: /api/*
-   │    helmet → cors → json/urlencoded → cookie-parser → visitorTracker
-   │    → rateLimiter → csrfProtection (state değiştiren isteklerde)
-   │    → authenticate → authorize (platform rolü / çalışma alanı rolü)
-   │    → validator → controller → service → Sequelize model
-   ├─ Zamanlanmış iş: jobs/taskScheduler.js (setInterval, 5 dakikada bir)
-   └─ errorHandler (merkezi)
-   ▼
-MySQL (sira_bende)
+Express sunucusu (tek süreç, 127.0.0.1:PORT)
+   helmet → cookie-parser → express-session → body okuyucular
+   → visitorTracker → res.locals middleware'i → csurf (session'dan sonra)
+   → routes → [isAuth / isAdmin / workspaceAccess] → validator → controller
+   → Sequelize model → MySQL (sira_bende)
+   ├─ Statik: /public (css, js, img) ve /uploads (uploads/public)
+   ├─ Görünümler: server/views (EJS)
+   └─ errorHandler (merkezi) + 404 sayfası
 ```
 
-- Frontend ve backend aynı origin'den sunulur. Bu sayede cookie ve CSRF ayarları basit kalır, CORS yalnızca geliştirme için tanımlanır.
-- Sayfalar statik HTML'dir; veriler JavaScript ile `/api` üzerinden çekilir. Slug'lı sayfalarda (`/duyurular/:slug` gibi) Express ilgili HTML şablon dosyasını döner, sayfadaki JavaScript adres çubuğundaki slug ile veriyi çeker.
+- Frontend ve backend tek sunucudur. Sayfalar sunucuda EJS ile üretilir, bu yüzden CORS gerekmez (`cors` paketinin kaldırılması 1. günde onaya sunulacak, V36).
+- Sunucu yalnızca `127.0.0.1` dinler (V32).
+- **Middleware sırası önemlidir:** `express-session` `csurf`'ten **önce** gelir; çünkü `csurf` gizli anahtarı session'da saklar.
 
-## 2. Katmanlar
+## 2. MVC katmanları
 
 | Katman | Klasör | Sorumluluk |
 |---|---|---|
-| Routes | `server/routes` | Adres + middleware zinciri + controller eşlemesi. İş kuralı içermez. |
-| Middleware | `server/middleware` | Kimlik doğrulama, yetkilendirme, CSRF, rate limit, ziyaretçi takibi, upload, doğrulama sonucu, hata yönetimi |
+| Model (M) | `server/models` | Sequelize modelleri, `validate` kuralları ve `index.js` içindeki ilişkiler |
+| View (V) | `server/views` | EJS şablonları: `layout`, `partials/`, sayfalar |
+| Controller (C) | `server/controllers` | İsteği alır, modeli kullanır, `res.render` veya `res.redirect` yapar. İş kuralları (yetki, durum geçişi, puan) küçük yardımcı fonksiyonlarla veya controller'da yazılır; ayrı bir `services` katmanı yoktur |
+| Routes | `server/routes` | Adres + middleware zinciri + controller eşlemesi. İş kuralı içermez |
+| Middleware | `server/middleware` | `isAuth`, `isAdmin`, `workspaceAccess`, `visitorTracker`, `locals`, `rateLimiters`, `upload`, `validate`, `errorHandler`, `csrf` |
 | Validators | `server/validators` | `express-validator` kural setleri |
-| Controllers | `server/controllers` | İsteği okur, servisi çağırır, standart formatta yanıt döner |
-| Services | `server/services` | İş kuralları (puan, ceza, durum geçişi, yetki hesabı). Transaction burada açılır. |
-| Models | `server/models` | Sequelize modelleri ve ilişkileri |
-| Migrations / Seeders | `server/migrations`, `server/seeders` | Şema ve demo verisi |
-| Jobs | `server/jobs` | Periyodik kontroller |
-| Config | `server/config` | Veritabanı ve ortam ayarları |
-| Utils | `server/utils` | `AppError`, `slug` üretici, yanıt yardımcıları, sabitler |
+| Utils | `server/utils` | `AppError`, `slug`, `flash`, `fileSignature` (magic bytes) |
+| Config | `server/config` | `database.js` (Sequelize örneği) |
+| Scripts | `server/scripts` | `sync.js` (`npm run db:sync`), `seed.js` (`npm run db:seed`) |
 
-## 3. Hedef klasör ve dosya ağacı
+## 3. Hedef klasör ağacı
 
-Durum etiketleri: **[YOK]** henüz oluşturulmadı. Kod yazılmadığı için şu an tüm dosyalar [YOK] durumundadır.
+Durum: **[VAR]** oluşturuldu, **[YOK]** henüz yok.
 
 ```
 sira-bende/
-├── .sequelizerc                    # sequelize-cli'ye server/ altındaki klasörleri gösterir
-├── .env                            # commit EDİLMEZ
-├── .env.example
-├── .gitignore
-├── package.json
-├── README.md
-├── docs/                           # proje hafızası (bu dokümanlar)
-├── client/
-│   ├── index.html                  # hibrit ana sayfa
-│   ├── pages/
-│   │   ├── login.html, register.html
-│   │   ├── dashboard.html, profile.html, notifications.html
-│   │   ├── workspaces.html          # çalışma alanlarım + oluştur + katıl
-│   │   ├── workspace.html           # 10 sekmeli iç sayfa (?w=slug)
-│   │   ├── task.html                # görev detayı (?id=)
-│   │   ├── announcements.html, announcement.html
-│   │   ├── question.html            # Q&A detayı
-│   │   ├── join.html                # davet bağlantısı karşılama (/katil/:code)
-│   │   ├── sitemap.html
-│   │   ├── admin/ (index.html, users.html, workspaces.html, announcements.html,
-│   │   │          faqs.html, gallery.html, moderation.html, stats.html)
-│   │   └── errors/ (403.html, 404.html, 500.html)
-│   ├── css/ (main.css, theme.css)
-│   ├── js/
-│   │   ├── api.js                  # fetch sarmalayıcı: CSRF header, JSON, hata yakalama
-│   │   ├── auth.js                 # oturum durumu, navbar
-│   │   ├── storage.js              # LocalStorage yardımcıları (sb_ önekli anahtarlar)
-│   │   ├── presence.js             # 60 sn heartbeat + footer sayaçları
-│   │   ├── notifications.js        # 30 sn okunmamış sayısı
-│   │   ├── ui.js                   # toast, boş liste, yükleniyor, escape
-│   │   ├── filters.js              # görev arama ve filtreleme
-│   │   ├── calendar.js             # FullCalendar entegrasyonu
-│   │   └── pages/                  # her sayfanın kendi JS dosyası
-│   └── assets/ (img/, icons/)
-├── server/
-│   ├── app.js                      # Express kurulumu, middleware sırası, listen
-│   ├── config/
-│   │   ├── config.js               # sequelize-cli için (dotenv okur)
-│   │   └── database.js             # uygulamanın Sequelize örneği
-│   ├── models/                     # index.js + 20 model (DATABASE.md)
-│   ├── migrations/
-│   ├── seeders/
-│   ├── controllers/
-│   ├── services/
-│   ├── routes/                     # index.js + modül başına route dosyası
-│   ├── middleware/
-│   │   ├── authenticate.js         # JWT cookie → req.user (+ oturum iptal kontrolü)
-│   │   ├── optionalAuth.js
-│   │   ├── requireAdmin.js
-│   │   ├── workspaceAccess.js      # üyelik + rol + yardımcı yönetici yetkisi
-│   │   ├── csrf.js
-│   │   ├── rateLimiters.js
-│   │   ├── visitorTracker.js
-│   │   ├── upload.js               # multer yapılandırmaları
-│   │   ├── validate.js             # express-validator sonuçlarını toplar
-│   │   └── errorHandler.js
-│   ├── validators/
-│   ├── jobs/taskScheduler.js
-│   └── utils/ (AppError.js, slug.js, response.js, constants.js)
-├── uploads/                        # commit EDİLMEZ
-│   ├── public/ (avatars/, announcements/, gallery/)
-│   └── private/ (workspace-covers/, workspace-gallery/, workspace-announcements/, task-attachments/)
-└── tests/                          # Aşama 3
+├── .env                      [VAR]  commit EDİLMEZ
+├── .env.example              [VAR]
+├── .gitignore                [VAR]
+├── package.json              [VAR]
+├── README.md                 [YOK]
+├── docs/                     [VAR]  proje hafızası + SUNUM_NOTLARI.md
+├── public/                   [YOK]  statik dosyalar
+│   ├── css/ (main.css)
+│   ├── js/ (theme.js, gallery.js, ...)  satır içi script yok (CSP)
+│   └── img/
+├── uploads/                  [VAR]  commit EDİLMEZ
+│   └── public/ (gallery/, announcements/)
+└── server/
+    ├── app.js                [VAR]  minimal; session, EJS, csurf vb. sonra eklenecek
+    ├── config/database.js    [YOK]
+    ├── models/               [YOK]  index.js + 11 model
+    ├── controllers/          [YOK]
+    ├── routes/               [YOK]
+    ├── middleware/           [YOK]
+    ├── validators/           [YOK]
+    ├── utils/                [YOK]
+    ├── scripts/ (sync.js, seed.js)  [YOK]
+    └── views/                [YOK]
+        ├── layout, partials/ (head, navbar, footer, toast, ...)
+        ├── pages: index, giris, kayit, profil, duyurular, galeri, sorular, ...
+        ├── admin/
+        └── errors/ (403, 404, 500)
 ```
 
-**Dosya erişimi:**
-- `uploads/public` statik olarak sunulur.
-- `uploads/private` statik olarak sunulmaz. Bu dosyalar `GET /api/files/:type/:id` ile, üyelik kontrolünden geçtikten sonra gönderilir.
+**Silinecek (1. günde, onayla):** eski planın boş klasörleri `client/` (tamamı), `server/services`, `server/jobs`, `server/migrations`, `server/seeders`, dosya `.sequelizerc` ve `uploads/private`, `uploads/public/avatars`. İçlerinde yalnızca `.gitkeep` veya hiçbir şey var.
 
-### `.sequelizerc`
-
-```js
-const path = require('path');
-module.exports = {
-  config: path.resolve('server', 'config', 'config.js'),
-  'models-path': path.resolve('server', 'models'),
-  'migrations-path': path.resolve('server', 'migrations'),
-  'seeders-path': path.resolve('server', 'seeders'),
-};
-```
+Not: `server/app.js` bugün `public/` ve `views/` olmadan çalışır; EJS ve session eklenince genişler.
 
 ## 4. Paketler
 
-| Paket | Tür | Ne işe yarar |
-|---|---|---|
-| express | prod | HTTP sunucusu ve yönlendirme |
-| sequelize | prod | ORM: tabloları JS sınıfı olarak kullanmak |
-| mysql2 | prod | Sequelize'ın MySQL sürücüsü |
-| dotenv | prod | `.env` dosyasını `process.env`'e yükler |
-| bcryptjs | prod | Şifre hash'leme ve karşılaştırma |
-| jsonwebtoken | prod | JWT üretme ve doğrulama |
-| cookie-parser | prod | Cookie'leri `req.cookies` içine okur |
-| cors | prod | Origin izinleri (geliştirmede) |
-| helmet | prod | Güvenlik HTTP başlıkları |
-| express-rate-limit | prod | Brute-force koruması |
-| csrf-csrf | prod | CSRF koruması (double-submit). Yapılandırma, **kurulan sürümün README'sine** göre yapılmalıdır; sürümler arasında API değişebiliyor. |
-| express-validator | prod | Girdi doğrulama ve temizleme |
-| multer | prod | `multipart/form-data` dosya yükleme |
-| slugify | prod | Başlıktan URL dostu adres üretme |
-| nodemon | dev | Dosya değişince sunucuyu yeniden başlatır |
-| sequelize-cli | dev | Migration ve seeder komutları. **Kullanıcıya verilen ilk paket listesinde yoktu; eklenmeli.** |
+**Kalan (14):**
 
-npm script'leri:
+| Paket | Ne işe yarar |
+|---|---|
+| express (5.x) | HTTP sunucusu, yönlendirme, `res.render` |
+| sequelize, mysql2 | ORM ve MySQL sürücüsü |
+| dotenv | `.env` dosyasını `process.env`'e yükler |
+| bcryptjs | Şifre hash'leme (async) |
+| cookie-parser | Cookie okuma (`visitor_id`) |
+| helmet | Güvenlik başlıkları (CSP dahil) |
+| express-rate-limit | Giriş/kayıt ve yükleme sınırı |
+| express-validator | Girdi doğrulama |
+| multer | Dosya yükleme (`memoryStorage`) |
+| slugify | Slug üretimi |
+| nodemon (dev) | Dosya değişince yeniden başlatır |
+| cors | **Karar bekliyor** (V36): büyük olasılıkla kaldırılacak |
 
+**Kurulacak (3):** `ejs` (şablon motoru), `express-session` (oturum), `csurf` (CSRF; **bakımı bırakılmış paket**, V38).
+**Kaldırılacak (3):** `jsonwebtoken`, `csrf-csrf`, `sequelize-cli` (dev).
+
+Paket kurma ve kaldırma kullanıcı onayı gerektirir; komutlar 1. günde gösterilecek.
+
+**npm script'leri (hedef):**
 ```json
 {
   "start": "node server/app.js",
   "dev": "nodemon server/app.js",
-  "db:migrate": "sequelize-cli db:migrate",
-  "db:undo": "sequelize-cli db:migrate:undo",
-  "db:seed": "sequelize-cli db:seed:all",
-  "db:reset": "sequelize-cli db:migrate:undo:all && sequelize-cli db:migrate && sequelize-cli db:seed:all"
+  "db:sync": "node server/scripts/sync.js",
+  "db:seed": "node server/scripts/seed.js"
 }
 ```
 
-## 5. Kimlik doğrulama akışı
+## 5. Oturum ve kimlik doğrulama akışı
 
-1. **Kayıt:** `bcryptjs` ile hash'lenir (salt rounds: 10). E-posta küçük harfe çevrilir ve benzersiz olmalıdır.
-2. **Giriş:**
-   - Şifre doğrulanır; hesap `is_active` olmalı ve silinmemiş olmalıdır.
-   - JWT üretilir: `{ sub: userId, role: platform_role, jti }`, süre `JWT_EXPIRES_IN` (varsayılan `1d`).
-   - `user_sessions` tablosuna `token_id = jti` ile bir kayıt yazılır.
-   - Token `token` adlı cookie'ye konur: `httpOnly`, `sameSite: 'lax'`, production'da `secure`, `maxAge` token süresiyle aynı.
-3. **`authenticate`:** Cookie'deki token doğrulanır, `jti` ile oturum bulunur. Oturum iptal edilmiş veya süresi dolmuşsa 401 döner. Kullanıcı pasifse 401 döner. Geçerliyse `req.user` doldurulur.
-4. **Çıkış:** Oturum kaydına `revoked_at` yazılır ve cookie temizlenir.
-5. **Şifre değişince** kullanıcının diğer oturumları iptal edilir.
+1. **Kayıt:** `bcryptjs` ile hash (salt rounds 10), e-posta küçük harfe çevrilir ve benzersizdir. Kayıttan sonra giriş sayfasına yönlendirilir.
+2. **Giriş:** E-posta ve parola doğrulanır; hesap `is_active` olmalıdır. Başarılıysa `req.session.regenerate()` ile yeni oturum açılır ve **yalnızca** `userId`, `role`, `name` yazılır (V36). `?url=` varsa (yalnızca `/` ile başlayan adres) oraya, yoksa `/` adresine yönlendirilir.
+3. **`isAuth`:** `req.session.userId` yoksa `/giris?url=<istenen adres>` yönlendirmesi yapar. Varsa kullanıcının hâlâ `is_active` olduğunu veritabanından doğrular; pasifse oturumu yok edip girişe yollar.
+4. **`isAdmin`:** `req.session.role === 'admin'` değilse **403**.
+5. **Çıkış:** `POST /cikis` → `req.session.destroy()` ve session cookie'si temizlenir.
+6. **Session deposu:** Varsayılan `MemoryStore`. Sunucu yeniden başlayınca (nodemon dahil) oturumlar düşer; geliştirme ve sunum için kabul edilmiştir. Sunum sırasında sunucu yeniden başlatılmaz.
+7. **Cookie:** `sid`, `httpOnly`, `sameSite: 'lax'`, `secure: COOKIE_SECURE === 'true'`, süre 1 gün. `SESSION_SECRET` zorunludur.
 
-## 6. CSRF akışı
+## 6. CSRF akışı (`csurf`)
 
-- `csrf-csrf` double-submit cookie yöntemiyle çalışır.
-- `GET /api/csrf-token` token döner; frontend `api.js` bu token'ı saklar.
-- Bütün POST, PUT, PATCH ve DELETE isteklerine `X-CSRF-Token` header'ı eklenir.
-- Token yoksa veya geçersizse sunucu **403** döner (bu sunumda gösterilecek).
-- Giriş ve kayıt formları da CSRF korumalıdır. Giriş yapmamış ziyaretçi de token alabilir.
-- Multer kullanan isteklerde token header'da gönderilir.
+- `csurf`, `express-session`'dan **sonra** kurulur; gizli anahtar session'dadır.
+- Controller, şablona `csrfToken` verir (`res.locals.csrfToken = req.csrfToken()`); her formda `<input type="hidden" name="_csrf" value="<%= csrfToken %>">` bulunur.
+- Token yoksa veya yanlışsa sunucu **403** döner (sunumda gösterilecek).
+- **Multipart formlar:** multer gövdeyi `csurf`'ten önce çözmelidir; bu yüzden yükleme rotalarında sıra `isAuth/isAdmin → upload → csurf → validator → controller` olur. Genel `csurf` middleware'i multipart istekleri atlar, rota içindeki `csurf` onları kontrol eder. Yeni bir yükleme rotası yazılırken bu sıranın izlendiği kontrol listesinde (`SECURITY.md` §17) vardır.
 
-## 7. Ziyaretçi ve çevrimiçi takibi
+## 7. Ziyaretçi ve çevrimiçi takibi (V45)
 
-- **`visitorTracker` middleware'i** sayfa isteklerinde çalışır; API ve statik dosya isteklerinde çalışmaz.
-  - `visitor_id` cookie'si yoksa `crypto.randomUUID()` ile üretir (1 yıllık, httpOnly).
-  - `visitor_logs` tablosuna `(visitor_id, visit_date)` kaydını upsert eder. Aynı gün ikinci kez sayılmaz.
-- **Heartbeat:** `presence.js` her 60 saniyede `POST /api/presence/heartbeat` gönderir. Sunucu `user_sessions.last_seen_at` alanını günceller.
-  - Misafir için `user_id` boş olan ve `visitor_id` ile tanınan bir kayıt kullanılır.
-  - Giriş yapmış kullanıcı için oturum kaydı kullanılır.
-- **Çevrimiçi sayısı:** Son 5 dakikada `last_seen_at` alanı güncellenmiş benzersiz `visitor_id` sayısıdır. Üye ve misafir olarak ayrı ayrı da gösterilir.
-- **Herkese açık uç:** `GET /api/stats/public` → `{ todayVisitors, totalVisitors, onlineTotal, onlineMembers, onlineGuests }`.
+`visitorTracker` middleware'i yalnızca sayfa isteklerinde çalışır (`/public`, `/uploads` ve `favicon` hariç):
+1. `visitor_id` cookie'si yoksa `crypto.randomUUID()` ile üretir (1 yıl, `httpOnly`, `sameSite: 'lax'`).
+2. `visitor_logs`'a `(visitor_id, bugünün tarihi)` kaydı atar; aynı gün ikinci kez eklenmez (`findOrCreate`).
+3. `user_sessions`'ta bu `visitor_id`'nin satırını bulur veya oluşturur; `last_seen_at`'i şimdi yapar ve `user_id`'yi (girişliyse) yazar.
 
-## 8. Zamanlanmış iş (`server/jobs/taskScheduler.js`)
+`res.locals` middleware'i her sayfa için şunları hazırlar: `currentUser`, `flash` (toast mesajı), `csrfToken`, `stats` (bugünkü ziyaretçi, toplam ziyaretçi, çevrimiçi toplam/üye/misafir). Çevrimiçi = `last_seen_at` son 5 dakikada.
 
-- Sunucu açılınca bir kez, sonra her 5 dakikada bir `setInterval` ile çalışır. Ek paket gerekmez.
-- **Gecikme kontrolü:** `due_date < now` olan ve durumu `atandi` (atanmış kişisi olan), `kabul_edildi` veya `devam_ediyor` olan görevler:
-  - Durumları `gecikti` yapılır.
-  - Atanan kişiye ceza kaydı yazılır. `UNIQUE(task_id, user_id, type)` kuralı tekrar cezayı engeller.
-  - İşlem geçmişine kayıt düşülür ve bildirim gönderilir.
-- **Havuz görevi:** Havuzdaki görev kimse almadan gecikirse `gecikti` olur ama ceza kesilmez.
-- **Yaklaşan teslim:** Son teslim tarihine 24 saatten az kalmış görevler için "teslim yaklaşıyor" bildirimi gönderilir; aynı görev için ikinci bildirim gönderilmez.
-- **Güvenli tekrar:** Her işlem tekrar çalıştırılsa bile aynı sonucu verecek şekilde yazılır. Sunucu yeniden başlarsa sorun çıkmaz.
+## 8. Önemli teknik ayrıntılar
 
-## 9. Önemli teknik ayrıntılar
+- **Express 5:** async hatalar `errorHandler`'a otomatik ulaşır. Joker rota yazmak yerine en sonda `app.use(...)` ile 404 yakalanır.
+- **Flash (toast):** `req.session.flash = { type, message }` yazılır; `res.locals` middleware'i onu şablona taşır ve session'dan siler.
+- **EJS:** Kullanıcı verisi **yalnızca** `<%= %>` (escape'li) ile yazılır; `<%- %>` yalnızca güvenli, sabit parçalar (partial include) için kullanılır.
+- **Slug:** `slugify(text, { lower: true, strict: true, locale: 'tr' })`; çakışmada `-2`, `-3`. Başlık değişse slug sabit kalır. Duyuru, çalışma alanı ve soru slug'ları benzersizdir.
+- **Puan:** Tamamlanan görevlerin zorluğundan hesaplanır (V43); tablo yoktur.
+- **Gecikti:** Sayfa gösterilirken hesaplanır (`status != 'tamamlandi' && dueDate < now`).
+- **Saat dilimi:** `Europe/Istanbul`, Sequelize `timezone: '+03:00'`.
+- **Multer:** Görseller jpeg, png, webp; en fazla 5 MB; `memoryStorage`; magic bytes kontrolü; rastgele dosya adı.
+- **Helmet CSP:** Yalnızca kendi origin'imiz ve Bootstrap/Bootstrap Icons CDN'leri. Satır içi script ve `onclick=` kullanılmaz.
 
-- **Saat dilimi:** Uygulama Europe/Istanbul saatini kullanır. Sequelize'da `timezone: '+03:00'` ayarlanır, arayüzde tarihler `tr-TR` formatında gösterilir.
-- **Görev havuzunda yarış durumu:** Üstlenme işlemi koşullu bir update ile yapılır:
-  `UPDATE tasks SET assigned_to_user_id = :uid, status = 'kabul_edildi', accepted_at = NOW() WHERE id = :id AND assigned_to_user_id IS NULL AND assignment_type = 'havuz' AND status = 'atandi'`.
-  Etkilenen satır sayısı 0 ise "Bu görev başkası tarafından alındı" hatası (409) döner.
-- **Transaction:** Görev tamamlama ile puan kaydı, mazeret kabulü ile ters kayıt ve sahiplik devri tek transaction içinde yapılır.
-- **Slug:**
-  - `utils/slug.js` metni `slugify(text, { lower: true, strict: true, locale: 'tr' })` ile dönüştürür.
-  - Slug zaten varsa sonuna `-2`, `-3` eklenir. Silinmiş kayıtların slug'ları da kontrol edilir.
-  - Başlık değişse bile slug sabit kalır, böylece paylaşılmış linkler kırılmaz.
-- **Multer sınırları:**
-  - Görseller: jpeg, png ve webp, en fazla 5 MB.
-  - Görev ekleri: görseller + pdf, docx, xlsx, txt, zip, en fazla 10 MB.
-  - Dosya adı rastgele üretilir; orijinal ad veritabanında saklanır.
-- **Rate limit:** Giriş ve kayıt için 15 dakikada 10 deneme; genel API için dakikada 300 istek.
-- **Helmet CSP:** Kullanılan CDN'lere (Bootstrap, Bootstrap Icons, FullCalendar) izin verilmelidir; yoksa sayfalar yüklenmez.
-
-## 10. Açık hatalar ve bilinen sorunlar
+## 9. Açık hatalar ve bilinen sorunlar
 
 | # | Konu | Durum |
 |---|---|---|
-| — | Henüz kod yok, çalıştırılan bir şey yok | Kayıtlı hata yok |
-| R1 | `csrf-csrf` sürümleri arasında yapılandırma farkı var (ör. oturum kimliği fonksiyonu) | Kurulumda README'ye bakılarak doğrulanacak (risk) |
-| R2 | Windows'ta `mysql` komutunun terminalde tanınmama ihtimali (PATH) | Kurulum doğrulamasında kontrol edilecek (risk) |
-| R3 | `sequelize-cli` ilk paket listesinde yoktu | **Çözüldü** (20 Kasım 2026, adım 0.3): `sequelize-cli@6.6.5` devDependency olarak kuruldu |
-| R4 | Express 5 kullanılıyor (`express@5.3.0`); bu doküman başta Express 4 varsayımıyla yazıldı | Bilinen fark: async route ve middleware hataları `errorHandler`'a **otomatik** ulaşır. Joker yol sözdizimi değişti (`*` yerine adlandırılmış joker, ör. `/*splat`; 404 yedek rotası bu şekilde yazılacak, 2.1) |
-| R5 | `dotenv@18` yükleme sırasında konsola bilgi mesajı basabilir | **Çözüldü** (21 Kasım 2026, adım 0.6): `quiet: true` kullanıldı, konsola hiçbir mesaj basılmıyor |
+| R1 | `csrf-csrf` yapılandırma farkı | **Geçersiz** (paket kalkıyor) |
+| R2 | Windows'ta `mysql` komutunun PATH'te olmaması | Çözüldü (0.1) |
+| R3 | `sequelize-cli` ilk listede yoktu | **Geçersiz** (paket kalkıyor) |
+| R4 | Express 5 fark notu | Bilinen: async hatalar otomatik yakalanır, joker rota sözdizimi değişti |
+| R5 | dotenv mesajı | **Çözüldü**: `quiet: true` |
+| R6 | `csurf` bakımı bırakılmış (V38) | Bilinen risk; `npm audit` uyarıları kaydedilir |
+| R7 | `express-session` `MemoryStore` | Bilinen: yeniden başlatmada oturumlar düşer |
+| R8 | `sync({alter:true})` yinelenen indeks / veri kaybı riski (V37) | Bilinen risk; yalnızca elle, geliştirmede |
+| R9 | npm audit: 8 moderate açık (V31) | Kabul edildi; `sequelize-cli` kalkınca azalabilir, yeniden bakılacak |
 
-## Kurulu sürümler (adım 0.3, 20 Kasım 2026)
+## 10. Kurulu sürümler (adım 0.3, 20 Kasım 2026)
 
 | Tür | Paket ve sürüm |
 |---|---|
 | prod | express 5.3.0, sequelize 6.37.8, mysql2 3.24.6, dotenv 18.0.10, bcryptjs 3.0.3, jsonwebtoken 9.0.3, cookie-parser 1.4.7, cors 2.8.6, helmet 8.3.0, express-rate-limit 8.7.5, csrf-csrf 4.1.0, express-validator 7.3.2, multer 2.5.0, slugify 1.6.9 |
 | dev | nodemon 3.1.14, sequelize-cli 6.6.5 |
 
-`csrf-csrf@4.1.0` yapılandırması (R1) 2.3'te kurulu sürümün README'sine göre yazılacak.
+Bu tablo bugünkü durumu gösterir; 1. gündeki paket değişikliğinden sonra güncellenir.

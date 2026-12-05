@@ -10,11 +10,10 @@ require('dotenv').config({ path: path.resolve(__dirname, '..', '.env'), quiet: t
 
 const express = require('express');
 
-// 2) Zorunlu ortam değişkenleri kontrolü (SECURITY.md §3, §5, §13).
-// Hata mesajına YALNIZCA değişken adları yazılır; değerler asla yazılmaz (SECURITY.md §14).
+// 2) Zorunlu ortam değişkenleri kontrolü (SECURITY.md §3, §12).
+// Hata mesajına YALNIZCA değişken adları yazılır; değerler asla yazılmaz (SECURITY.md §13).
 const REQUIRED_ENV = [
-  'JWT_SECRET',
-  'CSRF_SECRET',
+  'SESSION_SECRET',
   'DB_HOST',
   'DB_PORT',
   'DB_USER',
@@ -29,13 +28,7 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-// Aynı anahtar iki işte kullanılırsa biri sızınca diğer koruma da çöker (SECURITY.md §3).
-if (process.env.JWT_SECRET === process.env.CSRF_SECRET) {
-  console.error('[HATA] JWT_SECRET ve CSRF_SECRET birbirinden FARKLI olmalıdır. Uygulama başlatılmadı.');
-  process.exit(1);
-}
-
-// 3) Süreç düzeyindeki beklenmeyen hatalar (SECURITY.md §15).
+// 3) Süreç düzeyindeki beklenmeyen hatalar (SECURITY.md §14).
 // Yalnızca mesaj loglanır; tüm hata nesnesi basılmaz.
 process.on('unhandledRejection', (reason) => {
   console.error('[HATA] İşlenmeyen promise reddi:', reason instanceof Error ? reason.message : 'bilinmeyen neden');
@@ -46,15 +39,10 @@ process.on('uncaughtException', (err) => {
   process.exit(1);
 });
 
-// 4) Yükleme klasörleri yoksa oluştur (uploads/ Git'e girmediği için temiz kurulumda bulunmaz).
+// 4) Yükleme klasörleri yoksa oluştur (uploads/ Git'e girmediği için temiz kurulumda bulunmaz; V48).
 const UPLOAD_DIRS = [
-  'public/avatars',
   'public/announcements',
   'public/gallery',
-  'private/workspace-covers',
-  'private/workspace-gallery',
-  'private/workspace-announcements',
-  'private/task-attachments',
 ];
 for (const dir of UPLOAD_DIRS) {
   fs.mkdirSync(path.resolve(__dirname, '..', 'uploads', dir), { recursive: true });
@@ -63,10 +51,10 @@ for (const dir of UPLOAD_DIRS) {
 // 5) Express uygulaması
 const app = express();
 
-// Sunucunun Express kullandığını başlıkla ilan etmeyelim (SECURITY.md §11).
+// Sunucunun Express kullandığını başlıkla ilan etmeyelim (SECURITY.md §10).
 app.disable('x-powered-by');
 
-// Minimal test ucu (adım 0.6). Gerçek rotalar sonraki fazlarda routes/ altına gelecek.
+// Minimal test ucu. Gerçek sayfa rotaları Gün 2'de EJS ile bağlanacak.
 app.get('/', (req, res) => {
   res.json({
     success: true,

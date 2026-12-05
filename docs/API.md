@@ -1,113 +1,90 @@
-# API — Sıra Bende (planlanan uçlar)
+# API — Sıra Bende (sayfa rotaları)
 
-> **Durum:** Hiçbiri yazılmadı. Bu liste, Aşama 1 için planlanan sözleşmedir.
+> **Güncelleme (5 Aralık 2026, V36):** Ayrı bir JSON API **yoktur**. Uygulama sunucu taraflı sayfalar üretir (EJS). Bu doküman rotaları listeler: **GET** bir sayfa gösterir, **POST** bir form işlemini yapar. HTML formları yalnızca GET ve POST gönderebildiği için silme ve güncelleme de POST ile yapılır (`/sil`, `/duzenle`). Hiçbir rota henüz yazılmadı.
 
 **Genel kurallar:**
-- Taban adres `/api`.
-- Yanıt formatı `{ success, data, message }`.
-- Durum değiştiren bütün isteklerde `X-CSRF-Token` header'ı zorunludur.
+- Her POST formunda gizli `_csrf` alanı bulunur (`csurf`). Token yoksa veya geçersizse **403** döner. Dosya yükleyen (multipart) formlarda token, multer'dan **sonra** kontrol edilir (`SECURITY.md` §5).
+- GET istekleri veri değiştirmez. Çıkış bile POST'tur.
+- İşlem sonrası kullanıcı bir sayfaya yönlendirilir (POST → Redirect → GET) ve session'daki geçici (flash) mesaj toast olarak gösterilir.
+- Hata durumları: giriş yoksa `/giris?url=<adres>` yönlendirmesi; üye olmayanın çalışma alanına erişimi **404**; yetkisi yetmeyen üye veya admin olmayanın admin sayfası **403**; CSRF hatası **403**; doğrulama hatasında aynı form hata mesajlarıyla yeniden gösterilir.
 
 **Kısaltmalar:**
-- 🔓 herkese açık
-- 🔐 giriş gerekli
-- 👑 platform admini
-- 🏠 çalışma alanı üyeliği gerekli (rol şartı parantez içinde)
+- 🔓 herkese açık (ziyaretçi)
+- 🔐 giriş gerekli (`isAuth`)
+- 👑 admin (`isAuth` + `isAdmin`)
+- 🏠 çalışma alanı üyeliği gerekli (`workspaceAccess`); parantez içinde rol şartı: K kurucu, Y yönetici, Ü üye
 
-## Sistem ve güvenlik
-- `GET /csrf-token` 🔓
-- `POST /presence/heartbeat` 🔓
-- `GET /stats/public` 🔓: bugün, toplam, çevrimiçi (üye/misafir)
-- `GET /files/:type/:id` 🔐🏠: özel dosya teslimi
+## Genel sayfalar
+| Rota | Erişim | Açıklama |
+|---|---|---|
+| `GET /` | 🔓 | Ana sayfa: tanıtım, son duyurular, galeri önizlemesi, SSS (açılır-kapanır) |
+| `GET /site-haritasi` | 🔓 | HTML site haritası |
+| `GET /sitemap.xml` | 🔓 | Dinamik XML (yalnızca herkese açık adresler ve yayınlanmış duyuru slug'ları) |
+| `GET /duyurular` | 🔓 | Yayınlanmış duyuru listesi |
+| `GET /duyurular/:slug` | 🔓 | Duyuru detayı (yayınlanmamış → 404) |
+| `GET /galeri` | 🔓 | Galeri ızgarası ve tam ekran görüntüleyici |
+| `GET /sorular` | 🔓 | Soru listesi |
+| `GET /sorular/:slug` | 🔓 | Soru ve cevapları (ziyaretçi yalnızca okur) |
+| Bulunamayan adres | 🔓 | 404 sayfası (en sonda yedek `app.use`) |
 
 ## Kimlik
-- `POST /auth/register` 🔓
-- `POST /auth/login` 🔓 (rate limit uygulanır)
-- `POST /auth/logout` 🔐
-- `GET /auth/me` 🔐
+| Rota | Erişim | Açıklama |
+|---|---|---|
+| `GET /kayit`, `POST /kayit` | 🔓 | Kayıt (rate limit: 15 dk 10 deneme) |
+| `GET /giris`, `POST /giris` | 🔓 | Giriş (rate limit: 15 dk 10 deneme). `?url=` yalnızca `/` ile başlayan adres olabilir |
+| `POST /cikis` | 🔐 | `session.destroy()` |
 
 ## Profil
-- `GET /users/me` 🔐 · `PUT /users/me` 🔐 (ad, soyad)
-- `PUT /users/me/photo` 🔐 (multer)
-- `PUT /users/me/email` 🔐 (mevcut şifre ile)
-- `PUT /users/me/password` 🔐 (mevcut şifre ile; diğer oturumları iptal eder)
-- `POST /users/me/deactivate` 🔐 · `DELETE /users/me` 🔐
-- `GET /users/me/points` 🔐: çalışma alanı bazlı puan özeti
+| Rota | Erişim | Açıklama |
+|---|---|---|
+| `GET /profil` | 🔐 | Ad-soyad ve şifre formları, çalışma alanı puan özeti |
+| `POST /profil` | 🔐 | Ad ve soyad güncelle |
+| `POST /profil/sifre` | 🔐 | Şifre değiştir (mevcut şifre ile) |
 
-## Dashboard ve takvim
-- `GET /dashboard` 🔐: özet kartları, çalışma alanları, yaklaşan görevler, son etkinlikler, puan özeti
-- `GET /calendar?scope=mine|workspace&workspaceId=&start=&end=` 🔐
+## Soru-Cevap
+| Rota | Erişim | Açıklama |
+|---|---|---|
+| `GET /sorular/yeni` | 🔐 | Soru sorma formu |
+| `POST /sorular` | 🔐 | Soru oluştur (slug üretilir) |
+| `POST /sorular/:id/cevaplar` | 🔐 | Cevap yaz |
+| `POST /sorular/:id/sil` | 🔐 | Yalnızca sorunun sahibi (admin ise admin rotasını kullanır) |
+| `POST /cevaplar/:id/sil` | 🔐 | Yalnızca cevabın sahibi |
 
 ## Çalışma alanları
-- `GET /workspaces` 🔐 (kullanıcının üye olduğu alanlar) · `POST /workspaces` 🔐
-- `GET /workspaces/:slug` 🔐🏠
-- `PUT /workspaces/:id` 🔐🏠(K, Y) · `PUT /workspaces/:id/cover` 🔐🏠(K, Y)
-- `POST /workspaces/:id/archive` 🔐🏠(K) · `POST /workspaces/:id/unarchive` 🔐🏠(K) · `DELETE /workspaces/:id` 🔐🏠(K)
-- `POST /workspaces/:id/transfer-ownership` 🔐🏠(K)
-- `POST /workspaces/:id/leave` 🔐🏠
-
-## Üyeler, davetler ve talepler
-- `GET /workspaces/:id/members` 🔐🏠
-- `PUT /workspaces/:id/members/:memberId/role` 🔐🏠(K; yardımcı yönetici için Y da yapabilir)
-- `PUT /workspaces/:id/members/:memberId/permissions` 🔐🏠(K, Y)
-- `DELETE /workspaces/:id/members/:memberId` 🔐🏠(K, Y, YY:manage_members)
-- `GET|POST /workspaces/:id/invitations` 🔐🏠(K, Y, YY:manage_members) · `DELETE /workspaces/:id/invitations/:invId` 🔐🏠(aynı yetki)
-- `GET /invitations/:code` 🔓: davet önizlemesi
-- `POST /invitations/:code/accept` 🔐: davet bağlantısıyla katılma
-- `POST /workspaces/join` 🔐: `{ code }` ile katılma
-- `POST /workspaces/:slug/join-requests` 🔐
-- `GET /workspaces/:id/join-requests` 🔐🏠(K, Y, YY:manage_members)
-- `POST /workspaces/:id/join-requests/:reqId/approve|reject` 🔐🏠(aynı yetki)
+| Rota | Erişim | Açıklama |
+|---|---|---|
+| `GET /calisma-alanlari` | 🔐 | Üyesi olduğum alanlar |
+| `GET /calisma-alanlari/yeni`, `POST /calisma-alanlari` | 🔐 | Oluştur (oluşturan `kurucu` olur, slug üretilir) |
+| `GET /calisma-alanlari/:slug` | 🔐🏠 | Genel bakış: üyeler, görevler, puan sıralaması |
+| `POST /calisma-alanlari/:slug/uyeler` | 🔐🏠 (K, Y) | E-postayla üye ekle (yeni üye `uye` olur) |
+| `POST /calisma-alanlari/:slug/uyeler/:memberId/rol` | 🔐🏠 (K) | Rol değiştir (`yonetici` / `uye`) |
+| `GET /calisma-alanlari/:slug/puanlar` | 🔐🏠 | Puan sıralaması |
 
 ## Görevler
-- `GET /workspaces/:id/tasks` 🔐🏠: filtreleme frontend'de yapılır
-- `GET /workspaces/:id/tasks/pool` 🔐🏠
-- `POST /workspaces/:id/tasks` 🔐🏠(K, Y, YY:manage_tasks)
-- `GET /tasks/:id` 🔐🏠
-- `PUT /tasks/:id` 🔐🏠(yetkili) · `POST /tasks/:id/cancel` 🔐🏠(yetkili)
-- `POST /tasks/:id/claim` 🔐🏠: havuzdan üstlenme; görev başkası tarafından alındıysa 409
-- `POST /tasks/:id/accept` · `POST /tasks/:id/reject` (`{ reason }`) · `POST /tasks/:id/start` · `POST /tasks/:id/complete` 🔐🏠(atanan kişi)
-- `GET|POST /tasks/:id/comments` 🔐🏠 · `PUT|DELETE /comments/:id` 🔐🏠(sahibi veya moderatör)
-- `GET|POST /tasks/:id/attachments` 🔐🏠 · `DELETE /attachments/:id` 🔐🏠
-- `GET /tasks/:id/activities` 🔐🏠
+| Rota | Erişim | Açıklama |
+|---|---|---|
+| `GET /calisma-alanlari/:slug/gorevler/yeni` | 🔐🏠 (K, Y) | Görev formu (kişi dropdown'u yalnızca o alanın üyelerini listeler) |
+| `POST /calisma-alanlari/:slug/gorevler` | 🔐🏠 (K, Y) | Görev oluştur |
+| `GET /calisma-alanlari/:slug/gorevler/:id` | 🔐🏠 | Görev detayı ("Gecikti" etiketi hesaplanır) |
+| `GET /calisma-alanlari/:slug/gorevler/:id/duzenle`, `POST /calisma-alanlari/:slug/gorevler/:id` | 🔐🏠 (K, Y) | Düzenle |
+| `POST /calisma-alanlari/:slug/gorevler/:id/durum` | 🔐🏠 (atanan kişi) | `atandi → devam_ediyor → tamamlandi`; durum body'den değil, servisin bir sonraki adımından gelir |
+| `POST /calisma-alanlari/:slug/gorevler/:id/sil` | 🔐🏠 (K, Y) | Görevi sil |
 
-## Puan ve mazeret
-- `GET /workspaces/:id/leaderboard` 🔐🏠
-- `GET /workspaces/:id/points/me` 🔐🏠
-- `POST /penalties/:transactionId/excuse` 🔐 (cezayı alan kişi)
-- `GET /workspaces/:id/excuses?status=beklemede` 🔐🏠(K, Y, YY:review_excuses)
-- `POST /excuses/:id/approve|reject` 🔐🏠(aynı yetki)
+Görev adreslerinde `:id`, adresteki `:slug`'ın alanına ait olmak zorundadır; aksi halde 404 döner (IDOR koruması).
 
-## Duyurular
-- `GET /announcements` 🔓: yayınlanmış, herkese açık platform duyuruları
-- `GET /announcements/:slug` 🔓 veya 🔐🏠 (çalışma alanı duyurusuysa üyelik gerekir)
-- `GET|POST /workspaces/:id/announcements` 🔐🏠(oluşturma: K, Y, YY:manage_content)
-- `PUT|DELETE /announcements/:id` 🔐 (yetkili kişi veya admin)
+## Admin 👑 (`/admin`)
+| Rota | Açıklama |
+|---|---|
+| `GET /admin` | İstatistikler (kullanıcı, çalışma alanı, görev, soru sayıları; ziyaretçi sayaçları; son 14 gün) |
+| `GET /admin/kullanicilar`, `POST /admin/kullanicilar/:id/durum` | Kullanıcı listesi, aktif/pasif (admin kendini pasifleştiremez) |
+| `GET /admin/cevrimici` | Çevrimiçi listesi (son 5 dakika, üye/misafir) |
+| `GET /admin/duyurular`, `GET /admin/duyurular/yeni`, `POST /admin/duyurular` | Duyuru listesi ve oluşturma (multer + CSRF sırası) |
+| `GET /admin/duyurular/:id/duzenle`, `POST /admin/duyurular/:id`, `POST /admin/duyurular/:id/sil` | Düzenle ve sil |
+| `GET /admin/galeri`, `POST /admin/galeri`, `POST /admin/galeri/:id/sil` | Galeri yönetimi (yükleme: multer + magic bytes) |
+| `GET /admin/sss`, `POST /admin/sss`, `POST /admin/sss/:id`, `POST /admin/sss/:id/sil` | SSS yönetimi |
+| `GET /admin/sorular`, `POST /admin/sorular/:id/sil` | Soru moderasyonu |
+| `POST /admin/cevaplar/:id/sil` | Cevap moderasyonu (cevaplar sorunun sayfasında/listesinde görünür) |
 
-## Galeri
-- `GET /gallery` 🔓: genel galeri
-- `GET|POST /workspaces/:id/gallery` 🔐🏠
-- `DELETE /gallery/:id` 🔐 (sahibi, moderatör veya admin)
-
-## Soru-Cevap ve SSS
-- `GET /faqs` 🔓
-- `GET|POST /workspaces/:id/questions` 🔐🏠
-- `GET /questions/:slug` 🔐🏠 · `PUT|DELETE /questions/:id` 🔐
-- `POST /questions/:id/answers` 🔐🏠 · `PUT|DELETE /answers/:id` 🔐
-- `POST /answers/:id/accept` 🔐🏠
-
-## Bildirimler
-- `GET /notifications` 🔐 · `GET /notifications/unread-count` 🔐
-- `POST /notifications/:id/read` 🔐 · `POST /notifications/read-all` 🔐
-
-## Admin 👑 (`/api/admin`)
-- `GET /stats`: kullanıcı, çalışma alanı ve görev sayıları; son 14 günün ziyaretçileri
-- `GET /online`: çevrimiçi liste
-- `GET /users` · `PUT /users/:id/status` (aktif/pasif) · `PUT /users/:id/role`
-- `GET /workspaces` · `PUT /workspaces/:id/status` · `DELETE /workspaces/:id`
-- `GET|POST /announcements` · `PUT|DELETE /announcements/:id`
-- `GET|POST /faqs` · `PUT|DELETE /faqs/:id`
-- `GET|POST /gallery` · `DELETE /gallery/:id`
-- `GET /moderation/comments` · `DELETE /moderation/comments/:id`, ayrıca soru ve cevaplar için aynı yapı
-
-## Sayfa rotaları (HTML, `/api` dışında)
-`/` · `/giris` · `/kayit` · `/panel` · `/profil` · `/bildirimler` · `/calisma-alanlari` · `/calisma-alanlari/:slug` · `/gorevler/:id` · `/duyurular` · `/duyurular/:slug` · `/sorular/:slug` · `/katil/:code` · `/site-haritasi` · `/sitemap.xml` · `/admin/*` · 404 için yedek rota
+## Yardımcı
+- Statik dosyalar: `/public` içeriği (`/css`, `/js`, `/img`) ve `/uploads` (yalnızca `uploads/public` içeriği).
+- Her sayfa isteğinde `visitorTracker` çalışır; statik dosyalarda çalışmaz.
