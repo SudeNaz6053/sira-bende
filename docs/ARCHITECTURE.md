@@ -77,33 +77,32 @@ sira-bende/
         └── errors/ (403, 404, 500)
 ```
 
-**Silinecek (1. günde, onayla):** eski planın boş klasörleri `client/` (tamamı), `server/services`, `server/jobs`, `server/migrations`, `server/seeders`, dosya `.sequelizerc` ve `uploads/private`, `uploads/public/avatars`. İçlerinde yalnızca `.gitkeep` veya hiçbir şey var.
+**Temizlendi (6 Aralık 2026, Gün 1 hazırlık):** eski planın boş klasörleri `client/` (tamamı), `server/services`, `server/jobs`, `server/migrations`, `server/seeders`, dosya `.sequelizerc` ve `uploads/private`, `uploads/public/avatars` silindi (`server/config` korundu).
 
 Not: `server/app.js` bugün `public/` ve `views/` olmadan çalışır; EJS ve session eklenince genişler.
 
 ## 4. Paketler
 
-**Kalan (14):**
+**Kurulu paketler (14 + 1 dev):**
 
 | Paket | Ne işe yarar |
 |---|---|
-| express (5.x) | HTTP sunucusu, yönlendirme, `res.render` |
-| sequelize, mysql2 | ORM ve MySQL sürücüsü |
-| dotenv | `.env` dosyasını `process.env`'e yükler |
-| bcryptjs | Şifre hash'leme (async) |
-| cookie-parser | Cookie okuma (`visitor_id`) |
-| helmet | Güvenlik başlıkları (CSP dahil) |
-| express-rate-limit | Giriş/kayıt ve yükleme sınırı |
-| express-validator | Girdi doğrulama |
-| multer | Dosya yükleme (`memoryStorage`) |
-| slugify | Slug üretimi |
-| nodemon (dev) | Dosya değişince yeniden başlatır |
-| cors | **Karar bekliyor** (V36): büyük olasılıkla kaldırılacak |
+| express (5.3.0) | HTTP sunucusu, yönlendirme, `res.render` |
+| sequelize (6.37.8), mysql2 (3.24.6) | ORM ve MySQL sürücüsü |
+| dotenv (18.0.10) | `.env` dosyasını `process.env`'e yükler |
+| ejs (7.0.2) | Sunucu taraflı HTML şablon motoru |
+| express-session (1.19.0) | Sunucu taraflı oturum yönetimi |
+| csurf (1.11.0) | Session tabanlı CSRF koruması (**deprecated**, bilinen risk — V38) |
+| bcryptjs (3.0.3) | Şifre hash'leme (async) |
+| cookie-parser (1.4.7) | Cookie okuma (`visitor_id`) |
+| helmet (8.3.0) | Güvenlik başlıkları (CSP dahil) |
+| express-rate-limit (8.7.5) | Giriş/kayıt ve yükleme sınırı |
+| express-validator (7.3.2) | Girdi doğrulama |
+| multer (2.5.0) | Dosya yükleme (`memoryStorage`) |
+| slugify (1.6.9) | Slug üretimi |
+| nodemon (3.1.14, dev) | Dosya değişince yeniden başlatır |
 
-**Kurulacak (3):** `ejs` (şablon motoru), `express-session` (oturum), `csurf` (CSRF; **bakımı bırakılmış paket**, V38).
-**Kaldırılacak (3):** `jsonwebtoken`, `csrf-csrf`, `sequelize-cli` (dev).
-
-Paket kurma ve kaldırma kullanıcı onayı gerektirir; komutlar 1. günde gösterilecek.
+**Kaldırılan paketler (6 Aralık 2026):** `jsonwebtoken`, `csrf-csrf`, `sequelize-cli`, `cors`.
 
 **npm script'leri (hedef):**
 ```json
@@ -162,16 +161,14 @@ Paket kurma ve kaldırma kullanıcı onayı gerektirir; komutlar 1. günde göst
 | R3 | `sequelize-cli` ilk listede yoktu | **Geçersiz** (paket kalkıyor) |
 | R4 | Express 5 fark notu | Bilinen: async hatalar otomatik yakalanır, joker rota sözdizimi değişti |
 | R5 | dotenv mesajı | **Çözüldü**: `quiet: true` |
-| R6 | `csurf` bakımı bırakılmış (V38) | Bilinen risk; `npm audit` uyarıları kaydedilir |
+| R6 | `csurf@1.11.0` bakımı bırakılmış (V38) | Bilinen risk (`deprecated`); `sameSite: lax` + `helmet` ile azaltıldı |
 | R7 | `express-session` `MemoryStore` | Bilinen: yeniden başlatmada oturumlar düşer |
 | R8 | `sync({alter:true})` yinelenen indeks / veri kaybı riski (V37) | Bilinen risk; yalnızca elle, geliştirmede |
-| R9 | npm audit: 8 moderate açık (V31) | Kabul edildi; `sequelize-cli` kalkınca azalabilir, yeniden bakılacak |
+| R9 | npm audit: `6 vulnerabilities (2 low, 4 moderate)` (V31, V38) | Kabul edildi (`npm audit fix --force` çalıştırılmadı); S.4'te yeniden kontrol edilecek |
 
-## 10. Kurulu sürümler (adım 0.3, 20 Kasım 2026)
+## 10. Kurulu sürümler (güncel — 6 Aralık 2026)
 
 | Tür | Paket ve sürüm |
 |---|---|
-| prod | express 5.3.0, sequelize 6.37.8, mysql2 3.24.6, dotenv 18.0.10, bcryptjs 3.0.3, jsonwebtoken 9.0.3, cookie-parser 1.4.7, cors 2.8.6, helmet 8.3.0, express-rate-limit 8.7.5, csrf-csrf 4.1.0, express-validator 7.3.2, multer 2.5.0, slugify 1.6.9 |
-| dev | nodemon 3.1.14, sequelize-cli 6.6.5 |
-
-Bu tablo bugünkü durumu gösterir; 1. gündeki paket değişikliğinden sonra güncellenir.
+| prod | express 5.3.0, ejs 7.0.2, express-session 1.19.0, csurf 1.11.0, sequelize 6.37.8, mysql2 3.24.6, dotenv 18.0.10, bcryptjs 3.0.3, cookie-parser 1.4.7, helmet 8.3.0, express-rate-limit 8.7.5, express-validator 7.3.2, multer 2.5.0, slugify 1.6.9 |
+| dev | nodemon 3.1.14 |

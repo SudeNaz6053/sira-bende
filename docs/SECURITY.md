@@ -64,7 +64,7 @@
 - **Kapsam:** Bütün POST istekleri (giriş, kayıt, çıkış, silme ve yükleme dahil). Giriş formu korunmazsa saldırgan kurbanı kendi hesabına giriş yaptırabilir.
 - **Hatalı istek:** `EBADCSRFTOKEN` hatası merkezi `errorHandler`'da **403** ve Türkçe mesaja çevrilir (sunumda gösterilecek).
 - **Multipart (dosya yükleme):** Gövde, multer çözülmeden okunamaz; yükleme rotalarında sıra `isAuth/isAdmin → upload → csurf` olur. Genel `csurf` multipart istekleri atlar, rota içindeki `csurf` onları kontrol eder. **Yeni bir yükleme rotasında `csurf` unutulursa o rota korumasız kalır.** Bu madde §17 listesindedir.
-- **Bilinen risk (V38):** `csurf` artık güncellenmiyor (deprecated). Güvenlik açığı çıkma ihtimali vardır. Önlemler: `sameSite: 'lax'` session cookie'si, `helmet`, kurulumdan sonra ve sunum öncesi `npm audit`. Kalıcı çözüm Aşama 3'te değerlendirilir.
+- **Bilinen risk (V38, V31):** `csurf@1.11.0` artık güncellenmiyor (`deprecated` uyarısı veriyor). 6 Aralık 2026 paket kurulumu sonunda toplam **`6 vulnerabilities (2 low, 4 moderate)`** bildirildi; paketleri uyumsuz eski sürümlere düşüreceği için `npm audit fix --force` **çalıştırılmadı**. Önlemler: `sameSite: 'lax'` ve `httpOnly: true` session cookie'si, `helmet` başlıkları ve sunum öncesi son kontrol oturumunda (S.4) yeniden `npm audit` kontrolü. Yeni bir `high` veya `critical` açık çıkarsa kullanıcıya bildirilir; kalıcı çözüm Aşama 3'te değerlendirilir.
 - **"Token isteri CSRF token'ı ile karşılanıyor"** (V39).
 
 ---

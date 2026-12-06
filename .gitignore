@@ -1,8 +1,16 @@
+# Bağımlılıklar
 node_modules/
+
+# Ortam değişkenleri (gizli bilgiler)
 .env
 .env.*
 !.env.example
+
+# Yüklenen görseller (uploads/public/announcements, uploads/public/gallery vb.)
 uploads/
+public/uploads/
+
+# Log ve işletim sistemi dosyaları
 *.log
 npm-debug.log*
 Thumbs.db
