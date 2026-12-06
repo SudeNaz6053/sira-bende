@@ -1,0 +1,274 @@
+'use strict';
+
+const bcrypt = require('bcryptjs');
+const slugify = require('slugify');
+const {
+  sequelize,
+  testConnection,
+  User,
+  Workspace,
+  WorkspaceMember,
+  Task,
+  Announcement,
+  GalleryImage,
+  Faq,
+  Question,
+  Answer,
+  UserSession,
+  VisitorLog,
+} = require('../models');
+
+const SALT_ROUNDS = 10;
+
+// Güvenlik kuralı G1 (SECURITY.md §2): 8-64 karakter, en az bir harf ve bir rakam.
+function isValidPasswordPolicy(password) {
+  if (typeof password !== 'string') return false;
+  if (password.length < 8 || password.length > 64) return false;
+  const hasLetter = /[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(password);
+  const hasDigit = /\d/.test(password);
+  return hasLetter && hasDigit;
+}
+
+function makeSlug(text) {
+  return slugify(text, { lower: true, strict: true, locale: 'tr' });
+}
+
+function daysFromNow(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return date;
+}
+
+async function seedDatabase() {
+  // 1) Zorunlu seed ortam değişkenlerini kontrol et (değer asla yazdırılmaz — SECURITY.md §12, §13, V49).
+  // DEMO_USER_PASSWORD için ADMIN_PASSWORD'a geri dönüş (||) yapılmaz; eksikse betik durur.
+  const requiredSeedEnv = ['ADMIN_EMAIL', 'ADMIN_PASSWORD', 'DEMO_USER_PASSWORD'];
+  const missing = requiredSeedEnv.filter((name) => !process.env[name]);
+  if (missing.length > 0) {
+    console.error(`[HATA] Zorunlu seed ortam değişkenleri eksik: ${missing.join(', ')}`);
+    console.error('Çözüm: .env dosyasındaki ilgili alanları (.env.example dosyasına bakarak) doldurun.');
+    process.exit(1);
+  }
+
+  const adminEmail = process.env.ADMIN_EMAIL.trim().toLowerCase();
+  const adminPlainPassword = process.env.ADMIN_PASSWORD;
+  const demoPlainPassword = process.env.DEMO_USER_PASSWORD;
+
+  if (!isValidPasswordPolicy(adminPlainPassword)) {
+    console.error('[HATA] ADMIN_PASSWORD parola kuralını karşılamıyor (8-64 karakter, en az bir harf ve bir rakam olmalı).');
+    process.exit(1);
+  }
+
+  if (!isValidPasswordPolicy(demoPlainPassword)) {
+    console.error('[HATA] DEMO_USER_PASSWORD parola kuralını karşılamıyor (8-64 karakter, en az bir harf ve bir rakam olmalı).');
+    process.exit(1);
+  }
+
+  let transaction;
+
+  try {
+    await testConnection();
+
+    // 2) Parolaları asenkron olarak bcryptjs ile hash'le (SECURITY.md §2: hashSync kullanılmaz).
+    // bulkCreate model kancalarını çalıştırmadığı için hash işlemi burada elle ve ayrı salt ile yapılır.
+    const adminPasswordHash = await bcrypt.hash(adminPlainPassword, SALT_ROUNDS);
+    const adminHashVerified = await bcrypt.compare(adminPlainPassword, adminPasswordHash);
+    if (!adminHashVerified) {
+      throw new Error('Şifre doğrulama kontrolü başarısız oldu.');
+    }
+
+    const demoAccounts = [
+      { firstName: 'Ayşe', lastName: 'Yılmaz', email: 'ayse@sirabende.test' },
+      { firstName: 'Mehmet', lastName: 'Kaya', email: 'mehmet@sirabende.test' },
+      { firstName: 'Zeynep', lastName: 'Demir', email: 'zeynep@sirabende.test' },
+      { firstName: 'Can', lastName: 'Öztürk', email: 'can@sirabende.test' },
+      { firstName: 'Elif', lastName: 'Çelik', email: 'elif@sirabende.test' },
+    ];
+
+    const demoUsersPayload = await Promise.all(
+      demoAccounts.map(async (account) => ({
+        firstName: account.firstName,
+        lastName: account.lastName,
+        email: account.email,
+        passwordHash: await bcrypt.hash(demoPlainPassword, SALT_ROUNDS),
+        role: 'user',
+        isActive: true,
+      }))
+    );
+
+    transaction = await sequelize.transaction();
+
+    // 3) Yeniden çalıştırılabilirlik için mevcut kayıtları bağımlılık sırasıyla (çocuk -> ebeveyn) temizle.
+    await Answer.destroy({ where: {}, transaction });
+    await Question.destroy({ where: {}, transaction });
+    await Faq.destroy({ where: {}, transaction });
+    await GalleryImage.destroy({ where: {}, transaction });
+    await Announcement.destroy({ where: {}, transaction });
+    await Task.destroy({ where: {}, transaction });
+    await WorkspaceMember.destroy({ where: {}, transaction });
+    await Workspace.destroy({ where: {}, transaction });
+    await UserSession.destroy({ where: {}, transaction });
+    await VisitorLog.destroy({ where: {}, transaction });
+    await User.destroy({ where: {}, transaction });
+
+    // 4) Kullanıcıları toplu ekle (1 admin + 5 demo kullanıcı)
+    await User.bulkCreate(
+      [
+        {
+          firstName: 'Sistem',
+          lastName: 'Yöneticisi',
+          email: adminEmail,
+          passwordHash: adminPasswordHash,
+          role: 'admin',
+          isActive: true,
+        },
+        ...demoUsersPayload,
+      ],
+      { validate: true, transaction }
+    );
+
+    const createdUsers = await User.findAll({ transaction });
+    const usersByEmail = new Map(createdUsers.map((u) => [u.email, u]));
+
+    const ayse = usersByEmail.get('ayse@sirabende.test');
+    const mehmet = usersByEmail.get('mehmet@sirabende.test');
+    const zeynep = usersByEmail.get('zeynep@sirabende.test');
+    const can = usersByEmail.get('can@sirabende.test');
+    const elif = usersByEmail.get('elif@sirabende.test');
+
+    // 5) Çalışma alanlarını toplu ekle (2 adet)
+    const homeWorkspaceName = 'Öğrenci Evi Ortak İşler';
+    const projectWorkspaceName = 'Web Programlama Proje Ekibi';
+    const homeSlug = makeSlug(homeWorkspaceName);
+    const projectSlug = makeSlug(projectWorkspaceName);
+
+    await Workspace.bulkCreate(
+      [
+        {
+          name: homeWorkspaceName,
+          slug: homeSlug,
+          description: 'Ev arkadaşları arasında haftalık temizlik, mutfak düzeni ve market alışverişi paylaşımı.',
+        },
+        {
+          name: projectWorkspaceName,
+          slug: projectSlug,
+          description: 'Dönem projesi için veritabanı, sunucu, arayüz ve sunum görevlerinin dengeli dağılımı.',
+        },
+      ],
+      { validate: true, transaction }
+    );
+
+    const createdWorkspaces = await Workspace.findAll({ transaction });
+    const workspacesBySlug = new Map(createdWorkspaces.map((w) => [w.slug, w]));
+
+    const homeWorkspace = workspacesBySlug.get(homeSlug);
+    const projectWorkspace = workspacesBySlug.get(projectSlug);
+
+    // 6) Çalışma alanı üyeliklerini toplu ekle
+    // K1 tasarım kararı: aynı kullanıcı (örn. Ayşe ve Zeynep) farklı alanlarda farklı role sahiptir.
+    await WorkspaceMember.bulkCreate(
+      [
+        { workspaceId: homeWorkspace.id, userId: ayse.id, role: 'kurucu' },
+        { workspaceId: homeWorkspace.id, userId: mehmet.id, role: 'yonetici' },
+        { workspaceId: homeWorkspace.id, userId: zeynep.id, role: 'uye' },
+        { workspaceId: homeWorkspace.id, userId: can.id, role: 'uye' },
+
+        { workspaceId: projectWorkspace.id, userId: zeynep.id, role: 'kurucu' },
+        { workspaceId: projectWorkspace.id, userId: can.id, role: 'yonetici' },
+        { workspaceId: projectWorkspace.id, userId: ayse.id, role: 'uye' },
+        { workspaceId: projectWorkspace.id, userId: elif.id, role: 'uye' },
+      ],
+      { validate: true, transaction }
+    );
+
+    // 7) Görevleri toplu ekle (her durum, her zorluk ve en az 1 gecikmiş görev)
+    await Task.bulkCreate(
+      [
+        {
+          workspaceId: homeWorkspace.id,
+          createdBy: ayse.id,
+          assignedTo: mehmet.id,
+          title: 'Haftalık mutfak ve ocak temizliği',
+          description: 'Tezgâh, ocak ve mutfak zemininin temizlenmesi.',
+          difficulty: 'zor',
+          status: 'tamamlandi',
+          dueDate: daysFromNow(-3),
+          completedAt: daysFromNow(-4),
+        },
+        {
+          workspaceId: homeWorkspace.id,
+          createdBy: mehmet.id,
+          assignedTo: zeynep.id,
+          title: 'Market alışverişi ve damacana su siparişi',
+          description: 'Ortak kahvaltılık eksikleri ve 2 damacana su siparişi.',
+          difficulty: 'orta',
+          status: 'devam_ediyor',
+          dueDate: daysFromNow(2),
+          completedAt: null,
+        },
+        {
+          workspaceId: homeWorkspace.id,
+          createdBy: ayse.id,
+          assignedTo: can.id,
+          title: 'Çöplerin çıkarılması ve geri dönüşüm ayrıştırması',
+          description: 'Mutfak çöpü ve cam/plastik atıkların bina önüne indirilmesi.',
+          difficulty: 'kolay',
+          status: 'atandi',
+          dueDate: daysFromNow(-2), // Süresi geçmiş ve tamamlanmamış -> arayüzde "Gecikti" etiketi alır
+          completedAt: null,
+        },
+        {
+          workspaceId: projectWorkspace.id,
+          createdBy: zeynep.id,
+          assignedTo: ayse.id,
+          title: 'Veritabanı şeması ve Sequelize modellerinin kurulması',
+          description: '11 tablonun ilişkileri ve doğrulama kurallarıyla hazırlanması.',
+          difficulty: 'cok_zor',
+          status: 'tamamlandi',
+          dueDate: daysFromNow(-1),
+          completedAt: daysFromNow(-2),
+        },
+        {
+          workspaceId: projectWorkspace.id,
+          createdBy: zeynep.id,
+          assignedTo: can.id,
+          title: 'EJS şablon iskeleti ve mobil uyumlu üst menü',
+          description: 'Ortak head, navbar, footer ve toast parçalarının hazırlanması.',
+          difficulty: 'zor',
+          status: 'devam_ediyor',
+          dueDate: daysFromNow(3),
+          completedAt: null,
+        },
+        {
+          workspaceId: projectWorkspace.id,
+          createdBy: can.id,
+          assignedTo: elif.id,
+          title: 'Sunum senaryosu ve kriter kontrol listesi',
+          description: '10 değerlendirme kriterinin sayfa sayfa gösterim sırasının yazılması.',
+          difficulty: 'orta',
+          status: 'atandi',
+          dueDate: daysFromNow(5),
+          completedAt: null,
+        },
+      ],
+      { validate: true, transaction }
+    );
+
+    await transaction.commit();
+
+    console.log('Seed işlemi başarıyla tamamlandı:');
+    console.log('- 6 kullanıcı eklendi (1 admin + 5 demo kullanıcı, tüm şifreler bcrypt ile hash\'lendi).');
+    console.log('- 2 çalışma alanı ve 8 üyelik eklendi.');
+    console.log('- 6 görev eklendi (tamamlandı / devam ediyor / atandı + gecikmiş örnek).');
+  } catch (err) {
+    if (transaction) {
+      await transaction.rollback();
+    }
+    console.error('[HATA] Seed işlemi başarısız:', err instanceof Error ? err.message : 'Bilinmeyen hata');
+    process.exitCode = 1;
+  } finally {
+    await sequelize.close();
+  }
+}
+
+seedDatabase();

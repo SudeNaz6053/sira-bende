@@ -4,7 +4,7 @@
 
 - MySQL veritabanı adı `sira_bende`, karakter seti `utf8mb4` (collation `utf8mb4_unicode_ci`).
 - **Tablolar migration ile değil, modellerden `sequelize.sync({ alter: true })` ile oluşturulur (V37).** Bu komut sunucu açılışında **çalışmaz**; ayrı komutla çalışır: `npm run db:sync` (`server/scripts/sync.js`).
-- Demo veri: `npm run db:seed` (`server/scripts/seed.js`), `bulkCreate` ile. Şifreler `bcryptjs` ile elle hash'lenip yazılır (`bulkCreate` model kancalarını çalıştırmaz). Parolalar koda düz metin yazılmaz, `.env`'den okunur (`ADMIN_PASSWORD`; V49).
+- Demo veri: `npm run db:seed` (`server/scripts/seed.js`), `bulkCreate` ile. Şifreler `bcryptjs` ile elle hash'lenip yazılır (`bulkCreate` model kancalarını çalıştırmaz). Parolalar koda düz metin yazılmaz, `.env`'den okunur (`ADMIN_PASSWORD`, `DEMO_USER_PASSWORD`; V49).
 - Tablo ve sütunlar snake_case; her modelde `tableName` açıkça yazılır, `underscored: true` kullanılır. JS tarafı camelCase'tir (`firstName` ↔ `first_name`).
 - Her tabloda `AUTO_INCREMENT` `id` ve `created_at`/`updated_at` (Sequelize timestamps) vardır. **`paranoid`/`deleted_at` yoktur (V44).**
 - **Doğrulama modelin içindedir (`validate`)**: e-posta biçimi, uzunluklar, enum değerleri. `express-validator` istek düzeyinde, `validate` ise model düzeyinde ikinci katman olarak çalışır.
@@ -95,7 +95,7 @@ Uygulama kullanıcı silmez, pasifleştirir (V44); `CASCADE` kuralları yalnızc
 ## Seed (demo verisi) — her gün genişler (V47)
 
 - **Admin:** `ADMIN_EMAIL` / `ADMIN_PASSWORD` (`.env`).
-- **Kullanıcılar:** 5 demo kullanıcı (parola koda yazılmaz, `.env`'den okunur; V49).
+- **Kullanıcılar:** 5 demo kullanıcı (parola koda yazılmaz, `.env` içindeki `DEMO_USER_PASSWORD`'dan okunur; V49).
 - **Çalışma alanları:** 2-3 adet, aynı kişinin farklı alanlarda farklı rolü; her durumdan ve zorluktan görevler, süresi geçmiş en az bir görev.
 - **İçerik:** duyurular (biri yayınlanmamış), galeri kayıtları, SSS (biri pasif), sorular ve cevaplar.
 - **Sayaç:** son 14 güne yayılmış `visitor_logs` kayıtları (admin istatistikleri için) ve birkaç güncel `user_sessions` satırı.

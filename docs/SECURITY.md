@@ -180,7 +180,7 @@ Adreste hem `:slug` hem `:id` varsa (`/calisma-alanlari/:slug/gorevler/:id`):
 
 ## 12. Gizli bilgiler ve `.env`
 
-- **Gizli bilgiler:** `DB_PASSWORD`, `SESSION_SECRET`, `ADMIN_PASSWORD`. Yalnızca `.env`'de tutulur.
+- **Gizli bilgiler:** `DB_PASSWORD`, `SESSION_SECRET`, `ADMIN_PASSWORD`, `DEMO_USER_PASSWORD`. Yalnızca `.env`'de tutulur.
 - `.env` `.gitignore`'dadır ve **asla** commit edilmez; depoda yalnızca değerleri boş `.env.example` bulunur. Yeni değişken eklenince `.env.example` güncellenir.
 - Kodda yedek değer yazılmaz (`process.env.SESSION_SECRET || 'gizli'` gibi).
 - **Başlangıç kontrolü:** `server/app.js` açılışta `SESSION_SECRET` ve `DB_*` değişkenlerini kontrol eder; biri eksikse yalnızca değişken adını yazıp durur (değer yazmaz).
