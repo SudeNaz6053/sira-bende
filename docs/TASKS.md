@@ -2,13 +2,14 @@
 
 ## ▶ ŞU AN KALDIĞIMIZ YER
 
-- **Gün 1 hazırlık adımları (1.1, 1.2, 1.3) tamamlandı (6 Aralık 2026):**
+- **Gün 1 adımları (1.1, 1.2, 1.3, 1.4) tamamlandı (6 Aralık 2026):**
   - Eski paketler (`jsonwebtoken`, `csrf-csrf`, `sequelize-cli`, `cors`) kaldırıldı; `express-session@1.19.0`, `csurf@1.11.0` ve `ejs@7.0.2` kuruldu; `package.json` içine `db:sync` ve `db:seed` eklendi (`csurf` deprecated ve 6 vulnerability bilinen risk olarak `SECURITY.md`'ye işlendi).
   - Kullanılmayan klasörler ve `.sequelizerc` silindi (`server/config` korundu), `.gitignore` yükleme klasörlerine göre güncellendi.
   - `sira_bende` veritabanı (`utf8mb4_unicode_ci`) MySQL Workbench'te oluşturuldu.
-- **Sıradaki iş: Gün 1, Adım 1.4** (`server/config/database.js` ile Sequelize bağlantısı ve `authenticate()` testi, ardından modeller).
+  - `server/config/database.js` yazıldı ve `authenticate()` testi doğrulandı.
+- **Sıradaki iş: Gün 1, Adım 1.5 – 1.8 doğrulaması** (11 model, `server/models/index.js` ilişkileri ve `server/scripts/sync.js` yazıldı; kullanıcı tarafından `npm run db:sync` çalıştırılıp test edilecek, ardından `seed.js`'e geçilecek).
 - **Faz 0 bitti (0.1-0.7):** Node/npm/MySQL/Git doğrulandı, Git deposu ve ilk commit, `.env`, `server/app.js` minimal sunucu (`127.0.0.1` dinleme, V32).
-- **Henüz yok:** `server/config/database.js`, modeller, rotalar, görünümler.
+- **Henüz yok:** `server/scripts/seed.js`, rotalar, görünümler.
 - **Not:** `.env` ve `.env.example` yeni isimlendirmeyle (`SESSION_SECRET`; `JWT_EXPIRES_IN` ve `CSRF_SECRET` kaldırıldı) hazır. `server/app.js` yeni zorunlu değişken listesiyle açılır.
 
 Her adımda bir **Test** satırı vardır. Test kullanıcıyla birlikte geçmeden adım `[x]` yapılmaz.
@@ -56,7 +57,7 @@ Başlamadan önce `DATABASE.md` ve `SECURITY.md` §8 baştan sona okunur.
 - [x] **1.1** Paket değişikliği (**onaylandı ve tamamlandı**). Kaldırıldı: `jsonwebtoken`, `csrf-csrf`, `sequelize-cli`, `cors`. Kuruldu: `ejs@7.0.2`, `express-session@1.19.0`, `csurf@1.11.0`. `csurf` deprecated uyarısı ve `6 vulnerabilities (2 low, 4 moderate)` `SECURITY.md` §4'e bilinen risk olarak eklendi (`npm audit fix --force` çalıştırılmadı). `package.json` scripts: `db:sync`, `db:seed` eklendi. **Test:** `npm ls --depth=0` yeni listeyi gösteriyor.
 - [x] **1.2** Eski boş klasörlerin ve dosyaların silinmesi (**onaylandı ve tamamlandı**): `client/` (tamamı), `server/services`, `server/jobs`, `server/migrations`, `server/seeders`, `.sequelizerc`, `uploads/private`, `uploads/public/avatars` silindi (`server/config` `database.js` için korundu). `.gitignore` yükleme klasörleri için güncellendi. **Test:** Ağaç `ARCHITECTURE.md` §3 ile eşleşiyor.
 - [x] **1.3** MySQL'de `sira_bende` veritabanı `utf8mb4` (`utf8mb4_unicode_ci`) ile kullanıcı tarafından MySQL Workbench'te oluşturuldu. **Test:** `SHOW DATABASES` içinde görünüyor.
-- [ ] **1.4** `server/config/database.js`: Sequelize örneği (`.env`'den okur, `timezone: '+03:00'`, `underscored: true`, log kapalı). Bağlantı `authenticate()` ile test edilir (değer basılmaz). **Test:** "Veritabanı bağlantısı başarılı" yazar; yanlış şifrede şifre çıktıda görünmeden anlaşılır hata.
+- [x] **1.4** `server/config/database.js`: Sequelize örneği (`.env`'den okur, `timezone: '+03:00'`, `underscored: true`, log kapalı). Bağlantı `authenticate()` ile test edilir (değer basılmaz). **Test:** "Veritabanı bağlantısı başarılı" yazar; yanlış şifrede şifre çıktıda görünmeden anlaşılır hata (kullanıcı kararıyla yanlış şifre testi atlandı).
 - [ ] **1.5** Modeller: `User`, `Workspace`, `WorkspaceMember`, `Task` (`validate` kurallarıyla; `tableName`, `underscored: true`; `defaultScope` ile `password_hash` hariç, V44 gereği `paranoid` yok). **Test:** Dosyalar hatasız yükleniyor.
 - [ ] **1.6** Modeller: `Announcement`, `GalleryImage`, `Faq`, `Question`, `Answer`. **Test:** Aynı.
 - [ ] **1.7** Modeller: `UserSession`, `VisitorLog`; `models/index.js` içinde bütün ilişkiler (`DATABASE.md` "Association") ve `onDelete`/`onUpdate` kuralları. **Test:** Örnek bir `include` sorgusu hatasız (sync'ten sonra).
