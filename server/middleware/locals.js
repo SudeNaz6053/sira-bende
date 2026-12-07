@@ -103,5 +103,7 @@ function localsMiddleware(req, res, next) {
 }
 
 localsMiddleware.populateTemplateLocals = populateTemplateLocals;
+localsMiddleware.buildInitials = buildInitials;
+localsMiddleware.pickMemberColorIndex = pickMemberColorIndex;
 
 module.exports = localsMiddleware;

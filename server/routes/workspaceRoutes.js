@@ -8,6 +8,8 @@ const {
 } = require('../middleware/workspaceAccess');
 const {
   workspaceFormValidationRules,
+  addMemberValidationRules,
+  memberUserIdParamRules,
 } = require('../validators/workspaceValidators');
 const workspaceController = require('../controllers/workspaceController');
 
@@ -47,6 +49,37 @@ router.post(
   workspaceAccess,
   requireWorkspaceRole('kurucu'),
   workspaceController.postDeleteWorkspace
+);
+
+// B Aşaması — Üye yönetimi rotaları
+router.post(
+  '/:slug/uyeler',
+  workspaceAccess,
+  requireWorkspaceRole('kurucu', 'yonetici'),
+  addMemberValidationRules,
+  workspaceController.postAddMember
+);
+
+router.post(
+  '/:slug/uyeler/:userId/rol',
+  workspaceAccess,
+  requireWorkspaceRole('kurucu'),
+  memberUserIdParamRules,
+  workspaceController.postChangeMemberRole
+);
+
+router.post(
+  '/:slug/uyeler/:userId/cikar',
+  workspaceAccess,
+  requireWorkspaceRole('kurucu', 'yonetici'),
+  memberUserIdParamRules,
+  workspaceController.postRemoveMember
+);
+
+router.post(
+  '/:slug/ayril',
+  workspaceAccess,
+  workspaceController.postLeaveWorkspace
 );
 
 module.exports = router;

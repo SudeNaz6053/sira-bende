@@ -1,14 +1,22 @@
 'use strict';
 
+const { Op } = require('sequelize');
 const { validationResult } = require('express-validator');
 const {
   sequelize,
+  User,
   Workspace,
   WorkspaceMember,
   Task,
 } = require('../models');
+const AppError = require('../utils/AppError');
 const { setFlash } = require('../utils/flash');
 const { generateUniqueSlug } = require('../utils/slug');
+const { calculatePointsByUser } = require('../utils/points');
+const {
+  buildInitials,
+  pickMemberColorIndex,
+} = require('../middleware/locals');
 const {
   WORKSPACE_CATEGORIES,
   WORKSPACE_CATEGORY_KEYS,
@@ -18,6 +26,25 @@ const {
 
 // /calisma-alanlari/yeni rotasıyla çakışmaması için ayrılmış slug listesi
 const RESERVED_WORKSPACE_SLUGS = ['yeni'];
+
+const ROLE_SORT_PRIORITY = Object.freeze({
+  kurucu: 1,
+  yonetici: 2,
+  uye: 3,
+});
+
+/**
+ * Kullanıcı nesnesinden tam adı (Ad Soyad) üretir.
+ */
+function formatUserFullName(user) {
+  if (!user) {
+    return 'Kullanıcı';
+  }
+  const parts = [user.firstName, user.lastName]
+    .map((part) => (typeof part === 'string' ? part.trim() : ''))
+    .filter(Boolean);
+  return parts.join(' ') || 'Kullanıcı';
+}
 
 /**
  * express-validator sonuçlarını { alanAdi: 'ilk hata mesajı' } nesnesine çevirir.
@@ -219,23 +246,76 @@ async function postCreateWorkspace(req, res) {
 
 /**
  * GET /calisma-alanlari/:slug
- * Çalışma alanı detay sayfası (A aşamasında başlık kartı, özet bilgiler ve yönetim aksiyonları;
- * B ve C aşamalarında üyeler, puan sıralaması ve 3 sütun görev panosu eklenecek).
+ * Çalışma alanı detay sayfası (başlık kartı + B aşaması Üyeler bölümü).
+ * Güvenlik kuralı G7: Üye listesinde e-posta adresi çekilmez ve şablona gönderilmez.
  */
 async function getWorkspaceDetail(req, res) {
   const workspace = req.workspace;
   const membership = req.membership;
+  const currentUserId = Number(req.session.userId);
 
-  const [memberCount, tasks] = await Promise.all([
-    WorkspaceMember.count({
+  const [memberRows, tasks] = await Promise.all([
+    WorkspaceMember.findAll({
       where: { workspaceId: workspace.id },
+      include: [
+        {
+          model: User,
+          as: 'user',
+          attributes: ['id', 'firstName', 'lastName'],
+          required: true,
+        },
+      ],
+      order: [['createdAt', 'ASC']],
     }),
     Task.findAll({
       where: { workspaceId: workspace.id },
-      attributes: ['id', 'status'],
+      attributes: ['id', 'status', 'difficulty', 'assignedTo'],
     }),
   ]);
 
+  const pointsByUser = calculatePointsByUser(tasks);
+
+  const members = memberRows
+    .map((row) => {
+      const memberUserId = Number(row.user.id);
+      const fullName = formatUserFullName(row.user);
+      const isSelf = memberUserId === currentUserId;
+
+      const canToggleRole =
+        membership.role === 'kurucu' && row.role !== 'kurucu';
+
+      let canRemove = false;
+      if (!isSelf && row.role !== 'kurucu') {
+        if (membership.role === 'kurucu') {
+          canRemove = true;
+        } else if (membership.role === 'yonetici' && row.role === 'uye') {
+          canRemove = true;
+        }
+      }
+
+      return {
+        userId: memberUserId,
+        fullName,
+        initials: buildInitials(fullName),
+        colorIndex: pickMemberColorIndex(memberUserId),
+        role: row.role,
+        roleMeta: getWorkspaceRoleMeta(row.role),
+        points: pointsByUser.get(memberUserId) || 0,
+        isSelf,
+        canToggleRole,
+        canRemove,
+      };
+    })
+    .sort((a, b) => {
+      const roleDiff =
+        (ROLE_SORT_PRIORITY[a.role] || 99) - (ROLE_SORT_PRIORITY[b.role] || 99);
+      if (roleDiff !== 0) {
+        return roleDiff;
+      }
+      return a.fullName.localeCompare(b.fullName, 'tr-TR');
+    });
+
+  const memberCount = members.length;
   const totalTasks = tasks.length;
   const completedTasks = tasks.filter((t) => t.status === 'tamamlandi').length;
   const progressPercent =
@@ -244,6 +324,9 @@ async function getWorkspaceDetail(req, res) {
   const canEditWorkspace =
     membership.role === 'kurucu' || membership.role === 'yonetici';
   const canDeleteWorkspace = membership.role === 'kurucu';
+  const canAddMember =
+    membership.role === 'kurucu' || membership.role === 'yonetici';
+  const canLeaveWorkspace = membership.role !== 'kurucu';
 
   return res.render('workspaces/detay', {
     pageTitle: workspace.name,
@@ -251,12 +334,15 @@ async function getWorkspaceDetail(req, res) {
     membership,
     categoryMeta: getCategoryMeta(workspace.category),
     myRoleMeta: getWorkspaceRoleMeta(membership.role),
+    members,
     memberCount,
     totalTasks,
     completedTasks,
     progressPercent,
     canEditWorkspace,
     canDeleteWorkspace,
+    canAddMember,
+    canLeaveWorkspace,
   });
 }
 
@@ -331,6 +417,255 @@ async function postDeleteWorkspace(req, res) {
   return res.redirect('/calisma-alanlari');
 }
 
+/**
+ * POST /calisma-alanlari/:slug/uyeler (B2)
+ * Kurucu ve yönetici, kayıtlı ve aktif bir kullanıcıyı e-posta ile 'uye' rolünde ekler.
+ */
+async function postAddMember(req, res) {
+  const workspace = req.workspace;
+  const detailUrl = `/calisma-alanlari/${workspace.slug}`;
+
+  const fieldErrors = collectFieldErrors(req);
+  if (fieldErrors) {
+    setFlash(
+      req,
+      'error',
+      fieldErrors.email || 'Geçerli bir e-posta adresi girin.'
+    );
+    return res.redirect(detailUrl);
+  }
+
+  const cleanEmail =
+    req.body && typeof req.body.email === 'string'
+      ? req.body.email.trim().toLowerCase()
+      : '';
+
+  const targetUser = await User.findOne({
+    where: { email: cleanEmail },
+    attributes: ['id', 'firstName', 'lastName', 'isActive'],
+  });
+
+  if (!targetUser || !targetUser.isActive) {
+    setFlash(
+      req,
+      'error',
+      'Bu e-posta adresiyle kayıtlı aktif bir kullanıcı bulunamadı.'
+    );
+    return res.redirect(detailUrl);
+  }
+
+  const existingMembership = await WorkspaceMember.findOne({
+    where: {
+      workspaceId: workspace.id,
+      userId: targetUser.id,
+    },
+    attributes: ['id'],
+  });
+
+  if (existingMembership) {
+    setFlash(req, 'error', 'Bu kullanıcı zaten bu çalışma alanının üyesi.');
+    return res.redirect(detailUrl);
+  }
+
+  // Mass assignment engeli: rol her zaman sunucuda sabit 'uye' atanır.
+  try {
+    await WorkspaceMember.create({
+      workspaceId: workspace.id,
+      userId: targetUser.id,
+      role: 'uye',
+    });
+  } catch (err) {
+    if (err && err.name === 'SequelizeUniqueConstraintError') {
+      setFlash(req, 'error', 'Bu kullanıcı zaten bu çalışma alanının üyesi.');
+      return res.redirect(detailUrl);
+    }
+    throw err;
+  }
+
+  const targetFullName = formatUserFullName(targetUser);
+  setFlash(
+    req,
+    'success',
+    `${targetFullName} çalışma alanına üye olarak eklendi.`
+  );
+  return res.redirect(detailUrl);
+}
+
+/**
+ * POST /calisma-alanlari/:slug/uyeler/:userId/rol (B3)
+ * Sadece kurucu değiştirebilir: 'yonetici' <-> 'uye'. Kurucu rolü değiştirilemez.
+ */
+async function postChangeMemberRole(req, res) {
+  const workspace = req.workspace;
+  const fieldErrors = collectFieldErrors(req);
+  if (fieldErrors) {
+    throw new AppError('Üye bulunamadı.', 404);
+  }
+
+  const targetUserId = Number(req.params.userId);
+
+  // IDOR engeli: üyelik mutlaka bu çalışma alanının id'si (workspace.id) ile birlikte aranır.
+  const targetMembership = await WorkspaceMember.findOne({
+    where: {
+      workspaceId: workspace.id,
+      userId: targetUserId,
+    },
+    include: [
+      {
+        model: User,
+        as: 'user',
+        attributes: ['id', 'firstName', 'lastName'],
+        required: true,
+      },
+    ],
+  });
+
+  if (!targetMembership) {
+    throw new AppError('Üye bulunamadı.', 404);
+  }
+
+  if (targetMembership.role === 'kurucu') {
+    throw new AppError('Çalışma alanı kurucusunun rolü değiştirilemez.', 403);
+  }
+
+  // Mass assignment engeli: rol req.body'den alınmaz, yalnızca 'yonetici' <-> 'uye' arasında değiştirilir.
+  const nextRole = targetMembership.role === 'yonetici' ? 'uye' : 'yonetici';
+  await targetMembership.update({ role: nextRole });
+
+  const targetFullName = formatUserFullName(targetMembership.user);
+  const nextRoleLabel = getWorkspaceRoleMeta(nextRole).label;
+  setFlash(
+    req,
+    'success',
+    `${targetFullName} adlı üyenin rolü "${nextRoleLabel}" olarak güncellendi.`
+  );
+  return res.redirect(`/calisma-alanlari/${workspace.slug}`);
+}
+
+/**
+ * POST /calisma-alanlari/:slug/uyeler/:userId/cikar (B4)
+ * Kurucu kendisi hariç herkesi, yönetici sadece 'uye' rolündekileri çıkarabilir.
+ * Çıkarılan kişinin bu alandaki tamamlanmamış görevleri havuza düşer (assigned_to = NULL).
+ */
+async function postRemoveMember(req, res) {
+  const workspace = req.workspace;
+  const actorMembership = req.membership;
+
+  const fieldErrors = collectFieldErrors(req);
+  if (fieldErrors) {
+    throw new AppError('Üye bulunamadı.', 404);
+  }
+
+  const targetUserId = Number(req.params.userId);
+
+  if (targetUserId === Number(req.session.userId)) {
+    throw new AppError(
+      'Kendinizi bu işlemle çıkaramazsınız. Kurucu değilseniz "Alandan Ayrıl" seçeneğini kullanın.',
+      403
+    );
+  }
+
+  // IDOR engeli: hedef kullanıcı gerçekten bu çalışma alanının üyesi mi?
+  const targetMembership = await WorkspaceMember.findOne({
+    where: {
+      workspaceId: workspace.id,
+      userId: targetUserId,
+    },
+    include: [
+      {
+        model: User,
+        as: 'user',
+        attributes: ['id', 'firstName', 'lastName'],
+        required: true,
+      },
+    ],
+  });
+
+  if (!targetMembership) {
+    throw new AppError('Üye bulunamadı.', 404);
+  }
+
+  if (targetMembership.role === 'kurucu') {
+    throw new AppError('Çalışma alanı kurucusu alandan çıkarılamaz.', 403);
+  }
+
+  if (
+    actorMembership.role === 'yonetici' &&
+    targetMembership.role !== 'uye'
+  ) {
+    throw new AppError(
+      'Yöneticiler yalnızca "Üye" rolündeki kişileri çalışma alanından çıkarabilir.',
+      403
+    );
+  }
+
+  await sequelize.transaction(async (transaction) => {
+    await Task.update(
+      { assignedTo: null },
+      {
+        where: {
+          workspaceId: workspace.id,
+          assignedTo: targetUserId,
+          status: { [Op.ne]: 'tamamlandi' },
+        },
+        transaction,
+      }
+    );
+
+    await targetMembership.destroy({ transaction });
+  });
+
+  const targetFullName = formatUserFullName(targetMembership.user);
+  setFlash(
+    req,
+    'success',
+    `${targetFullName} çalışma alanından çıkarıldı; tamamlanmamış görevleri havuza aktarıldı.`
+  );
+  return res.redirect(`/calisma-alanlari/${workspace.slug}`);
+}
+
+/**
+ * POST /calisma-alanlari/:slug/ayril (B5)
+ * Kurucu hariç üyeler ('yonetici' veya 'uye') çalışma alanından ayrılabilir.
+ * Ayrılan kişinin bu alandaki tamamlanmamış görevleri havuza düşer (assigned_to = NULL).
+ */
+async function postLeaveWorkspace(req, res) {
+  const workspace = req.workspace;
+  const membership = req.membership;
+
+  if (membership.role === 'kurucu') {
+    throw new AppError(
+      'Çalışma alanı kurucusu alandan ayrılamaz. Alanı kapatmak isterseniz silebilirsiniz.',
+      403
+    );
+  }
+
+  const leavingUserId = Number(req.session.userId);
+
+  await sequelize.transaction(async (transaction) => {
+    await Task.update(
+      { assignedTo: null },
+      {
+        where: {
+          workspaceId: workspace.id,
+          assignedTo: leavingUserId,
+          status: { [Op.ne]: 'tamamlandi' },
+        },
+        transaction,
+      }
+    );
+
+    await membership.destroy({ transaction });
+  });
+
+  setFlash(
+    req,
+    'success',
+    `"${workspace.name}" çalışma alanından ayrıldın.`
+  );
+  return res.redirect('/calisma-alanlari');
+}
+
 module.exports = {
   listWorkspaces,
   getNewWorkspacePage,
@@ -339,4 +674,8 @@ module.exports = {
   getEditWorkspacePage,
   postUpdateWorkspace,
   postDeleteWorkspace,
+  postAddMember,
+  postChangeMemberRole,
+  postRemoveMember,
+  postLeaveWorkspace,
 };

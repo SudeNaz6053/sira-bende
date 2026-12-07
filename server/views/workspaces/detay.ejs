@@ -16,7 +16,7 @@
           </a>
         </div>
 
-        <!-- Başlık Kartı (A5) -->
+        <!-- Başlık Kartı -->
         <section class="sb-card sb-ws-hero mb-4" aria-labelledby="workspaceDetailHeading">
           <div class="sb-ws-hero__strip <%= categoryMeta.cssClass %>" aria-hidden="true"></div>
 
@@ -47,13 +47,25 @@
                 </div>
               </div>
 
-              <% if (canEditWorkspace || canDeleteWorkspace) { %>
+              <% if (canEditWorkspace || canDeleteWorkspace || canLeaveWorkspace) { %>
                 <div class="d-flex flex-wrap align-items-center gap-2">
                   <% if (canEditWorkspace) { %>
                     <a href="/calisma-alanlari/<%= workspace.slug %>/duzenle" class="sb-btn-ghost">
                       <i class="bi bi-pencil-square" aria-hidden="true"></i>
                       <span>Düzenle</span>
                     </a>
+                  <% } %>
+
+                  <% if (canLeaveWorkspace) { %>
+                    <button
+                      type="button"
+                      class="sb-btn-danger-ghost"
+                      data-bs-toggle="modal"
+                      data-bs-target="#leaveWorkspaceModal"
+                    >
+                      <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                      <span>Alandan Ayrıl</span>
+                    </button>
                   <% } %>
 
                   <% if (canDeleteWorkspace) { %>
@@ -94,7 +106,7 @@
           </div>
         </section>
 
-        <!-- B ve C aşamalarında dolacak bölümler için düzenli yer tutucu ızgara -->
+        <!-- Alt Bölüm: Sol Görev Panosu (C Aşaması), Sağ Üyeler Bölümü (B Aşaması) -->
         <div class="row g-4">
           <div class="col-12 col-xl-8">
             <section class="sb-card p-4" aria-labelledby="tasksPlaceholderHeading">
@@ -112,17 +124,109 @@
           </div>
 
           <div class="col-12 col-xl-4">
-            <section class="sb-card p-4" aria-labelledby="membersPlaceholderHeading">
+            <section class="sb-card p-4" aria-labelledby="membersSectionHeading">
               <div class="d-flex align-items-center justify-content-between mb-3">
-                <h2 id="membersPlaceholderHeading" class="h5 mb-0">Üyeler ve Sıralama</h2>
+                <h2 id="membersSectionHeading" class="h5 mb-0">Üyeler</h2>
                 <span class="sb-chip"><%= memberCount %> üye</span>
               </div>
-              <div class="sb-empty">
-                <i class="bi bi-people sb-empty__icon" aria-hidden="true"></i>
-                <p class="sb-empty__text">
-                  Üye yönetimi B aşamasında, puan sıralaması ise C aşamasında burada yer alacak.
-                </p>
-              </div>
+
+              <% if (canAddMember) { %>
+                <form
+                  action="/calisma-alanlari/<%= workspace.slug %>/uyeler"
+                  method="POST"
+                  class="mb-4 pb-3 border-bottom"
+                  novalidate
+                >
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <div class="mb-2 sb-field">
+                    <label for="addMemberEmail" class="form-label sb-form-label">
+                      E-posta ile Üye Ekle
+                    </label>
+                    <input
+                      type="email"
+                      id="addMemberEmail"
+                      name="email"
+                      class="form-control"
+                      placeholder="ornek@sirabende.test"
+                      autocomplete="off"
+                      required
+                      maxlength="255"
+                    >
+                  </div>
+                  <button type="submit" class="sb-btn-primary w-100 btn-sm">
+                    <i class="bi bi-person-plus" aria-hidden="true"></i>
+                    <span>Üye Ekle</span>
+                  </button>
+                </form>
+              <% } %>
+
+              <% if (!members || members.length === 0) { %>
+                <div class="sb-empty">
+                  <i class="bi bi-people sb-empty__icon" aria-hidden="true"></i>
+                  <p class="sb-empty__text">Bu çalışma alanında henüz üye bulunmuyor.</p>
+                </div>
+              <% } else { %>
+                <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+                  <% members.forEach(function(member) { %>
+                    <li class="p-3 rounded-3 border">
+                      <div class="d-flex align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                          <span class="sb-avatar sb-member-<%= member.colorIndex %>">
+                            <span><%= member.initials %></span>
+                          </span>
+                          <div class="min-w-0">
+                            <div class="fw-bold text-truncate">
+                              <%= member.fullName %>
+                              <% if (member.isSelf) { %>
+                                <span class="sb-text-muted fw-normal small">(Sen)</span>
+                              <% } %>
+                            </div>
+                            <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                              <span class="sb-chip <%= member.roleMeta.chipClass %>">
+                                <%= member.roleMeta.label %>
+                              </span>
+                              <span class="sb-chip sb-chip--yellow">
+                                <i class="bi bi-star-fill" aria-hidden="true"></i>
+                                <span><%= member.points %> puan</span>
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <% if (member.canToggleRole || member.canRemove) { %>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-3 pt-2 border-top">
+                          <% if (member.canToggleRole) { %>
+                            <form
+                              action="/calisma-alanlari/<%= workspace.slug %>/uyeler/<%= member.userId %>/rol"
+                              method="POST"
+                              class="m-0"
+                            >
+                              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                              <button type="submit" class="sb-btn-ghost btn-sm py-1 px-2">
+                                <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                                <span><%= member.role === 'yonetici' ? 'Üye Yap' : 'Yönetici Yap' %></span>
+                              </button>
+                            </form>
+                          <% } %>
+
+                          <% if (member.canRemove) { %>
+                            <button
+                              type="button"
+                              class="sb-btn-danger-ghost btn-sm py-1 px-2"
+                              data-bs-toggle="modal"
+                              data-bs-target="#removeMemberModal-<%= member.userId %>"
+                            >
+                              <i class="bi bi-person-dash" aria-hidden="true"></i>
+                              <span>Çıkar</span>
+                            </button>
+                          <% } %>
+                        </div>
+                      <% } %>
+                    </li>
+                  <% }); %>
+                </ul>
+              <% } %>
             </section>
           </div>
         </div>
@@ -130,6 +234,110 @@
     </main>
   </div>
 </div>
+
+<!-- Üye Çıkarma Onay Modal'ları (tarayıcı confirm() yerine Bootstrap Modal) -->
+<% if (members && members.length > 0) { %>
+  <% members.forEach(function(member) { %>
+    <% if (member.canRemove) { %>
+      <div
+        class="modal fade"
+        id="removeMemberModal-<%= member.userId %>"
+        tabindex="-1"
+        aria-labelledby="removeMemberModalLabel-<%= member.userId %>"
+        aria-hidden="true"
+      >
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content sb-modal">
+            <div class="modal-header sb-modal__header">
+              <h2 class="modal-title h5 mb-0" id="removeMemberModalLabel-<%= member.userId %>">
+                <i class="bi bi-person-dash-fill text-warning me-2" aria-hidden="true"></i>
+                <span>Üyeyi Çalışma Alanından Çıkar</span>
+              </h2>
+              <button
+                type="button"
+                class="btn-close sb-toast__close"
+                data-bs-dismiss="modal"
+                aria-label="Pencereyi kapat"
+              ></button>
+            </div>
+
+            <div class="modal-body">
+              <p class="mb-2">
+                <strong><%= member.fullName %></strong> adlı üyeyi <strong><%= workspace.name %></strong> çalışma alanından çıkarmak istediğine emin misin?
+              </p>
+              <p class="sb-text-muted small mb-0">
+                Bu kişiye atanmış ve henüz tamamlanmamış görevler silinmez; görev havuzuna (atanmamış duruma) aktarılır.
+              </p>
+            </div>
+
+            <div class="modal-footer sb-modal__footer">
+              <button type="button" class="sb-btn-ghost" data-bs-dismiss="modal">Vazgeç</button>
+              <form
+                action="/calisma-alanlari/<%= workspace.slug %>/uyeler/<%= member.userId %>/cikar"
+                method="POST"
+                class="m-0"
+              >
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="sb-btn-danger">
+                  <i class="bi bi-person-dash" aria-hidden="true"></i>
+                  <span>Evet, Alandan Çıkar</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% } %>
+  <% }); %>
+<% } %>
+
+<!-- Alandan Ayrılma Onay Modal'ı -->
+<% if (canLeaveWorkspace) { %>
+  <div
+    class="modal fade"
+    id="leaveWorkspaceModal"
+    tabindex="-1"
+    aria-labelledby="leaveWorkspaceModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content sb-modal">
+        <div class="modal-header sb-modal__header">
+          <h2 class="modal-title h5 mb-0" id="leaveWorkspaceModalLabel">
+            <i class="bi bi-box-arrow-right text-warning me-2" aria-hidden="true"></i>
+            <span>Çalışma Alanından Ayrıl</span>
+          </h2>
+          <button
+            type="button"
+            class="btn-close sb-toast__close"
+            data-bs-dismiss="modal"
+            aria-label="Pencereyi kapat"
+          ></button>
+        </div>
+
+        <div class="modal-body">
+          <p class="mb-2">
+            <strong><%= workspace.name %></strong> çalışma alanından ayrılmak istediğine emin misin?
+          </p>
+          <p class="sb-text-muted small mb-0">
+            Sana atanmış ve henüz tamamlanmamış görevler görev havuzuna (atanmamış duruma) düşecektir.
+          </p>
+        </div>
+
+        <div class="modal-footer sb-modal__footer">
+          <button type="button" class="sb-btn-ghost" data-bs-dismiss="modal">Vazgeç</button>
+          <form action="/calisma-alanlari/<%= workspace.slug %>/ayril" method="POST" class="m-0">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="sb-btn-danger">
+              <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+              <span>Evet, Alandan Ayrıl</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+<% } %>
 
 <% if (canDeleteWorkspace) { %>
   <!-- Çalışma Alanı Silme Onay Modal'ı (tarayıcı confirm() yerine Bootstrap Modal — UI_GUIDELINES.md) -->
