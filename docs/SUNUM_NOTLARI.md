@@ -28,25 +28,44 @@ Bu dosya her günün sonunda güncellenir (V47). Ajan, o gün yazılan kodu dosy
 - **Soru: `seed.js` içinde şifreleri neden `bcryptjs` ile elle hash'lediniz ve neden `hashSync` kullanmadınız?**
   - **Cevap:** `bulkCreate` toplu ekleme yaptığı için tekil model kancalarını (`beforeCreate`) varsayılan olarak çalıştırmaz; bu yüzden şifreleri `await bcrypt.hash(parola, 10)` ile önceden hash'leyip verdik. Node.js tek iş parçacıklı (single-threaded) olduğu için olay döngüsünü bloklamamak adına senkron `hashSync` yerine asenkron `await bcrypt.hash` kullandık. Tüm seed adımlarını da yarım veri kalmaması için `sequelize.transaction()` içine aldık.
 
-## Gün 2 — Giriş, kayıt, çıkış ve EJS iskeleti
+## Gün 2 — Tasarım sistemi ("Yapboz"), oturum, kayıt/giriş/çıkış ve CSRF (7 Aralık 2026)
+
+- **Soru: Oturum (session) yönetimini nasıl kurdunuz? Session içinde hangi verileri tutuyorsunuz ve neden?**
+  - **Cevap:** `express-session` kullandık. Cookie adını varsayılan `connect.sid` yerine `sb.sid` yaptık; `httpOnly: true` (tarayıcı JavaScript'i `document.cookie` ile okuyamaz, XSS ile çalınamaz), `sameSite: 'lax'`, `maxAge: 2 saat`, `resave: false` ve `saveUninitialized: false` ayarlarını verdik. Geliştirmede HTTP üzerinde çalıştığımız için `secure: false` ve varsayılan `MemoryStore` kullanılıyor; canlı (HTTPS) ortamda `secure: true` ve Redis/MySQL gibi kalıcı bir session deposuna geçilir. Veri sızıntısı yüzeyini küçültmek için session'da **yalnızca** `userId`, `role` ve `name` tutulur; şifre özeti veya e-posta tutulmaz.
+- **Soru: Giriş ve kayıt sonrasında neden `req.session.regenerate()` çağırıyorsunuz?**
+  - **Cevap:** **Oturum sabitleme (Session Fixation)** saldırısını önlemek için. Saldırgan giriş öncesi bildiği bir oturum kimliğini kurbana kullandırmaya çalışsa bile, kullanıcı giriş yaptığında `regenerate()` eski oturum kimliğini iptal edip yepyeni bir `sb.sid` üretir.
+- **Soru: CSRF koruması nasıl çalışıyor? Middleware sırası neden önemli ve `csurf` paketinin durumu nedir?**
+  - **Cevap:** `app.js` içinde sıra `body okuyucular → cookie-parser → express-session → csurf({ cookie: false }) → locals → rotalar` şeklindedir. `cookie: false` verdiğimiz için CSRF gizli anahtarı ayrı bir cookie'de değil, doğrudan sunucudaki session içinde saklanır; bu yüzden `session` mutlaka `csurf`'ten önce çalışmalıdır. `locals` katmanı `res.locals.csrfToken = req.csrfToken()` ile her EJS formuna gizli `_csrf` alanını gönderir. Token eksik veya geçersizse `EBADCSRFTOKEN` hatası merkezi `errorHandler` tarafından yakalanır ve sunucu detayı sızdırmadan **403** sayfasına düşer. `csurf@1.11.0` paketinin bakımının durmuş olması (`deprecated`) dokümanlarımızda **bilinen risk** olarak kayıtlıdır; `sameSite: 'lax'`, `httpOnly` ve `helmet` CSP ile desteklenmiştir.
+- **Soru: Çıkış işlemini neden `<a href="/cikis">` (GET) ile değil de POST formuyla yaptınız?**
+  - **Cevap:** GET istekleri durum değiştirmemelidir ve CSRF korumasından muaftır. Çıkış GET olsaydı başka bir sitedeki `<img src="http://localhost:3000/cikis">` etiketi bile kullanıcının oturumunu düşürebilirdi. Bu yüzden çıkış yalnızca CSRF token'lı `POST /cikis` ile çalışır, `req.session.destroy()` ve `res.clearCookie('sb.sid')` çağrılır.
+- **Soru: Kaba kuvvet (brute-force) ve kullanıcı sızdırma (user enumeration) saldırılarına karşı girişte ne yaptınız?**
+  - **Cevap:** `POST /giris` rotasına `express-rate-limit` ile **15 dakikada en fazla 10 deneme** sınırı koyduk; 11. denemede **429** durum kodu ve Türkçe uyarı döner. Ayrıca e-posta sistemde hiç kayıtlı olmasa da şifre yanlış olsa da birebir aynı **"E-posta veya şifre hatalı."** mesajını veriyoruz ve kullanıcı bulunamadığında bile modül yüklenirken üretilen sahte bir bcrypt hash'iyle `await bcrypt.compare` çalıştırarak yanıt sürelerini eşitliyoruz (**zamanlama saldırısı / timing attack önlemi**).
+- **Soru: Girişten sonra kullanıcının kaldığı sayfaya dönmesini sağlayan `?url=` parametresinde ne tür bir güvenlik açığı olabilirdi, nasıl kapattınız?**
+  - **Cevap:** Doğrulanmazsa saldırgan `/giris?url=https://sahtesite.com` veya `/giris?url=//google.com` linki göndererek girişten hemen sonra kullanıcıyı dış siteye yönlendirebilir (**Open Redirect**). `server/utils/safeRedirect.js` yardımcımız yalnızca `/` ile başlayan, `//` ve `/\` ile başlamayan ve `:` içermeyen uygulama içi adreslere izin verir; aksi durumda güvenli biçimde `/` ana sayfasına yönlendirir.
+- **Soru: Kayıtta şifreyi nasıl saklıyorsunuz ve birisi form verisine gizlice `role=admin` eklerse admin olabilir mi?**
+  - **Cevap:** Şifreyi `await bcrypt.hash(password, 12)` ile **asenkron** olarak hash'liyoruz; Node.js'in tek iş parçacığını (event loop) kilitlememek için `hashSync` kullanmıyoruz. Ayrıca `User.create(req.body)` yazmıyoruz (**Mass Assignment koruması**); yalnızca doğrulanan ad, e-posta ve hash'lenmiş şifreyi seçip `role: 'user'` değerini sunucuda sabit atıyoruz. Body'den gelen `role` veya `id` alanları tamamen yok sayılır.
+- **Soru: EJS şablonlarında ve Helmet CSP'de XSS'i nasıl engelliyorsunuz?**
+  - **Cevap:** Kullanıcıdan gelen tüm verileri EJS'de yalnızca otomatik HTML escape yapan `<%= %>` etiketiyle basıyoruz. Helmet CSP'de `'unsafe-inline'` kapalıdır; hiçbir şablonda satır içi `<script>`, `onclick=` veya `style=""` kullanılmaz, tüm JS dosyaları `public/js/` altındadır.
+
+## Gün 3 — Çalışma alanı, görevler, puan + yeni DB alanları
 _Henüz yapılmadı._
 
-## Gün 3 — Ana sayfa, sayaçlar, çevrimiçi, tema, site haritası
+## Gün 4 — Ana sayfa (dashboard), ziyaretçi sayacı, çevrimiçi sayısı, site haritası
 _Henüz yapılmadı._
 
-## Gün 4 — Duyurular ve SSS
+## Gün 5 — Duyurular ve SSS
 _Henüz yapılmadı._
 
-## Gün 5 — Galeri
+## Gün 6 — Galeri ve profil fotoğrafı
 _Henüz yapılmadı._
 
-## Gün 6 — Soru-Cevap
+## Gün 7 — Soru-Cevap
 _Henüz yapılmadı._
 
-## Gün 7 — Admin paneli
+## Gün 8 — Admin paneli
 _Henüz yapılmadı._
 
-## Gün 8 — Çalışma alanı, üye ekleme, görevler, puan
+## Gün 9 — Ek özellikler (Görev Havuzu, arama, bildirim zili, rozetler, takvim)
 _Henüz yapılmadı._
 
 ## Genel sorular (taslak)

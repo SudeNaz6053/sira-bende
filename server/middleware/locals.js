@@ -29,16 +29,15 @@ function pickMemberColorIndex(userId) {
 }
 
 /**
- * Her EJS şablonuna ortak değişkenleri hazırlar (ARCHITECTURE.md §7, UI_GUIDELINES.md).
- * Session, flash, CSRF ve sayaç adımları eklendikçe buradaki değerler otomatik dolar;
- * henüz bağlı olmayan adımlarda şablonların hata vermemesi için güvenli varsayılanlar atanır.
+ * Şablon değişkenlerini (res.locals) veritabanına sorgu atmadan session üzerinden doldurur.
+ * Hata yakalayıcı (errorHandler) da localsMiddleware'den önce tetiklenirse bu yardımcıyı kullanır.
  */
-function localsMiddleware(req, res, next) {
-  // Aktif menü vurgusu için mevcut sayfa yolu
-  res.locals.currentPath = req.path || '/';
+function populateTemplateLocals(req, res) {
+  res.locals.currentPath = (req && req.path) || '/';
 
   // Oturum açmış kullanıcı bilgisi (session yalnızca userId, role, name taşır — V36)
-  if (req.session && req.session.userId) {
+  // Her istekte veritabanına gereksiz sorgu atılmaz (A8).
+  if (req && req.session && req.session.userId) {
     res.locals.currentUser = {
       id: req.session.userId,
       role: req.session.role,
@@ -51,15 +50,39 @@ function localsMiddleware(req, res, next) {
   }
 
   // Tek kullanımlık bildirim mesajı (flash -> Bootstrap toast)
-  if (req.session && req.session.flash) {
-    res.locals.flash = req.session.flash;
-    delete req.session.flash;
-  } else {
-    res.locals.flash = null;
+  if (typeof res.locals.flash === 'undefined') {
+    if (req && req.session && req.session.flash) {
+      res.locals.flash = req.session.flash;
+      delete req.session.flash;
+    } else if (
+      req &&
+      req.method === 'GET' &&
+      req.query &&
+      req.query.cikis === '1' &&
+      !(req.session && req.session.userId)
+    ) {
+      // Çıkışta session silindiği için /?cikis=1 parametresiyle güvenli çıkış bildirimi gösterilir (A7)
+      res.locals.flash = {
+        type: 'success',
+        message: 'Güvenli şekilde çıkış yaptın.',
+      };
+    } else {
+      res.locals.flash = null;
+    }
   }
 
-  // CSRF token alanı (csurf bağlandığında req.csrfToken() üzerinden doldurulacak)
-  res.locals.csrfToken = '';
+  // CSRF token (csurf middleware'inden gelir)
+  if (typeof res.locals.csrfToken === 'undefined') {
+    if (req && typeof req.csrfToken === 'function') {
+      try {
+        res.locals.csrfToken = req.csrfToken();
+      } catch (_err) {
+        res.locals.csrfToken = '';
+      }
+    } else {
+      res.locals.csrfToken = '';
+    }
+  }
 
   // Footer sayaçları için güvenli başlangıç değerleri (Gün 4'te veritabanından dolacak)
   res.locals.stats = res.locals.stats || {
@@ -69,8 +92,16 @@ function localsMiddleware(req, res, next) {
     onlineMembers: 0,
     onlineGuests: 0,
   };
-
-  next();
 }
+
+/**
+ * Her EJS şablonuna ortak değişkenleri hazırlar (ARCHITECTURE.md §7, UI_GUIDELINES.md).
+ */
+function localsMiddleware(req, res, next) {
+  populateTemplateLocals(req, res);
+  return next();
+}
+
+localsMiddleware.populateTemplateLocals = populateTemplateLocals;
 
 module.exports = localsMiddleware;

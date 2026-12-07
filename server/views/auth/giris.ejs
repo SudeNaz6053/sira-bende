@@ -1,0 +1,73 @@
+<%- include('../partials/head') %>
+<%- include('../partials/auth-header') %>
+<%- include('../partials/toast') %>
+
+<main class="sb-auth-main flex-grow-1 d-flex align-items-center justify-content-center py-4 px-3">
+  <section class="sb-card sb-auth-card" aria-labelledby="loginHeading">
+    <div class="text-center mb-4">
+      <span class="sb-chip sb-chip--purple mb-2">
+        <i class="bi bi-puzzle-fill" aria-hidden="true"></i>
+        <span>Tekrar Hoş Geldin</span>
+      </span>
+      <h1 id="loginHeading" class="h3 mb-1">Giriş Yap</h1>
+      <p class="sb-text-muted small mb-0">Çalışma alanlarına ve görevlerine kaldığın yerden devam et.</p>
+    </div>
+
+    <% if (errors && errors.general) { %>
+      <div class="sb-alert-error mb-3" role="alert">
+        <i class="bi bi-exclamation-circle-fill me-2" aria-hidden="true"></i>
+        <span><%= errors.general %></span>
+      </div>
+    <% } %>
+
+    <form action="/giris" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="url" value="<%= (formData && formData.url) ? formData.url : '/' %>">
+
+      <div class="mb-3">
+        <label for="loginEmail" class="form-label sb-form-label">E-posta Adresi</label>
+        <input
+          type="email"
+          id="loginEmail"
+          name="email"
+          class="form-control <%= (errors && errors.email) ? 'is-invalid' : '' %>"
+          autocomplete="email"
+          placeholder="ornek@sirabende.test"
+          value="<%= (formData && formData.email) ? formData.email : '' %>"
+          required
+        >
+        <% if (errors && errors.email) { %>
+          <div class="sb-field-error"><%= errors.email %></div>
+        <% } %>
+      </div>
+
+      <div class="mb-4">
+        <label for="loginPassword" class="form-label sb-form-label">Şifre</label>
+        <input
+          type="password"
+          id="loginPassword"
+          name="password"
+          class="form-control <%= (errors && errors.password) ? 'is-invalid' : '' %>"
+          autocomplete="current-password"
+          placeholder="••••••••"
+          required
+        >
+        <% if (errors && errors.password) { %>
+          <div class="sb-field-error"><%= errors.password %></div>
+        <% } %>
+      </div>
+
+      <button type="submit" class="sb-btn-primary w-100">
+        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+        <span>Giriş Yap</span>
+      </button>
+    </form>
+
+    <p class="text-center sb-text-muted small mt-4 mb-0">
+      Hesabın yok mu?
+      <a href="/kayit" class="sb-auth-switch-link">Kayıt ol</a>
+    </p>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

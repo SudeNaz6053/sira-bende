@@ -1,6 +1,6 @@
 # SECURITY — Sıra Bende Güvenlik Kuralları
 
-> **Güncelleme (5 Aralık 2026, V34-V49):** Doküman session + `csurf` + EJS mimarisine göre yeniden yazıldı. JWT, `csrf-csrf`, `visitor_id`'li CSRF, heartbeat, davet kodu, özel dosya ve nesne yetkilendirme kuralları geçersizdir. **Durum: PLANLANDI.** Henüz kod yazılmadı; hiçbir kural uygulanmış sayılmaz. Her kural ilgili özellik kodlanırken uygulanır ve `docs/TASKS.md`'deki adımın testiyle doğrulanır.
+> **Güncelleme (5 Aralık 2026, V34-V49; 7 Aralık 2026, Gün 2):** Doküman session + `csurf` + EJS mimarisine göre yazılmıştır. **Durum:** Gün 1 (Sequelize parametreli sorgular, `defaultScope` ile `password_hash` gizleme, seed parolalarının `.env`'den okunması) ve Gün 2 (Helmet sıkı CSP, `express-session` `sb.sid`, `session.regenerate`, `csurf` `cookie: false`, `safeRedirect` açık yönlendirme engeli, `POST /giris` hız sınırı, `bcryptjs` async hash/compare, `isAuth`/`isGuest`/`isAdmin`, merkezi `errorHandler`) sunucu tarafında kodlandı. Sonraki günlerin kuralları ilgili özelliklerle birlikte uygulanıp doğrulanır.
 >
 > **Kaynak sırası:** `DECISIONS.md` ile çelişki olursa `DECISIONS.md` geçerlidir ve çelişki kullanıcıya raporlanır. Yeni güvenlik önerileri kullanıcı onaylayana kadar kural sayılmaz.
 
@@ -21,7 +21,7 @@
 
 | Kural | Neden |
 |---|---|
-| `await bcrypt.hash(parola, 10)` ile hash'lenir (salt rounds 10). | Salt'lı ve yavaş hash, sızan veritabanından parolanın çözülmesini zorlaştırır. |
+| `await bcrypt.hash(parola, 12)` ile hash'lenir (kayıtta salt rounds 12; seed betiğinde 10). | Salt'lı ve yavaş hash, sızan veritabanından parolanın çözülmesini zorlaştırır (`bcrypt.compare` tur sayısını hash metninden otomatik okur). |
 | Doğrulama yalnızca `await bcrypt.compare(girilen, hash)` ile yapılır. | Hash'ler `===` ile karşılaştırılmaz. |
 | Async sürümler kullanılır; `hashSync` kullanılmaz. | Senkron hash, Node.js'in tek iş parçacığını bloklar. |
 | Düz parola hiçbir yerde saklanmaz, loglanmaz ve sayfada gösterilmez. `password_hash` hiçbir sayfaya veya sorgu sonucuna taşınmaz. | Hash bile sızdırılmamalıdır. |
@@ -35,20 +35,20 @@
 
 | Kural | Neden |
 |---|---|
-| Session'a **yalnızca** `userId`, `role` ve `name` yazılır (V36). E-posta, hash veya başka kişisel veri yazılmaz. | Session sunucuda tutulsa da gereksiz veri açığı büyütür. |
+| Session'a **yalnızca** `userId`, `role` ve `name` yazılır (V36). Şifre, e-posta veya başka kişisel veri yazılmaz. `locals.js` her istekte veritabanına sorgu atmadan `currentUser` bilgisini session'dan üretir. | Session sunucuda tutulsa da gereksiz veri açığı büyütür ve her sayfa isteğinde gereksiz DB yükü önlenir. |
 | `SESSION_SECRET` zorunludur; tanımlı değilse uygulama **açılmaz**. En az 64 byte rastgele değer (`.env.example`'daki komutla üretilir). | Tahmin edilebilir anahtar oturum cookie'sinin taklit edilmesine yol açar. |
-| `resave: false`, `saveUninitialized: false`. | Boş oturumlar oluşturulmaz. |
-| Girişte `req.session.regenerate()` ile **yeni oturum kimliği** üretilir. | Oturum sabitleme (session fixation) saldırısını engeller. |
-| Çıkışta `req.session.destroy()` ve cookie temizlenir; temizleme cookie'nin oluşturulduğu **aynı** `path` ve `sameSite` ayarlarıyla yapılır. | Ayarlar farklıysa tarayıcı cookie'yi silmez. |
-| `isAuth` her istekte kullanıcının `is_active` bilgisini veritabanından doğrular; pasifse oturumu yok eder. | Admin pasifleştirdiği kullanıcı anında düşer. |
-| Session deposu `MemoryStore`'dur (V36). Sunucu yeniden başlayınca oturumlar düşer. | Kalıcı store yeni paket gerektirir; geliştirme ve sunum için kabul edildi (R7). |
-| `?url=` yönlendirmesi: değer **`/` ile başlamalı ve `//` ile veya `/\` ile başlamamalı**; aksi halde `/` kullanılır (V40). | Dışarıdaki bir siteye yönlendirme (open redirect) saldırısını engeller. |
+| `name: 'sb.sid'`, `resave: false`, `saveUninitialized: false`. | Varsayılan `connect.sid` adı gizlenir ve boş oturumlar oluşturulmaz. |
+| Girişte ve kayıttan sonraki otomatik girişte **önce** `req.session.regenerate()` ile yeni oturum kimliği üretilir, ardından veriler yazılıp `req.session.save()` çağrılır. | Oturum sabitleme (session fixation) saldırısını engeller. |
+| Çıkış yalnızca **`POST /cikis`** (CSRF korumalı; GET ile çıkış yoktur): `req.session.destroy()` ve `res.clearCookie('sb.sid', ...)` aynı `path`/`sameSite`/`httpOnly` ayarlarıyla çağrılır; session silindiği için `/?cikis=1` üzerinden çıkış toast'ı gösterilir. | GET ile çıkış olsaydı kötü niyetli bir `<img>` etiketi bile kullanıcıyı oturumdan düşürebilirdi. |
+| `isAuth` korumalı rotalarda oturum yoksa GET isteklerini `/giris?url=<encodeURIComponent(req.originalUrl)>` adresine yönlendirir (GET dışı isteklerde 401 döner); oturum varsa kullanıcının `is_active` bilgisini doğrular, pasifse oturumu yok eder. `isGuest` giriş yapmış kullanıcıyı `/giris` ve `/kayit`'tan `/` adresine yönlendirir. | Admin pasifleştirdiği kullanıcı korumalı işlem yapamaz. |
+| Session deposu geliştirmede varsayılan `MemoryStore`'dur (V36); sunucu yeniden başlayınca oturumlar düşer. Canlı ortamda (production) Redis/MySQL gibi kalıcı store kullanılır. | Kalıcı store yeni paket gerektirir; geliştirme ve sunum için kabul edildi (R7). |
+| `?url=` ve formdaki `url` yönlendirmesi (`server/utils/safeRedirect.js`): değer **`/` ile başlamalı, `//` ile başlamamalı, `/\` ile başlamamalı ve `:` içermemelidir**; aksi halde `/` kullanılır (V40). | Dışarıdaki bir siteye veya `javascript:` şemasına yönlendirme (open redirect) saldırısını engeller. |
 
 **Cookie ayarları**
 
 | Cookie | Ayarlar |
 |---|---|
-| `sid` (session) | `httpOnly: true`, `sameSite: 'lax'`, `secure: COOKIE_SECURE === 'true'`, `path: '/'`, `maxAge` 1 gün |
+| `sb.sid` (session) | `httpOnly: true`, `sameSite: 'lax'`, `secure: false` (yerel HTTP; canlıda HTTPS ile `true`), `path: '/'`, `maxAge: 2 saat` (`2 * 60 * 60 * 1000`) |
 | `visitor_id` | `httpOnly: true`, `sameSite: 'lax'`, 1 yıl; kişisel veri taşımaz (rastgele UUID) |
 
 `COOKIE_SECURE=false` geliştirmede (`http://localhost`) kullanılır. `secure` açıkken cookie HTTP'de gönderilmez ve localhost'ta giriş bozulur; HTTPS'li ortamda (Aşama 3) `true` olmalıdır. Hiçbir gizli değer **LocalStorage veya sessionStorage'a** konmaz.
@@ -59,9 +59,9 @@
 
 *Neden gerekli:* Oturum cookie'si her istekte tarayıcı tarafından otomatik gönderilir; kötü niyetli bir site kullanıcı adına form gönderebilir.
 
-- **Sıra:** `express-session` → body okuyucular → `csurf`. `csurf` gizli anahtarı session'da tutar, bu yüzden session önce gelir.
+- **Sıra:** `body okuyucular → cookie-parser → express-session → csurf({ cookie: false }) → locals → rotalar`. `csurf` gizli anahtarı ayrı cookie'de değil, doğrudan sunucu session'ında tutar; bu yüzden session önce gelir ve `locals` içinde `res.locals.csrfToken = req.csrfToken()` her görünüme aktarılır.
 - **Form:** Her POST formunda `<input type="hidden" name="_csrf" value="<%= csrfToken %>">` bulunur.
-- **Kapsam:** Bütün POST istekleri (giriş, kayıt, çıkış, silme ve yükleme dahil). Giriş formu korunmazsa saldırgan kurbanı kendi hesabına giriş yaptırabilir.
+- **Kapsam:** Bütün POST/PUT/DELETE istekleri (giriş, kayıt, çıkış, silme ve yükleme dahil). Giriş formu korunmazsa saldırgan kurbanı kendi hesabına giriş yaptırabilir (Login CSRF).
 - **Hatalı istek:** `EBADCSRFTOKEN` hatası merkezi `errorHandler`'da **403** ve Türkçe mesaja çevrilir (sunumda gösterilecek).
 - **Multipart (dosya yükleme):** Gövde, multer çözülmeden okunamaz; yükleme rotalarında sıra `isAuth/isAdmin → upload → csurf` olur. Genel `csurf` multipart istekleri atlar, rota içindeki `csurf` onları kontrol eder. **Yeni bir yükleme rotasında `csurf` unutulursa o rota korumasız kalır.** Bu madde §17 listesindedir.
 - **Bilinen risk (V38, V31):** `csurf@1.11.0` artık güncellenmiyor (`deprecated` uyarısı veriyor). 6 Aralık 2026 paket kurulumu sonunda toplam **`6 vulnerabilities (2 low, 4 moderate)`** bildirildi; paketleri uyumsuz eski sürümlere düşüreceği için `npm audit fix --force` **çalıştırılmadı**. Önlemler: `sameSite: 'lax'` ve `httpOnly: true` session cookie'si, `helmet` başlıkları ve sunum öncesi son kontrol oturumunda (S.4) yeniden `npm audit` kontrolü. Yeni bir `high` veya `critical` açık çıkarsa kullanıcıya bildirilir; kalıcı çözüm Aşama 3'te değerlendirilir.
@@ -92,7 +92,7 @@ Adreste hem `:slug` hem `:id` varsa (`/calisma-alanlari/:slug/gorevler/:id`):
 3. Silme işlemlerinde (`/sorular/:id/sil`, `/cevaplar/:id/sil`) kayıt sahibi `req.session.userId` ile karşılaştırılır.
 
 ### 5.3 Toplu alan atama (mass assignment)
-- `Model.create(req.body)` veya `instance.update(req.body)` **yazılmaz**; izin verilen alanlar açıkça seçilir.
+- `Model.create(req.body)` veya `instance.update(req.body)` **yazılmaz**; izin verilen alanlar açıkça seçilir. Örneğin `POST /kayit` işleminde yalnızca `firstName`, `lastName`, `email` ve `password` alanları okunur, `role` her zaman sunucuda `'user'` olarak sabit atanır (`req.body.role` veya `req.body.id` kesinlikle alınmaz).
 - Kullanıcının değiştiremeyeceği alanlar: `users.role`, `users.is_active`, `users.password_hash`; `workspace_members.role` (yalnızca kurucu rotası); `tasks.status` (yalnızca durum rotası, bir sonraki adıma geçer), `tasks.completed_at`; `*.user_id`, `*.workspace_id`, `*.created_by` (oturumdan veya adresteki alandan alınır).
 
 ---
@@ -134,11 +134,10 @@ Adreste hem `:slug` hem `:id` varsa (`/calisma-alanlari/:slug/gorevler/:id`):
 
 | Rota | Sınır | Aşıldığında |
 |---|---|---|
-| `POST /giris`, `POST /kayit` | 15 dakikada 10 deneme | 429 + Türkçe mesaj |
+| `POST /giris` | 15 dakikada 10 deneme | 429 + `"Çok fazla deneme yaptın, 15 dakika sonra tekrar dene."` |
 | Dosya yükleyen admin rotaları | dakikada 10 | 429 |
 
-- **Giriş hata mesajı:** Her zaman aynı: **"E-posta veya parola hatalı."**. Ayrı mesaj, hangi e-postaların kayıtlı olduğunu ortaya çıkarır.
-- **Pasif hesaplar** giriş yapamaz (aynı genel mesaj verilir).
+- **Giriş hata mesajı ve zamanlama saldırısı önlemi:** Kullanıcı bulunamasa da, hesap pasif olsa da, şifre yanlış olsa da her zaman aynı mesaj döner: **"E-posta veya şifre hatalı."**. Ayrıca kullanıcı bulunamadığında da modül açılışında üretilen sahte bir bcrypt hash'ine karşı `await bcrypt.compare(...)` çalıştırılır; böylece kayıtlı ve kayıtsız e-posta sorguları arasındaki yanıt süresi farkı kapatılır (user enumeration engeli).
 - Davet kodu ve heartbeat sınırları geçersizdir (özellikler yok).
 
 ---

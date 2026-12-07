@@ -11,9 +11,13 @@ require('dotenv').config({ path: path.resolve(__dirname, '..', '.env'), quiet: t
 const express = require('express');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
+const session = require('express-session');
 
+const { csrfProtection } = require('./middleware/csrf');
 const localsMiddleware = require('./middleware/locals');
+const { isAuth, isAdmin, SESSION_COOKIE_NAME } = require('./middleware/auth');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
+const authRoutes = require('./routes/authRoutes');
 const homeRoutes = require('./routes/homeRoutes');
 
 // 2) Zorunlu ortam değişkenleri kontrolü (SECURITY.md §3, §12).
@@ -97,22 +101,53 @@ app.use('/uploads', express.static(path.resolve(__dirname, '..', 'uploads', 'pub
 // Tarayıcının otomatik /favicon.ico isteği 404 sayfasına düşmesin ve konsolda hata üretmesin
 app.get('/favicon.ico', (req, res) => res.status(204).end());
 
-// 8) Cookie ve gövde (body) okuyucular — 100 KB sınırı (SECURITY.md §10)
-app.use(cookieParser());
+// 8) Middleware sırası (A1, SECURITY.md §3, §4):
+//    body okuyucular -> cookie-parser -> session -> csurf -> locals -> rotalar
 app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 app.use(express.json({ limit: '100kb' }));
+app.use(cookieParser());
 
-// 9) Ortak şablon değişkenleri (res.locals)
+// Oturum yönetimi:
+// - Varsayılan MemoryStore kullanılır (canlıda Redis/MySQL gibi kalıcı store kullanılır).
+// - Session içinde SADECE userId, role ve name tutulur; şifre, e-posta vb. kişisel veri tutulmaz.
+app.use(
+  session({
+    name: SESSION_COOKIE_NAME, // 'sb.sid'
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: false, // Yerel HTTP geliştirme ortamı; canlıda (HTTPS) true olmalıdır
+      maxAge: 2 * 60 * 60 * 1000, // 2 saat
+    },
+  })
+);
+
+// Session tabanlı CSRF koruması (cookie: false)
+app.use(csrfProtection);
+
+// Ortak şablon değişkenleri (res.locals.currentUser, csrfToken, flash, stats)
 app.use(localsMiddleware);
 
-// 10) Rotalar
+// 9) Rotalar
+// ÖNCE korumalı alan öneklerinin güvenlik duvarı bağlanır (çift katmanlı savunma).
+// Yeni korumalı rotalar her zaman bu bloktan SONRA bağlanır ve kendi router'ında da isAuth / isAdmin kullanır.
+app.use(
+  ['/profil', '/ayarlar', '/calisma-alanlari', '/gorevlerim', '/gorev-havuzu', '/takvim'],
+  isAuth
+);
+app.use('/admin', isAuth, isAdmin);
+
+app.use('/', authRoutes);
 app.use('/', homeRoutes);
 
-// 11) Eşleşmeyen adresler (404) ve merkezi hata yakalayıcı (403 / 500)
+// 10) Eşleşmeyen adresler (404) ve merkezi hata yakalayıcı (403 / 500)
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-// 12) Sunucuyu başlat
+// 11) Sunucuyu başlat
 // Yalnızca 127.0.0.1 (bu bilgisayar) dinlenir; aynı ağdaki diğer cihazlar erişemez (V32).
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '127.0.0.1';

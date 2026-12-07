@@ -26,7 +26,8 @@ Express sunucusu (tek süreç, 127.0.0.1:PORT)
 
 - Frontend ve backend tek sunucudur. Sayfalar sunucuda EJS ile üretilir, bu yüzden CORS gerekmez (`cors` paketinin kaldırılması 1. günde onaya sunulacak, V36).
 - Sunucu yalnızca `127.0.0.1` dinler (V32).
-- **Middleware sırası önemlidir:** `express-session` `csurf`'ten **önce** gelir; çünkü `csurf` gizli anahtarı session'da saklar.
+- **Middleware sırası önemlidir:** `body okuyucular → cookie-parser → express-session → csurf → locals → rotalar`. `express-session` `csurf`'ten **önce** gelir; çünkü `csurf` gizli anahtarı session'da saklar.
+- **Korumalı rota bağlama kuralı (çift katman):** `server/app.js` içindeki "Rotalar" bölümünde en başta korumalı önek bloğu (`isAuth` ile `/profil`, `/ayarlar`, `/calisma-alanlari`, `/gorevlerim`, `/gorev-havuzu`, `/takvim` ve `isAuth + isAdmin` ile `/admin`) yer alır. **Yeni korumalı rotalar her zaman bu koruma bloğundan SONRA bağlanır ve kendi router'ında da `isAuth` / `isAdmin` kullanır (çift katman).**
 
 ## 2. MVC katmanları
 

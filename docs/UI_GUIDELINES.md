@@ -62,7 +62,7 @@
 - **Toast (`toast.ejs`):** İşlem sonrası mesaj session'da geçici (flash) saklanır, bir sonraki sayfada Bootstrap toast olarak gösterilir. Başarılı → yeşil, hata → kırmızı. Her bildirim toast ile verilir.
 - **Boş liste mesajı (`.sb-empty`):** Her liste boşsa `.sb-empty` ile açıklama ve varsa yönlendiren buton gösterilir ("Henüz görev yok — İlk görevi oluştur"; "Henüz soru yok — İlk soruyu sen sor").
 - **Onay modal'ı:** Silme gibi geri alınamaz işlemlerden önce Bootstrap modal. Tarayıcının `confirm()` penceresi kullanılmaz.
-- **Form doğrulama:** Bootstrap `is-invalid` ve `invalid-feedback`. Hatalı formda girilen değerler (parola hariç) korunur.
+- **Form doğrulama:** Her formda HTML5 doğrulama özellikleri (`required`, `minlength`, `maxlength`, `type`) kullanılır; sunucu hatası olan alan kullanıcı yazmaya başlayınca temizlenir (genel form script'i: `public/js/forms.js`); asıl doğrulama her zaman sunucuda `express-validator` ile yapılır. Bootstrap `is-invalid` ve alan altı hata mesajları kullanılır; hatalı formda girilen değerler (parola hariç) korunur.
 - **Hata sayfaları:** 403, 404 ve 500 sayfaları ortak çerçeveyi ve footer'ı kullanır, sunucu ayrıntısı içermez; ana sayfaya dönüş butonu bulunur. 404 sayfasında *"Bu parça yerinde yok"* mesajı ve düşmüş bir yapboz parçası yer alır.
 
 ## Sayfa yerleşimleri ve bileşenleri

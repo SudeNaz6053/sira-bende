@@ -1,33 +1,14 @@
 'use strict';
 
 const AppError = require('../utils/AppError');
+const localsMiddleware = require('./locals');
 
 /**
- * Hata middleware'i localsMiddleware'den önce tetiklenirse (ör. gövde boyutu aşımı)
- * şablonların çökmemesi için zorunlu res.locals alanlarını garanti altına alır.
+ * Hata middleware'i localsMiddleware'den önce tetiklenirse (ör. EBADCSRFTOKEN veya gövde boyutu aşımı)
+ * şablonların çökmemesi ve oturum durumunun korunması için res.locals alanlarını hazırlar.
  */
 function ensureTemplateLocals(res, req) {
-  if (typeof res.locals.currentPath === 'undefined') {
-    res.locals.currentPath = req && req.path ? req.path : '/';
-  }
-  if (typeof res.locals.currentUser === 'undefined') {
-    res.locals.currentUser = null;
-  }
-  if (typeof res.locals.flash === 'undefined') {
-    res.locals.flash = null;
-  }
-  if (typeof res.locals.csrfToken === 'undefined') {
-    res.locals.csrfToken = '';
-  }
-  if (!res.locals.stats) {
-    res.locals.stats = {
-      todayVisitors: 0,
-      totalVisitors: 0,
-      onlineTotal: 0,
-      onlineMembers: 0,
-      onlineGuests: 0,
-    };
-  }
+  localsMiddleware.populateTemplateLocals(req, res);
 }
 
 /**
@@ -57,7 +38,7 @@ function errorHandler(err, req, res, next) {
   let userMessage = 'Beklenmeyen bir hata oluştu.';
 
   if (err && err.code === 'EBADCSRFTOKEN') {
-    // csurf doğrulama hatası (SECURITY.md §4)
+    // csurf doğrulama hatası -> 403 sayfası, iç detay gösterilmez (SECURITY.md §4, A2)
     statusCode = 403;
     userMessage = 'Güvenlik doğrulaması (CSRF) başarısız oldu. Lütfen sayfayı yenileyip tekrar deneyin.';
   } else if (err && err.type === 'entity.too.large') {
@@ -89,9 +70,15 @@ function errorHandler(err, req, res, next) {
     });
   }
 
-  if (statusCode === 403 || statusCode === 413 || statusCode === 409) {
+  if (
+    statusCode === 401 ||
+    statusCode === 403 ||
+    statusCode === 409 ||
+    statusCode === 413 ||
+    statusCode === 429
+  ) {
     return res.status(statusCode).render('errors/403', {
-      pageTitle: 'İşlem Reddedildi',
+      pageTitle: statusCode === 401 ? 'Giriş Gerekli' : 'İşlem Reddedildi',
       message: userMessage,
     });
   }
