@@ -20,7 +20,7 @@
       </div>
     <% } %>
 
-    <form action="/kayit" method="POST">
+    <form action="/kayit" method="POST" novalidate>
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
       <div class="row g-3 mb-3">
@@ -93,6 +93,8 @@
           required
           minlength="8"
           maxlength="64"
+          pattern="(?=.*[A-Za-zÇĞİÖŞÜçğıöşü])(?=.*[0-9]).+"
+          data-pattern-message="Şifre en az bir harf ve bir rakam içermelidir."
         >
         <div id="registerPasswordHelp" class="sb-form-help">
           8–64 karakter; en az bir harf ve bir rakam içermelidir.

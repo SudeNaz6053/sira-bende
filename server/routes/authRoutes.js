@@ -3,7 +3,7 @@
 const express = require('express');
 const authController = require('../controllers/authController');
 const { isGuest } = require('../middleware/auth');
-const { loginLimiter } = require('../middleware/rateLimiters');
+const { loginLimiter, registerLimiter } = require('../middleware/rateLimiters');
 const {
   registerValidationRules,
   loginValidationRules,
@@ -11,11 +11,12 @@ const {
 
 const router = express.Router();
 
-// Kayıt sayfaları (yalnızca giriş yapmamış ziyaretçilere açık)
+// Kayıt sayfaları (yalnızca giriş yapmamış ziyaretçilere açık; POST /kayit üzerinde 15 dakikada 5 deneme sınırı vardır)
 router.get('/kayit', isGuest, authController.getRegisterPage);
 router.post(
   '/kayit',
   isGuest,
+  registerLimiter,
   registerValidationRules,
   authController.postRegister
 );

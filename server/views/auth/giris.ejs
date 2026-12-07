@@ -20,7 +20,7 @@
       </div>
     <% } %>
 
-    <form action="/giris" method="POST">
+    <form action="/giris" method="POST" novalidate>
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <input type="hidden" name="url" value="<%= (formData && formData.url) ? formData.url : '/' %>">
 

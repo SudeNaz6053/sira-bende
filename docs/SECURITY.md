@@ -135,9 +135,11 @@ Adreste hem `:slug` hem `:id` varsa (`/calisma-alanlari/:slug/gorevler/:id`):
 | Rota | Sınır | Aşıldığında |
 |---|---|---|
 | `POST /giris` | 15 dakikada 10 deneme | 429 + `"Çok fazla deneme yaptın, 15 dakika sonra tekrar dene."` |
+| `POST /kayit` | 15 dakikada 5 deneme | 429 + `"Çok fazla kayıt denemesi yaptın, 15 dakika sonra tekrar dene."` |
 | Dosya yükleyen admin rotaları | dakikada 10 | 429 |
 
 - **Giriş hata mesajı ve zamanlama saldırısı önlemi:** Kullanıcı bulunamasa da, hesap pasif olsa da, şifre yanlış olsa da her zaman aynı mesaj döner: **"E-posta veya şifre hatalı."**. Ayrıca kullanıcı bulunamadığında da modül açılışında üretilen sahte bir bcrypt hash'ine karşı `await bcrypt.compare(...)` çalıştırılır; böylece kayıtlı ve kayıtsız e-posta sorguları arasındaki yanıt süresi farkı kapatılır (user enumeration engeli).
+- **Bilinen ve kabul edilen risk (kayıt formu e-posta uyarısı):** Kayıt formunda *"Bu e-posta ile kayıtlı bir hesap var."* mesajı kullanıcı kolaylığı için gösteriliyor; bu, e-postanın kayıtlı olup olmadığını açığa çıkarır. Risk, kayıt rate limit'i (`POST /kayit`: 15 dakikada en fazla 5 deneme) ile azaltıldı. Tam çözüm e-posta doğrulaması gerektirir (dış servis eklenmediği için kapsam dışı).
 - Davet kodu ve heartbeat sınırları geçersizdir (özellikler yok).
 
 ---
@@ -257,7 +259,7 @@ Güvenlikle ilgili her kod değişikliğinde bu liste kontrol edilir:
 |---|---|---|
 | G1 | Parola 8-64 karakter; en az bir harf ve rakam | Geçerli |
 | G2 | Loglama `console` ile; hassas veri loglanmaz | Geçerli |
-| G3 | Ek rate limit'ler | **Daraldı:** giriş/kayıt 15 dk 10; yükleme dakikada 10 |
+| G3 | Ek rate limit'ler | **Güncel:** giriş 15 dk 10; kayıt 15 dk 5; yükleme dakikada 10 |
 | G4 | Düz metin içerik | Geçerli (EJS `<%= %>`) |
 | G5 | `csrf-csrf` + `visitor_id` | **Geçersiz** (V36, V38) |
 | G6 | Multer `memoryStorage` + magic bytes | Geçerli |
