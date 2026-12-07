@@ -3,7 +3,7 @@
    - Varsayılan tema: Koyu (#232742). Açık tema: [data-theme="light"] (#eef0f7).
    - Arka planda görsel yoktur; cam görünümlü (glassmorphism) kartlar kullanılır.
    - Satır içi style="" kullanılmaz (Helmet sıkı CSP uyumu).
-   - Metin kontrastları WCAG AA (en az 4.5:1) standardını karşılar.
+   - Metin, link ve buton kontrastları her iki temada en az 4.5:1'dir.
    ========================================================================== */
 
 :root,
@@ -15,20 +15,33 @@
   /* Ana yüzey ve metin renkleri (Koyu tema — varsayılan) */
   --sb-bg: #232742;
   --sb-sidebar-bg: #1b1e35;
+  --sb-sidebar-width: 260px;
   --sb-card-bg: rgba(255, 255, 255, 0.07);
-  --sb-card-bg-hover: rgba(255, 255, 255, 0.10);
+  --sb-card-bg-hover: rgba(255, 255, 255, 0.11);
   --sb-card-border: rgba(255, 255, 255, 0.12);
   --sb-card-blur: 14px;
   --sb-surface-subtle: rgba(255, 255, 255, 0.05);
-  --sb-input-bg: rgba(255, 255, 255, 0.07);
-  --sb-input-border: rgba(255, 255, 255, 0.18);
+  --sb-input-bg: rgba(255, 255, 255, 0.08);
+  --sb-input-border: rgba(255, 255, 255, 0.22);
 
   /* Kontrast: #eef0fa / #232742 = ~12.4:1, #aab0cc / #232742 = ~6.3:1 (>= 4.5:1) */
   --sb-text: #eef0fa;
   --sb-text-muted: #aab0cc;
-  --sb-link: #b9b0ff;
-  --sb-link-hover: #d5cfff;
+  --sb-link: #c9c2ff;
+  --sb-link-hover: #ffffff;
   --sb-focus-ring: #2ec4b6;
+
+  /* Hayalet buton ve footer yüksek kontrast değişkenleri (>= 8:1) */
+  --sb-ghost-bg: rgba(255, 255, 255, 0.10);
+  --sb-ghost-bg-hover: rgba(255, 255, 255, 0.18);
+  --sb-ghost-border: rgba(255, 255, 255, 0.34);
+  --sb-footer-bg: rgba(24, 27, 48, 0.82);
+  --sb-footer-text: #cfd4ec;
+  --sb-footer-link: #c9c2ff;
+  --sb-footer-link-hover: #ffffff;
+
+  /* Toast yüzeyleri */
+  --sb-toast-bg: rgba(24, 27, 48, 0.94);
 
   /* Vurgu renkleri */
   --sb-coral: #ff7a59;
@@ -73,6 +86,7 @@
   --sb-radius-btn: 12px;
   --sb-radius-pill: 999px;
   --sb-shadow-card: 0 12px 30px rgba(11, 13, 28, 0.28);
+  --sb-shadow-card-hover: 0 16px 36px rgba(11, 13, 28, 0.38);
   --sb-shadow-soft: 0 6px 18px rgba(11, 13, 28, 0.20);
   --sb-progress-track: rgba(255, 255, 255, 0.14);
 
@@ -93,20 +107,32 @@
   --sb-bg: #eef0f7;
   --sb-sidebar-bg: #ffffff;
   --sb-card-bg: rgba(255, 255, 255, 0.75);
-  --sb-card-bg-hover: rgba(255, 255, 255, 0.90);
+  --sb-card-bg-hover: rgba(255, 255, 255, 0.92);
   --sb-card-border: rgba(35, 39, 66, 0.10);
   --sb-surface-subtle: rgba(35, 39, 66, 0.04);
   --sb-input-bg: rgba(255, 255, 255, 0.92);
-  --sb-input-border: rgba(35, 39, 66, 0.18);
+  --sb-input-border: rgba(35, 39, 66, 0.22);
 
   /* Kontrast: #232742 / #eef0f7 = ~11.8:1, #545a78 / #eef0f7 = ~5.6:1 (>= 4.5:1) */
   --sb-text: #232742;
   --sb-text-muted: #545a78;
-  --sb-link: #5340dc;
-  --sb-link-hover: #3f2ec2;
-  --sb-focus-ring: #5340dc;
+  --sb-link: #4834d4;
+  --sb-link-hover: #3421b5;
+  --sb-focus-ring: #4834d4;
+
+  /* Hayalet buton ve footer yüksek kontrast değişkenleri (>= 7:1) */
+  --sb-ghost-bg: rgba(255, 255, 255, 0.88);
+  --sb-ghost-bg-hover: #ffffff;
+  --sb-ghost-border: rgba(35, 39, 66, 0.28);
+  --sb-footer-bg: rgba(255, 255, 255, 0.86);
+  --sb-footer-text: #3e4463;
+  --sb-footer-link: #4834d4;
+  --sb-footer-link-hover: #2d1b96;
+
+  --sb-toast-bg: rgba(255, 255, 255, 0.96);
 
   --sb-shadow-card: 0 10px 26px rgba(35, 39, 66, 0.08);
+  --sb-shadow-card-hover: 0 14px 32px rgba(35, 39, 66, 0.13);
   --sb-shadow-soft: 0 4px 14px rgba(35, 39, 66, 0.06);
   --sb-progress-track: rgba(35, 39, 66, 0.12);
 
@@ -151,18 +177,42 @@ h3,
 .sb-slogan {
   font-family: var(--sb-font-slogan);
   font-weight: 600;
-  font-size: 1.65rem;
+  font-size: 1.85rem;
   line-height: 1.2;
   color: var(--sb-coral);
 }
 
 [data-theme="light"] .sb-slogan {
-  /* Açık zeminde 4.5:1 kontrast için koyulaştırılmış mercan/mor tonu */
+  /* Açık zeminde >= 4.5:1 kontrast */
   color: #b83b1d;
 }
 
 .sb-text-muted {
   color: var(--sb-text-muted);
+}
+
+/* Bootstrap ikincil link/buton sınıfları kullanılırsa soluk kalmasını engelle */
+.link-secondary {
+  color: var(--sb-link) !important;
+}
+
+.link-secondary:hover,
+.link-secondary:focus-visible {
+  color: var(--sb-link-hover) !important;
+}
+
+.btn-outline-secondary {
+  border-radius: var(--sb-radius-btn);
+  color: var(--sb-text);
+  border-color: var(--sb-ghost-border);
+  background-color: var(--sb-ghost-bg);
+}
+
+.btn-outline-secondary:hover,
+.btn-outline-secondary:focus-visible {
+  color: var(--sb-text);
+  border-color: var(--sb-purple);
+  background-color: var(--sb-ghost-bg-hover);
 }
 
 /* Belirgin klavye odağı (WCAG :focus-visible) */
@@ -178,10 +228,352 @@ h3,
 }
 
 /* ==========================================================================
-   Hazır Bileşen Sınıfları (A2)
+   Uygulama Çerçevesi: Yan Menü (Sidebar) + Üst Çubuk (Topbar) + İçerik + Footer
    ========================================================================== */
 
-/* 1) Cam kart (.sb-card) */
+.sb-layout {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+.sb-main-area {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+/* Yan menü (Sidebar) */
+.sb-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sb-sidebar-width);
+  background-color: var(--sb-sidebar-bg);
+  border-right: 1px solid var(--sb-card-border);
+  display: flex;
+  flex-direction: column;
+  padding: 1.15rem 0.95rem;
+  z-index: 1045;
+  overflow-y: auto;
+  transition: transform 0.25s ease;
+}
+
+@media (max-width: 991.98px) {
+  .sb-sidebar {
+    width: min(276px, 84vw);
+    transform: translateX(-105%);
+    box-shadow: 0 18px 40px rgba(8, 10, 24, 0.48);
+  }
+
+  .sb-sidebar.sb-sidebar--open {
+    transform: translateX(0);
+  }
+}
+
+@media (min-width: 992px) {
+  .sb-main-area,
+  .sb-layout + .sb-footer {
+    margin-left: var(--sb-sidebar-width);
+  }
+}
+
+.sb-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(10, 12, 26, 0.58);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 1040;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.sb-sidebar-backdrop.sb-sidebar-backdrop--open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.sb-sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0.35rem 1rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--sb-card-border);
+}
+
+.sb-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  color: var(--sb-text);
+  min-width: 0;
+}
+
+.sb-brand:hover {
+  color: var(--sb-text);
+}
+
+.sb-brand__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sb-brand__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.sb-brand__title {
+  font-weight: 800;
+  font-size: 1.12rem;
+  letter-spacing: -0.01em;
+  color: var(--sb-text);
+}
+
+.sb-brand__sub {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--sb-text-muted);
+}
+
+.sb-sidebar__nav {
+  flex: 1 1 auto;
+}
+
+.sb-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.sb-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  padding: 0.58rem 0.85rem;
+  border-radius: var(--sb-radius-btn);
+  color: var(--sb-text-muted);
+  font-weight: 600;
+  font-size: 0.93rem;
+  text-decoration: none;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.sb-nav-link:hover,
+.sb-nav-link:focus-visible {
+  background-color: var(--sb-card-bg-hover);
+  color: var(--sb-text);
+}
+
+.sb-nav-link--active,
+.sb-nav-link--active:hover,
+.sb-nav-link--active:focus-visible {
+  background-color: var(--sb-btn-primary-bg);
+  color: var(--sb-btn-primary-text);
+  box-shadow: 0 6px 16px rgba(99, 81, 232, 0.35);
+}
+
+.sb-nav-link__icon {
+  font-size: 1.08rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* Yan menü altındaki "Bugün X görevin var" kartı */
+.sb-sidebar__cta {
+  margin-top: 1rem;
+  padding: 0.95rem;
+  text-align: center;
+}
+
+.sb-sidebar__cta-icon {
+  width: 2.35rem;
+  height: 2.35rem;
+  margin: 0 auto 0.45rem;
+  border-radius: 50%;
+  background: rgba(255, 122, 89, 0.18);
+  color: var(--sb-coral);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+
+[data-theme="light"] .sb-sidebar__cta-icon {
+  color: #b83b1d;
+}
+
+.sb-sidebar__cta-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 0.2rem;
+  color: var(--sb-text);
+}
+
+.sb-sidebar__cta-sub {
+  font-size: 0.78rem;
+  color: var(--sb-text-muted);
+  margin-bottom: 0.7rem;
+}
+
+/* Üst çubuk (Topbar) */
+.sb-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+}
+
+@media (min-width: 992px) {
+  .sb-topbar {
+    padding: 1.1rem 2rem 0.6rem;
+  }
+}
+
+.sb-topbar__left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.sb-topbar__mobile-brand {
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: var(--sb-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .sb-topbar__mobile-brand {
+    display: none !important;
+  }
+}
+
+.sb-topbar__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sb-search-form {
+  position: relative;
+  width: 100%;
+  max-width: 260px;
+  min-width: 0;
+}
+
+.sb-search-form__icon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--sb-text-muted);
+  pointer-events: none;
+  font-size: 0.9rem;
+}
+
+.sb-search-form__input {
+  padding-left: 2.25rem;
+  padding-right: 0.85rem;
+  height: 2.4rem;
+  border-radius: var(--sb-radius-pill);
+  font-size: 0.88rem;
+  background-color: var(--sb-input-bg);
+  border: 1px solid var(--sb-input-border);
+}
+
+.sb-icon-btn {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  border: 1px solid var(--sb-ghost-border);
+  background: var(--sb-ghost-bg);
+  color: var(--sb-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.sb-icon-btn:hover,
+.sb-icon-btn:focus-visible {
+  background: var(--sb-ghost-bg-hover);
+  border-color: var(--sb-purple);
+  color: var(--sb-text);
+}
+
+.sb-topbar__login-btn {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Ana içerik alanı */
+.sb-content {
+  flex: 1 0 auto;
+  padding: 1rem 1.25rem 2rem;
+}
+
+@media (min-width: 992px) {
+  .sb-content {
+    padding: 1rem 2rem 2.25rem;
+  }
+}
+
+.sb-welcome-hero {
+  padding: 0.75rem 0;
+}
+
+.sb-welcome-hero__lead {
+  font-size: 1.08rem;
+  line-height: 1.6;
+  color: var(--sb-text-muted);
+  max-width: 54ch;
+}
+
+/* Büyük SVG yapboz (puzzle-hero) */
+.sb-puzzle-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.sb-puzzle-hero__svg {
+  width: 100%;
+  max-width: 410px;
+  height: auto;
+  display: block;
+}
+
+/* ==========================================================================
+   Hazır Bileşen Sınıfları (A2) ve Animasyonlar (B4)
+   ========================================================================== */
+
+/* 1) Cam kart (.sb-card) — üzerine gelince hafif yükselir */
 .sb-card {
   background: var(--sb-card-bg);
   border: 1px solid var(--sb-card-border);
@@ -190,6 +582,12 @@ h3,
   -webkit-backdrop-filter: blur(var(--sb-card-blur));
   box-shadow: var(--sb-shadow-card);
   color: var(--sb-text);
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.sb-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sb-shadow-card-hover);
 }
 
 .sb-card--dashed {
@@ -198,16 +596,16 @@ h3,
   box-shadow: none;
 }
 
-/* 2) Birincil mor buton (.sb-btn-primary) ve ikincil hayalet buton (.sb-btn-ghost) */
+/* 2) Birincil mor buton (.sb-btn-primary) ve yüksek kontrastlı hayalet buton (.sb-btn-ghost) */
 .sb-btn-primary,
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 0.55rem 1.15rem;
+  padding: 0.58rem 1.2rem;
   border-radius: var(--sb-radius-btn);
-  border: 1px solid rgba(139, 124, 246, 0.45);
+  border: 1px solid rgba(139, 124, 246, 0.5);
   background-color: var(--sb-btn-primary-bg);
   color: var(--sb-btn-primary-text);
   font-weight: 600;
@@ -223,30 +621,33 @@ h3,
   background-color: var(--sb-btn-primary-hover);
   border-color: var(--sb-purple);
   color: var(--sb-btn-primary-text);
+  transform: translateY(-1px);
 }
 
+/* .sb-btn-ghost: hem koyu hem açık temada > 10:1 metin kontrastı ve net kenarlık */
 .sb-btn-ghost {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 0.55rem 1.1rem;
+  padding: 0.58rem 1.15rem;
   border-radius: var(--sb-radius-btn);
-  border: 1px solid var(--sb-card-border);
-  background: var(--sb-card-bg);
+  border: 1.5px solid var(--sb-ghost-border);
+  background: var(--sb-ghost-bg);
   color: var(--sb-text);
   font-weight: 600;
   text-decoration: none;
   backdrop-filter: blur(var(--sb-card-blur));
   -webkit-backdrop-filter: blur(var(--sb-card-blur));
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .sb-btn-ghost:hover,
 .sb-btn-ghost:focus-visible {
-  background: var(--sb-card-bg-hover);
+  background: var(--sb-ghost-bg-hover);
   border-color: var(--sb-purple);
   color: var(--sb-text);
+  transform: translateY(-1px);
 }
 
 .btn-outline-primary {
@@ -260,8 +661,7 @@ h3,
   --bs-btn-active-border-color: var(--sb-btn-primary-hover);
 }
 
-/* 3) İnce, yuvarlak ilerleme çubuğu (.sb-progress)
-   Hem <progress class="sb-progress" value="68" max="100"> hem kapsayıcı div olarak kullanılabilir */
+/* 3) İnce, yuvarlak ilerleme çubuğu (.sb-progress) */
 .sb-progress {
   width: 100%;
   height: 0.5rem;
@@ -299,10 +699,10 @@ h3,
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.25rem 0.7rem;
+  padding: 0.28rem 0.75rem;
   border-radius: var(--sb-radius-pill);
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.3;
   background: var(--sb-surface-subtle);
   border: 1px solid var(--sb-card-border);
@@ -345,16 +745,15 @@ h3,
   color: var(--sb-on-accent-dark);
 }
 
-/* 5) Baş harfli / görselli yuvarlak avatar (.sb-avatar)
-   Renk --sb-avatar-color değişkeninden gelir; satır içi style yerine .sb-member-1..8 sınıfları kullanılır */
+/* 5) Baş harfli / görselli yuvarlak avatar (.sb-avatar) */
 .sb-avatar {
   --sb-avatar-color: var(--sb-member-3);
-  width: 2.35rem;
-  height: 2.35rem;
+  width: 2.4rem;
+  height: 2.4rem;
   border-radius: 50%;
   background-color: var(--sb-avatar-color);
   color: var(--sb-on-accent-dark);
-  font-weight: 700;
+  font-weight: 800;
   font-size: 0.88rem;
   display: inline-flex;
   align-items: center;
@@ -363,7 +762,11 @@ h3,
   overflow: hidden;
   user-select: none;
   text-decoration: none;
-  border: 2px solid rgba(255, 255, 255, 0.22);
+  border: 2px solid rgba(255, 255, 255, 0.26);
+}
+
+.sb-avatar:hover {
+  color: var(--sb-on-accent-dark);
 }
 
 .sb-avatar--sm {
@@ -402,7 +805,7 @@ h3,
 .sb-cat-spor { --sb-cat-1: var(--sb-cat-spor-1); --sb-cat-2: var(--sb-cat-spor-2); }
 .sb-cat-diger { --sb-cat-1: var(--sb-cat-diger-1); --sb-cat-2: var(--sb-cat-diger-2); }
 
-/* 6) Boş liste mesajı (.sb-empty): soluk yapboz ikonu + kısa açıklama + varsa aksiyon butonu */
+/* 6) Boş liste mesajı (.sb-empty) */
 .sb-empty {
   display: flex;
   flex-direction: column;
@@ -421,7 +824,7 @@ h3,
   font-size: 2.1rem;
   line-height: 1;
   color: var(--sb-purple);
-  opacity: 0.65;
+  opacity: 0.72;
 }
 
 .sb-empty__text {
@@ -432,7 +835,7 @@ h3,
 }
 
 /* ==========================================================================
-   Form Girdileri ve Mevcut Yardımcı Alanlar
+   Form Girdileri, Toast, Hata Kartları ve Cam Footer
    ========================================================================== */
 
 .form-control,
@@ -445,7 +848,7 @@ h3,
 
 .form-control::placeholder {
   color: var(--sb-text-muted);
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .form-control:focus,
@@ -456,21 +859,150 @@ h3,
   box-shadow: 0 0 0 0.2rem rgba(139, 124, 246, 0.25);
 }
 
-.sb-hero {
-  background-color: var(--sb-surface-subtle);
-}
-
+/* Toast sistemi (çalışma şekli Bootstrap Toast, görünümü cam kart) */
 .sb-toast-container {
   z-index: 1080;
 }
 
+.sb-toast {
+  background: var(--sb-toast-bg);
+  color: var(--sb-text);
+  border-radius: 14px;
+  border: 1.5px solid var(--sb-card-border);
+  backdrop-filter: blur(var(--sb-card-blur));
+  -webkit-backdrop-filter: blur(var(--sb-card-blur));
+  box-shadow: var(--sb-shadow-card);
+}
+
+.sb-toast--success {
+  border-left: 4px solid var(--sb-green);
+}
+
+.sb-toast--success .sb-toast__icon {
+  color: var(--sb-green);
+}
+
+.sb-toast--error {
+  border-left: 4px solid var(--sb-coral);
+}
+
+.sb-toast--error .sb-toast__icon {
+  color: var(--sb-coral);
+}
+
+:root .sb-toast__close,
+[data-theme="dark"] .sb-toast__close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+[data-theme="light"] .sb-toast__close {
+  filter: none;
+}
+
+/* Hata sayfaları kartı ve 404 düşmüş yapboz parçası */
+.sb-error-card {
+  max-width: 480px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2.25rem 1.75rem;
+  text-align: center;
+}
+
+.sb-error-piece {
+  display: inline-block;
+  margin-bottom: 0.85rem;
+  transform: rotate(16deg);
+}
+
+/* Cam görünümlü ince footer (her sayfada en altta, yüksek kontrastlı) */
 .sb-footer {
   font-size: 0.85rem;
-  background: var(--sb-card-bg);
+  background: var(--sb-footer-bg);
   border-top: 1px solid var(--sb-card-border);
   backdrop-filter: blur(var(--sb-card-blur));
   -webkit-backdrop-filter: blur(var(--sb-card-blur));
+  color: var(--sb-footer-text);
+  padding: 0.72rem 1.25rem;
+}
+
+.sb-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem 0.65rem;
+  text-align: center;
+}
+
+.sb-footer__item strong {
+  color: var(--sb-text);
+  font-weight: 700;
+}
+
+.sb-footer__sep {
   color: var(--sb-text-muted);
+}
+
+.sb-footer__online-dot {
+  color: var(--sb-green);
+  font-size: 0.62rem;
+  vertical-align: middle;
+}
+
+.sb-footer__link {
+  color: var(--sb-footer-link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sb-footer__link:hover,
+.sb-footer__link:focus-visible {
+  color: var(--sb-footer-link-hover);
+}
+
+/* ==========================================================================
+   Yapboz Animasyonları ve Azaltılmış Hareket Desteği (B4)
+   ========================================================================== */
+
+@keyframes sbPuzzleFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes sbPuzzleGlow {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.11);
+  }
+}
+
+.sb-puzzle-float {
+  animation: sbPuzzleFloat 3.8s ease-in-out infinite;
+}
+
+.sb-puzzle-piece {
+  animation: sbPuzzleGlow 4.6s ease-in-out infinite;
+}
+
+.sb-puzzle-piece--d1 {
+  animation-delay: 0s;
+}
+
+.sb-puzzle-piece--d2 {
+  animation-delay: 1.5s;
+}
+
+.sb-puzzle-piece--d3 {
+  animation-delay: 3s;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -481,5 +1013,16 @@ h3,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .sb-puzzle-float,
+  .sb-puzzle-piece {
+    animation: none !important;
+  }
+
+  .sb-card:hover,
+  .sb-btn-primary:hover,
+  .sb-btn-ghost:hover {
+    transform: none !important;
   }
 }

@@ -1,0 +1,64 @@
+<header class="sb-topbar">
+  <div class="sb-topbar__left">
+    <button
+      id="sbSidebarToggleBtn"
+      type="button"
+      class="sb-icon-btn d-lg-none"
+      aria-controls="sbSidebar"
+      aria-expanded="false"
+      aria-label="Yan menüyü aç"
+    >
+      <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+
+    <a href="/" class="sb-topbar__mobile-brand d-lg-none">Sıra Bende</a>
+  </div>
+
+  <div class="sb-topbar__right">
+    <form action="/ara" method="GET" role="search" class="sb-search-form">
+      <i class="bi bi-search sb-search-form__icon" aria-hidden="true"></i>
+      <input
+        type="search"
+        name="q"
+        class="form-control sb-search-form__input"
+        placeholder="Ara..."
+        aria-label="Site içinde ara"
+      >
+    </form>
+
+    <button
+      id="themeToggleBtn"
+      type="button"
+      class="sb-icon-btn"
+      aria-label="Açık veya koyu temayı değiştir"
+      title="Tema değiştir"
+    >
+      <i id="themeToggleIcon" class="bi bi-sun" aria-hidden="true"></i>
+    </button>
+
+    <% if (currentUser) { %>
+      <button
+        type="button"
+        class="sb-icon-btn"
+        aria-label="Bildirimler"
+        title="Bildirimler (yakında)"
+      >
+        <i class="bi bi-bell" aria-hidden="true"></i>
+      </button>
+
+      <a
+        href="/profil"
+        class="sb-avatar sb-member-<%= currentUser.colorIndex %>"
+        aria-label="Profilim: <%= currentUser.name %>"
+        title="<%= currentUser.name %>"
+      >
+        <span><%= currentUser.initials %></span>
+      </a>
+    <% } else { %>
+      <a href="/giris" class="sb-btn-primary sb-topbar__login-btn">
+        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+        <span>Giriş Yap</span>
+      </a>
+    <% } %>
+  </div>
+</header>

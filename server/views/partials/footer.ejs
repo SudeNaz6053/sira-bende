@@ -1,23 +1,16 @@
-<footer class="sb-footer border-top mt-auto py-3">
-  <div class="container">
-    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-2 text-body-secondary">
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <span class="fw-semibold text-body">Sıra Bende</span>
-        <span aria-hidden="true">·</span>
-        <a href="/site-haritasi" class="link-secondary text-decoration-none">Site Haritası</a>
-        <span aria-hidden="true">·</span>
-        <a href="/sitemap.xml" class="link-secondary text-decoration-none">XML</a>
-      </div>
-
-      <div class="d-flex flex-column flex-sm-row flex-wrap gap-2 gap-sm-3">
-        <span>
-          <i class="bi bi-people me-1" aria-hidden="true"></i>Ziyaretçi: Bugün <strong><%= stats.todayVisitors %></strong> · Toplam <strong><%= stats.totalVisitors %></strong>
-        </span>
-        <span>
-          <i class="bi bi-circle-fill text-success small me-1" aria-hidden="true"></i>Şu an çevrimiçi: <strong><%= stats.onlineTotal %></strong> (üye <%= stats.onlineMembers %>, misafir <%= stats.onlineGuests %>)
-        </span>
-      </div>
-    </div>
+<footer class="sb-footer mt-auto">
+  <div class="sb-footer__inner">
+    <span class="sb-footer__item">
+      <i class="bi bi-people me-1" aria-hidden="true"></i>Bugün <strong><%= stats.todayVisitors %></strong> · Toplam <strong><%= stats.totalVisitors %></strong> ziyaretçi
+    </span>
+    <span class="sb-footer__sep" aria-hidden="true">·</span>
+    <span class="sb-footer__item">
+      <i class="bi bi-circle-fill sb-footer__online-dot me-1" aria-hidden="true"></i>Şu an çevrimiçi: <strong><%= stats.onlineTotal %></strong>
+    </span>
+    <span class="sb-footer__sep" aria-hidden="true">·</span>
+    <a href="/site-haritasi" class="sb-footer__link">Site Haritası</a>
+    <span class="sb-footer__sep" aria-hidden="true">·</span>
+    <span class="sb-footer__item">© 2026 Sıra Bende</span>
   </div>
 </footer>
 

@@ -6,7 +6,10 @@ const AppError = require('../utils/AppError');
  * Hata middleware'i localsMiddleware'den önce tetiklenirse (ör. gövde boyutu aşımı)
  * şablonların çökmemesi için zorunlu res.locals alanlarını garanti altına alır.
  */
-function ensureTemplateLocals(res) {
+function ensureTemplateLocals(res, req) {
+  if (typeof res.locals.currentPath === 'undefined') {
+    res.locals.currentPath = req && req.path ? req.path : '/';
+  }
   if (typeof res.locals.currentUser === 'undefined') {
     res.locals.currentUser = null;
   }
@@ -32,7 +35,7 @@ function ensureTemplateLocals(res) {
  * Express 5'te joker karakter yerine en sonda app.use(notFoundHandler) olarak bağlanır.
  */
 function notFoundHandler(req, res) {
-  ensureTemplateLocals(res);
+  ensureTemplateLocals(res, req);
   return res.status(404).render('errors/404', {
     pageTitle: 'Sayfa Bulunamadı',
     message: 'Sayfa bulunamadı.',
@@ -48,7 +51,7 @@ function errorHandler(err, req, res, next) {
     return next(err);
   }
 
-  ensureTemplateLocals(res);
+  ensureTemplateLocals(res, req);
 
   let statusCode = 500;
   let userMessage = 'Beklenmeyen bir hata oluştu.';

@@ -1,0 +1,225 @@
+<%
+  // 3x3 birbirine kenetlenen SVG yapboz geometrisi (80x80 birim hücreler).
+  // Parçaların üzerinde hiçbir ikon, yazı, resim, laptop veya kupa bulunmaz (B2).
+  const S = 80;
+  const X0 = 60;
+  const Y0 = 84;
+  const R = 14; // Dış köşe yuvarlaklığı
+  const K = 14; // Yapboz çıkıntı/girinti derinliği
+
+  function hFwd(x, y, dir, rStart, rEnd) {
+    const endX = x + S - (rEnd ? R : 0);
+    if (dir === 0) {
+      return `L ${endX} ${y}`;
+    }
+    const d = K * dir;
+    return [
+      `L ${x + 27} ${y}`,
+      `C ${x + 30} ${y}, ${x + 25} ${y + 0.5 * d}, ${x + 27} ${y + 0.86 * d}`,
+      `C ${x + 29} ${y + 1.22 * d}, ${x + 51} ${y + 1.22 * d}, ${x + 53} ${y + 0.86 * d}`,
+      `C ${x + 55} ${y + 0.5 * d}, ${x + 50} ${y}, ${x + 53} ${y}`,
+      `L ${endX} ${y}`,
+    ].join(' ');
+  }
+
+  function hRev(x, y, dir, rEnd) {
+    const endX = x + (rEnd ? R : 0);
+    if (dir === 0) {
+      return `L ${endX} ${y}`;
+    }
+    const d = K * dir;
+    return [
+      `L ${x + 53} ${y}`,
+      `C ${x + 50} ${y}, ${x + 55} ${y + 0.5 * d}, ${x + 53} ${y + 0.86 * d}`,
+      `C ${x + 51} ${y + 1.22 * d}, ${x + 29} ${y + 1.22 * d}, ${x + 27} ${y + 0.86 * d}`,
+      `C ${x + 25} ${y + 0.5 * d}, ${x + 30} ${y}, ${x + 27} ${y}`,
+      `L ${endX} ${y}`,
+    ].join(' ');
+  }
+
+  function vFwd(x, y, dir, rEnd) {
+    const endY = y + S - (rEnd ? R : 0);
+    if (dir === 0) {
+      return `L ${x} ${endY}`;
+    }
+    const d = K * dir;
+    return [
+      `L ${x} ${y + 27}`,
+      `C ${x} ${y + 30}, ${x + 0.5 * d} ${y + 25}, ${x + 0.86 * d} ${y + 27}`,
+      `C ${x + 1.22 * d} ${y + 29}, ${x + 1.22 * d} ${y + 51}, ${x + 0.86 * d} ${y + 53}`,
+      `C ${x + 0.5 * d} ${y + 55}, ${x} ${y + 50}, ${x} ${y + 53}`,
+      `L ${x} ${endY}`,
+    ].join(' ');
+  }
+
+  function vRev(x, y, dir, rEnd) {
+    const endY = y + (rEnd ? R : 0);
+    if (dir === 0) {
+      return `L ${x} ${endY}`;
+    }
+    const d = K * dir;
+    return [
+      `L ${x} ${y + 53}`,
+      `C ${x} ${y + 50}, ${x + 0.5 * d} ${y + 55}, ${x + 0.86 * d} ${y + 53}`,
+      `C ${x + 1.22 * d} ${y + 51}, ${x + 1.22 * d} ${y + 29}, ${x + 0.86 * d} ${y + 27}`,
+      `C ${x + 0.5 * d} ${y + 25}, ${x} ${y + 30}, ${x} ${y + 27}`,
+      `L ${x} ${endY}`,
+    ].join(' ');
+  }
+
+  // İç kenar yönleri (komşu parçalar aynı eğriyi paylaşır)
+  const hEdges = [
+    [0, 0, 0],     // üst dış kenar
+    [-1, 1, 1],    // satır 0 ile 1 arası
+    [1, -1, -1],   // satır 1 ile 2 arası
+    [0, 0, 0],     // alt dış kenar
+  ];
+  const vEdges = [
+    [0, 1, -1, 0], // satır 0 dikey kenarlar
+    [0, -1, 1, 0], // satır 1 dikey kenarlar
+    [0, 1, -1, 0], // satır 2 dikey kenarlar
+  ];
+
+  function piecePath(r, c) {
+    const x = X0 + c * S;
+    const y = Y0 + r * S;
+    const tl = r === 0 && c === 0;
+    const tr = r === 0 && c === 2;
+    const br = r === 2 && c === 2;
+    const bl = r === 2 && c === 0;
+
+    const parts = [];
+    parts.push(`M ${x + (tl ? R : 0)} ${y}`);
+    parts.push(hFwd(x, y, hEdges[r][c], tl, tr));
+    if (tr) parts.push(`A ${R} ${R} 0 0 1 ${x + S} ${y + R}`);
+    parts.push(vFwd(x + S, y, vEdges[r][c + 1], br));
+    if (br) parts.push(`A ${R} ${R} 0 0 1 ${x + S - R} ${y + S}`);
+    parts.push(hRev(x, y + S, hEdges[r + 1][c], bl));
+    if (bl) parts.push(`A ${R} ${R} 0 0 1 ${x} ${y + S - R}`);
+    parts.push(vRev(x, y, vEdges[r][c], tl));
+    if (tl) parts.push(`A ${R} ${R} 0 0 1 ${x + R} ${y}`);
+    parts.push('Z');
+    return parts.join(' ');
+  }
+
+  const fixedPieces = [
+    { r: 0, c: 0, grad: 'sbGradCoral', delayClass: 'sb-puzzle-piece--d1' },
+    { r: 0, c: 2, grad: 'sbGradTurquoise', delayClass: 'sb-puzzle-piece--d2' },
+    { r: 1, c: 0, grad: 'sbGradGreen', delayClass: 'sb-puzzle-piece--d3' },
+    { r: 1, c: 1, grad: 'sbGradBlue', delayClass: 'sb-puzzle-piece--d1' },
+    { r: 1, c: 2, grad: 'sbGradPurple', delayClass: 'sb-puzzle-piece--d2' },
+    { r: 2, c: 0, grad: 'sbGradTurquoise', delayClass: 'sb-puzzle-piece--d2' },
+    { r: 2, c: 1, grad: 'sbGradCoralPurple', delayClass: 'sb-puzzle-piece--d3' },
+    { r: 2, c: 2, grad: 'sbGradYellow', delayClass: 'sb-puzzle-piece--d1' },
+  ];
+
+  const floatingPath = piecePath(0, 1);
+%>
+<div class="sb-puzzle-hero" aria-hidden="true">
+  <svg
+    class="sb-puzzle-hero__svg"
+    viewBox="0 0 360 356"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    focusable="false"
+  >
+    <defs>
+      <linearGradient id="sbGradCoral" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ff9376" />
+        <stop offset="100%" stop-color="#ff6844" />
+      </linearGradient>
+      <linearGradient id="sbGradTurquoise" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#4de0d2" />
+        <stop offset="100%" stop-color="#22b2a4" />
+      </linearGradient>
+      <linearGradient id="sbGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a598ff" />
+        <stop offset="100%" stop-color="#7664f0" />
+      </linearGradient>
+      <linearGradient id="sbGradYellow" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffd07b" />
+        <stop offset="100%" stop-color="#ff9f2e" />
+      </linearGradient>
+      <linearGradient id="sbGradBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#7ba6ff" />
+        <stop offset="100%" stop-color="#487be5" />
+      </linearGradient>
+      <linearGradient id="sbGradGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#6ee0a8" />
+        <stop offset="100%" stop-color="#37b377" />
+      </linearGradient>
+      <linearGradient id="sbGradCoralPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#9e8cfc" />
+        <stop offset="100%" stop-color="#ff7a59" />
+      </linearGradient>
+      <linearGradient id="sbGradFloating" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffd27d" />
+        <stop offset="55%" stop-color="#ffb547" />
+        <stop offset="100%" stop-color="#ff7a59" />
+      </linearGradient>
+
+      <radialGradient id="sbAmbientGlow" cx="50%" cy="48%" r="50%">
+        <stop offset="0%" stop-color="#8b7cf6" stop-opacity="0.30" />
+        <stop offset="55%" stop-color="#2ec4b6" stop-opacity="0.12" />
+        <stop offset="100%" stop-color="#232742" stop-opacity="0" />
+      </radialGradient>
+
+      <filter id="sbOuterGlow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#0e1024" flood-opacity="0.38" />
+      </filter>
+
+      <filter id="sbFloatGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#ffb547" flood-opacity="0.42" />
+      </filter>
+    </defs>
+
+    <!-- Yumuşak arka ortam ışıması -->
+    <circle cx="180" cy="195" r="158" fill="url(#sbAmbientGlow)" />
+
+    <!-- Cam görünümlü 3x3 yapboz tablası çerçevesi -->
+    <rect
+      x="50"
+      y="74"
+      width="260"
+      height="260"
+      rx="22"
+      fill="rgba(255, 255, 255, 0.05)"
+      stroke="rgba(255, 255, 255, 0.16)"
+      stroke-width="1.5"
+    />
+
+    <!-- Üst ortadaki çıkmış parçanın geride bıraktığı hafif ışıklı boş yuva -->
+    <path
+      d="<%= floatingPath %>"
+      fill="rgba(255, 181, 71, 0.08)"
+      stroke="rgba(255, 181, 71, 0.35)"
+      stroke-width="1.5"
+      stroke-dasharray="5 4"
+    />
+
+    <!-- Yerleşik 8 yapboz parçası -->
+    <g filter="url(#sbOuterGlow)">
+      <% fixedPieces.forEach(function(p) { %>
+        <path
+          class="sb-puzzle-piece <%= p.delayClass %>"
+          d="<%= piecePath(p.r, p.c) %>"
+          fill="url(#<%= p.grad %>)"
+          stroke="rgba(255, 255, 255, 0.45)"
+          stroke-width="1.6"
+        />
+      <% }); %>
+    </g>
+
+    <!-- Üst ortadan çıkmış, boşluğun üstünde yavaşça süzülen parça (ileride Görev Havuzu bağlantısı olacak) -->
+    <g class="sb-puzzle-float" filter="url(#sbFloatGlow)">
+      <g transform="translate(0 -46)">
+        <path
+          d="<%= floatingPath %>"
+          fill="url(#sbGradFloating)"
+          stroke="rgba(255, 255, 255, 0.68)"
+          stroke-width="1.8"
+        />
+      </g>
+    </g>
+  </svg>
+</div>

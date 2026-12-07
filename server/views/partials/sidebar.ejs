@@ -1,0 +1,111 @@
+<%
+  const activePath = typeof currentPath === 'string' ? currentPath : '/';
+  function isNavActive(href) {
+    if (href === '/') {
+      return activePath === '/';
+    }
+    return activePath === href || activePath.startsWith(href + '/');
+  }
+
+  const navItems = currentUser
+    ? [
+        { href: '/', icon: 'bi-house-door', label: 'Ana Sayfa' },
+        { href: '/calisma-alanlari', icon: 'bi-grid', label: 'Çalışma Alanlarım' },
+        { href: '/gorevlerim', icon: 'bi-check2-square', label: 'Görevlerim' },
+        { href: '/gorev-havuzu', icon: 'bi-puzzle', label: 'Görev Havuzu' },
+        { href: '/takvim', icon: 'bi-calendar3', label: 'Takvim' },
+        { href: '/galeri', icon: 'bi-images', label: 'Galeri' },
+        { href: '/duyurular', icon: 'bi-megaphone', label: 'Duyurular' },
+        { href: '/sorular', icon: 'bi-chat-left-quote', label: 'Soru-Cevap' },
+        { href: '/sss', icon: 'bi-question-circle', label: 'SSS' },
+        { href: '/profil', icon: 'bi-person', label: 'Profilim' },
+        { href: '/ayarlar', icon: 'bi-gear', label: 'Ayarlar' },
+      ]
+    : [
+        { href: '/', icon: 'bi-house-door', label: 'Ana Sayfa' },
+        { href: '/duyurular', icon: 'bi-megaphone', label: 'Duyurular' },
+        { href: '/galeri', icon: 'bi-images', label: 'Galeri' },
+        { href: '/sorular', icon: 'bi-chat-left-quote', label: 'Soru-Cevap' },
+        { href: '/sss', icon: 'bi-question-circle', label: 'SSS' },
+        { href: '/giris', icon: 'bi-box-arrow-in-right', label: 'Giriş Yap' },
+        { href: '/kayit', icon: 'bi-person-plus', label: 'Kayıt Ol' },
+      ];
+
+  if (currentUser && currentUser.role === 'admin') {
+    navItems.push({ href: '/admin', icon: 'bi-shield-lock', label: 'Admin Paneli' });
+  }
+%>
+<div id="sbSidebarBackdrop" class="sb-sidebar-backdrop" aria-hidden="true"></div>
+
+<aside id="sbSidebar" class="sb-sidebar" aria-label="Yan gezinme menüsü">
+  <div class="sb-sidebar__header">
+    <a href="/" class="sb-brand" aria-label="Sıra Bende Ana Sayfa">
+      <span class="sb-brand__logo" aria-hidden="true">
+        <svg viewBox="0 0 44 44" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sbLogoGrad" x1="4" y1="4" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ff7a59" />
+              <stop offset="100%" stop-color="#ffb547" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M10 10C10 7.79 11.79 6 14 6H17.5C17.2 4.2 18.5 2.5 20.5 2.5C22.5 2.5 23.8 4.2 23.5 6H28C30.21 6 32 7.79 32 10V14.5C33.8 14.2 35.5 15.5 35.5 17.5C35.5 19.5 33.8 20.8 32 20.5V28C32 30.21 30.21 32 28 32H14C11.79 32 10 30.21 10 28V20.5C11.8 20.8 13.2 19.5 13.2 17.5C13.2 15.5 11.8 14.2 10 14.5V10Z"
+            transform="translate(2 4)"
+            fill="url(#sbLogoGrad)"
+            stroke="rgba(255,255,255,0.45)"
+            stroke-width="1.4"
+          />
+          <path
+            d="M17.5 22.5L21 26L28 18.5"
+            stroke="#16192e"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </span>
+      <span class="sb-brand__text">
+        <span class="sb-brand__title">Sıra Bende</span>
+        <span class="sb-brand__sub">Ortak Sorumluluk</span>
+      </span>
+    </a>
+
+    <button
+      id="sbSidebarCloseBtn"
+      type="button"
+      class="sb-icon-btn d-lg-none"
+      aria-label="Yan menüyü kapat"
+    >
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <nav class="sb-sidebar__nav" aria-label="Ana sayfalar">
+    <ul class="sb-nav-list">
+      <% navItems.forEach(function(item) { %>
+        <% const active = isNavActive(item.href); %>
+        <li>
+          <a
+            href="<%= item.href %>"
+            class="sb-nav-link <%= active ? 'sb-nav-link--active' : '' %>"
+            <%= active ? 'aria-current="page"' : '' %>
+          >
+            <i class="bi <%= item.icon %> sb-nav-link__icon" aria-hidden="true"></i>
+            <span><%= item.label %></span>
+          </a>
+        </li>
+      <% }); %>
+    </ul>
+  </nav>
+
+  <% if (currentUser) { %>
+    <div class="sb-sidebar__cta sb-card">
+      <div class="sb-sidebar__cta-icon" aria-hidden="true">
+        <i class="bi bi-rocket-takeoff"></i>
+      </div>
+      <p class="sb-sidebar__cta-title">Bugün 0 görevin var</p>
+      <p class="sb-sidebar__cta-sub">Planını kontrol et, parçanı tamamla.</p>
+      <a href="/gorevlerim" class="sb-btn-primary w-100 btn-sm">Görevlerime git</a>
+    </div>
+  <% } %>
+</aside>
