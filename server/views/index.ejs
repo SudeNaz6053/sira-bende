@@ -1,0 +1,100 @@
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+<%- include('partials/toast') %>
+
+<main class="flex-grow-1">
+  <section class="sb-hero border-bottom py-5">
+    <div class="container">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <span class="badge text-bg-primary mb-2">Ortak Görev ve Sorumluluk Platformu</span>
+          <h1 class="display-6 mb-3">Görevleri paylaş, sorumluluğu dengele.</h1>
+          <p class="lead text-body-secondary mb-4">
+            Ev arkadaşlarıyla, üniversite proje grubunda veya öğrenci kulübünde işleri kimin yaptığı karışmasın.
+            Çalışma alanı oluşturun, görevleri zorluk derecesine göre paylaşın ve katkıları adil biçimde takip edin.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <% if (!currentUser) { %>
+              <a href="/kayit" class="btn btn-primary">
+                <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Hemen Başla
+              </a>
+              <a href="/giris" class="btn btn-outline-primary">Giriş Yap</a>
+            <% } else { %>
+              <a href="/calisma-alanlari" class="btn btn-primary">
+                <i class="bi bi-kanban me-1" aria-hidden="true"></i>Çalışma Alanlarıma Git
+              </a>
+            <% } %>
+            <a href="/sorular" class="btn btn-outline-secondary">Soru-Cevap</a>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+              <h2 class="h5 mb-3">Nasıl Çalışır?</h2>
+              <ul class="list-unstyled mb-0 d-grid gap-3">
+                <li class="d-flex align-items-start gap-2">
+                  <i class="bi bi-1-circle-fill text-primary mt-1" aria-hidden="true"></i>
+                  <span><strong>Çalışma Alanı Kurun:</strong> Ev, proje veya kulüp ekibiniz için ayrı alan açın.</span>
+                </li>
+                <li class="d-flex align-items-start gap-2">
+                  <i class="bi bi-2-circle-fill text-primary mt-1" aria-hidden="true"></i>
+                  <span><strong>Görevleri Atayın:</strong> Zorluk derecesi ve son teslim tarihiyle üyelere dağıtın.</span>
+                </li>
+                <li class="d-flex align-items-start gap-2">
+                  <i class="bi bi-3-circle-fill text-primary mt-1" aria-hidden="true"></i>
+                  <span><strong>Puanları Dengeleyin:</strong> Tamamlanan her görev zorluğuna göre puan kazandırsın.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-4">
+    <div class="container">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h2 class="h5 card-title">
+                <i class="bi bi-megaphone text-primary me-2" aria-hidden="true"></i>Son Duyurular
+              </h2>
+              <p class="card-text text-body-secondary small mb-0">
+                Platform duyuruları Gün 3 ve Gün 4 adımlarında burada listelenecek.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h2 class="h5 card-title">
+                <i class="bi bi-images text-primary me-2" aria-hidden="true"></i>Galeri Önizlemesi
+              </h2>
+              <p class="card-text text-body-secondary small mb-0">
+                Örnek çalışma ekranları ve görseller Gün 5 adımında buraya bağlanacak.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h2 class="h5 card-title">
+                <i class="bi bi-question-circle text-primary me-2" aria-hidden="true"></i>Sıkça Sorulan Sorular
+              </h2>
+              <p class="card-text text-body-secondary small mb-0">
+                Açılır-kapanır SSS bölümü Gün 4 adımında burada yer alacak.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

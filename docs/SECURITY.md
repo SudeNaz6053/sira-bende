@@ -145,7 +145,7 @@ Adreste hem `:slug` hem `:id` varsa (`/calisma-alanlari/:slug/gorevler/:id`):
 
 ## 10. Helmet ve diğer başlıklar
 
-- Helmet uygulamanın başında kullanılır. CSP: `default-src 'self'`; `script-src` ve `style-src` için yalnızca Bootstrap ve Bootstrap Icons CDN adresleri (takvim yapılırsa FullCalendar). `'unsafe-inline'` ve `'unsafe-eval'` eklenmez. `img-src`: `'self'` ve `data:`. `font-src`: Bootstrap Icons font adresi.
+- Helmet uygulamanın başında kullanılır. CSP: `default-src 'self'`; `script-src` için Bootstrap CDN (`https://cdn.jsdelivr.net`); `style-src` için Bootstrap/Bootstrap Icons CDN ve Google Fonts (`https://fonts.googleapis.com`); `font-src` için Bootstrap Icons CDN ve Google Fonts (`https://fonts.gstatic.com`) (V53; takvimde CDN gerekirse yalnızca onaylı CDN). `'unsafe-inline'` ve `'unsafe-eval'` eklenmez. `img-src`: `'self'` ve `data:`.
 - `x-powered-by` kapatılır (`app.disable('x-powered-by')`).
 - Diğer Helmet varsayılanları (`nosniff`, `X-Frame-Options`/`frame-ancestors`, `Referrer-Policy`) açık kalır.
 - Gövde okuyucular `limit: '100kb'` ile sınırlanır.

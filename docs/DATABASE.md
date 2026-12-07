@@ -1,6 +1,6 @@
 # DATABASE — Sıra Bende
 
-> **Güncelleme (5 Aralık 2026, V34-V49):** Şema 20 tablodan **11 tabloya** indi. Eski taslak (20 tablo, migration, soft delete, puan hareket defteri) geçersizdir; tarihçe için `DECISIONS.md`'ye bakın. **Henüz hiçbir model veya tablo yazılmadı.**
+> **Güncelleme (5 Aralık 2026, V34-V49; 7 Aralık 2026, V50-V54):** Şema 20 tablodan **11 tabloya** indi ve Gün 1'de 11 model ile tablolar oluşturuldu. 7 Aralık 2026 tasarım kararlarıyla belirlenen ek sütunlar ve hesaplanan alanlar aşağıdaki **"İleride eklenecek"** bölümüne not edildi; **modeller henüz değiştirilmedi**, ilgili günlerde kullanıcı onayıyla `db:sync` çalıştırılacaktır.
 
 - MySQL veritabanı adı `sira_bende`, karakter seti `utf8mb4` (collation `utf8mb4_unicode_ci`).
 - **Tablolar migration ile değil, modellerden `sequelize.sync({ alter: true })` ile oluşturulur (V37).** Bu komut sunucu açılışında **çalışmaz**; ayrı komutla çalışır: `npm run db:sync` (`server/scripts/sync.js`).
@@ -91,6 +91,23 @@ Uygulama kullanıcı silmez, pasifleştirir (V44); `CASCADE` kuralları yalnızc
 ## Puan hesabı (tablo yok, V43)
 
 `tasks` tablosunda `status = 'tamamlandi'` olan satırlar `assigned_to` ve `workspace_id` bazında gruplanır; zorluk puanı toplanır: `kolay` 5, `orta` 10, `zor` 20, `cok_zor` 30. Hesap serviste `CASE` ifadesi veya JS ile yapılır. Çalışma alanları arasında ortak sıralama yoktur.
+
+## İleride eklenecek (Modeller ŞİMDİ değiştirilmedi — V51, V54)
+
+Aşağıdaki şema eklemeleri ve hesaplama kuralları ilgili günlerde uygulanacaktır (Gün 2 tasarım aşamasında modellere dokunulmaz):
+
+- **`workspaces.category` (Gün 3):** `ENUM('ev', 'proje', 'ders', 'seyahat', 'spor', 'diger')`, varsayılan `'diger'`. Çalışma alanı kartlarındaki yapboz kapağının renk çiftini ve ikonunu belirler.
+- **`tasks.completed_at` (Gün 3):** `DATETIME`, `null` olabilir. Görev `tamamlandi` durumuna geçtiğinde doldurulur (mevcut `Task` modelinde tanımlıysa Gün 3'te görev tamamlama akışıyla birlikte doğrulanır).
+- **`users.avatar` (Gün 6):** `VARCHAR`, `null` olabilir. Kullanıcının yüklediği profil fotoğrafı dosya yolunu tutar; boşsa arayüzde `.sb-avatar` ile baş harfler ve üye imza rengi gösterilir.
+- **Görev Havuzu (tablo yok, Gün 9):** `tasks` tablosunda `assigned_to` alanı `NULL` olan görevlerdir. **"Sıra bende"** (havuzdan görevi üstlenme) işlemi yarış durumunu (race condition) engellemek için **yalnızca `assigned_to` hâlâ `NULL` ise** güncellemeli (`WHERE id = :taskId AND assigned_to IS NULL`); böylece aynı anda iki kişi aynı görevi alamaz.
+- **Seviye (tabloda tutulmaz):** `Math.floor(puan / 300) + 1` formülüyle anlık hesaplanır.
+- **Üye imza rengi (tabloda tutulmaz):** 8 renklik sabit paletten (`#ff7a59`, `#2ec4b6`, `#8b7cf6`, `#ffb547`, `#5b8def`, `#4cc38a`, `#f06aa6`, `#9bd14b`) `user.id`'ye göre deterministik olarak seçilir.
+- **Rozetler (tabloda tutulmaz, hesaplanır — Gün 9):**
+  - *İlk Görev:* En az 1 tamamlanan görev.
+  - *10 Görev:* En az 10 tamamlanan görev.
+  - *Zor Görev Ustası:* En az 3 adet `zor` veya `cok_zor` zorlukta tamamlanan görev.
+  - *Havuz Kahramanı:* Görev Havuzu'ndan en az 3 görev alma.
+- **Son Etkinlikler (ayrı tabloda tutulmaz — Gün 4):** Görevlerin `created_at` (yeni görev eklendi) ve `completed_at` (görev tamamlandı) alanlarından türetilir.
 
 ## Seed (demo verisi) — her gün genişler (V47)
 

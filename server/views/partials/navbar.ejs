@@ -1,0 +1,73 @@
+<header class="border-bottom bg-body sticky-top">
+  <nav class="navbar navbar-expand-lg" aria-label="Ana gezinme menüsü">
+    <div class="container">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2 text-primary" href="/">
+        <i class="bi bi-check2-square" aria-hidden="true"></i>
+        <span>Sıra Bende</span>
+      </a>
+
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#mainNavbar"
+        aria-controls="mainNavbar"
+        aria-expanded="false"
+        aria-label="Menüyü aç veya kapat"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNavbar">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" href="/duyurular">Duyurular</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/galeri">Galeri</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/sorular">Soru-Cevap</a>
+          </li>
+          <% if (currentUser) { %>
+            <li class="nav-item">
+              <a class="nav-link fw-medium" href="/calisma-alanlari">Çalışma Alanlarım</a>
+            </li>
+            <% if (currentUser.role === 'admin') { %>
+              <li class="nav-item">
+                <a class="nav-link fw-medium text-primary" href="/admin">
+                  <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Yönetim
+                </a>
+              </li>
+            <% } %>
+          <% } %>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 pt-2 pt-lg-0">
+          <button
+            id="themeToggleBtn"
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            aria-label="Açık veya koyu temayı değiştir"
+            title="Tema değiştir"
+          >
+            <i id="themeToggleIcon" class="bi bi-moon-stars" aria-hidden="true"></i>
+          </button>
+
+          <% if (!currentUser) { %>
+            <a href="/giris" class="btn btn-outline-primary btn-sm">Giriş Yap</a>
+            <a href="/kayit" class="btn btn-primary btn-sm">Kayıt Ol</a>
+          <% } else { %>
+            <a href="/profil" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-person-circle me-1" aria-hidden="true"></i><%= currentUser.name %>
+            </a>
+            <form action="/cikis" method="POST" class="d-inline">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-outline-danger btn-sm">Çıkış</button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>

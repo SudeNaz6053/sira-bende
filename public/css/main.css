@@ -1,0 +1,485 @@
+/* ==========================================================================
+   Sıra Bende — "Yapboz" Tasarım Sistemi (UI_GUIDELINES.md, V52-V54)
+   - Varsayılan tema: Koyu (#232742). Açık tema: [data-theme="light"] (#eef0f7).
+   - Arka planda görsel yoktur; cam görünümlü (glassmorphism) kartlar kullanılır.
+   - Satır içi style="" kullanılmaz (Helmet sıkı CSP uyumu).
+   - Metin kontrastları WCAG AA (en az 4.5:1) standardını karşılar.
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  /* Font aileleri */
+  --sb-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sb-font-slogan: 'Caveat', cursive;
+
+  /* Ana yüzey ve metin renkleri (Koyu tema — varsayılan) */
+  --sb-bg: #232742;
+  --sb-sidebar-bg: #1b1e35;
+  --sb-card-bg: rgba(255, 255, 255, 0.07);
+  --sb-card-bg-hover: rgba(255, 255, 255, 0.10);
+  --sb-card-border: rgba(255, 255, 255, 0.12);
+  --sb-card-blur: 14px;
+  --sb-surface-subtle: rgba(255, 255, 255, 0.05);
+  --sb-input-bg: rgba(255, 255, 255, 0.07);
+  --sb-input-border: rgba(255, 255, 255, 0.18);
+
+  /* Kontrast: #eef0fa / #232742 = ~12.4:1, #aab0cc / #232742 = ~6.3:1 (>= 4.5:1) */
+  --sb-text: #eef0fa;
+  --sb-text-muted: #aab0cc;
+  --sb-link: #b9b0ff;
+  --sb-link-hover: #d5cfff;
+  --sb-focus-ring: #2ec4b6;
+
+  /* Vurgu renkleri */
+  --sb-coral: #ff7a59;
+  --sb-turquoise: #2ec4b6;
+  --sb-purple: #8b7cf6;
+  --sb-yellow: #ffb547;
+  --sb-blue: #5b8def;
+  --sb-green: #4cc38a;
+
+  /* Birincil buton mor tonu (#ffffff metin ile kontrast: 5.42:1 >= 4.5:1) */
+  --sb-btn-primary-bg: #6351e8;
+  --sb-btn-primary-hover: #5340dc;
+  --sb-btn-primary-text: #ffffff;
+  --sb-on-accent-dark: #16192e;
+
+  /* Kategori renk çiftleri */
+  --sb-cat-ev-1: var(--sb-coral);
+  --sb-cat-ev-2: var(--sb-turquoise);
+  --sb-cat-proje-1: var(--sb-blue);
+  --sb-cat-proje-2: var(--sb-purple);
+  --sb-cat-ders-1: var(--sb-purple);
+  --sb-cat-ders-2: var(--sb-yellow);
+  --sb-cat-seyahat-1: var(--sb-turquoise);
+  --sb-cat-seyahat-2: var(--sb-yellow);
+  --sb-cat-spor-1: var(--sb-green);
+  --sb-cat-spor-2: var(--sb-turquoise);
+  --sb-cat-diger-1: var(--sb-purple);
+  --sb-cat-diger-2: var(--sb-blue);
+
+  /* Üye imza paleti (8 renk — user.id'ye göre seçilir) */
+  --sb-member-1: #ff7a59;
+  --sb-member-2: #2ec4b6;
+  --sb-member-3: #8b7cf6;
+  --sb-member-4: #ffb547;
+  --sb-member-5: #5b8def;
+  --sb-member-6: #4cc38a;
+  --sb-member-7: #f06aa6;
+  --sb-member-8: #9bd14b;
+
+  /* Köşe yuvarlaklığı ve yumuşak gölgeler */
+  --sb-radius-card: 18px;
+  --sb-radius-btn: 12px;
+  --sb-radius-pill: 999px;
+  --sb-shadow-card: 0 12px 30px rgba(11, 13, 28, 0.28);
+  --sb-shadow-soft: 0 6px 18px rgba(11, 13, 28, 0.20);
+  --sb-progress-track: rgba(255, 255, 255, 0.14);
+
+  /* Bootstrap 5.3 değişken eşlemeleri */
+  --bs-body-font-family: var(--sb-font-sans);
+  --bs-body-bg: var(--sb-bg);
+  --bs-body-color: var(--sb-text);
+  --bs-secondary-color: var(--sb-text-muted);
+  --bs-border-color: var(--sb-card-border);
+  --bs-primary: var(--sb-btn-primary-bg);
+  --bs-primary-rgb: 99, 81, 232;
+  --bs-link-color: var(--sb-link);
+  --bs-link-hover-color: var(--sb-link-hover);
+}
+
+/* Açık tema ([data-theme="light"]) */
+[data-theme="light"] {
+  --sb-bg: #eef0f7;
+  --sb-sidebar-bg: #ffffff;
+  --sb-card-bg: rgba(255, 255, 255, 0.75);
+  --sb-card-bg-hover: rgba(255, 255, 255, 0.90);
+  --sb-card-border: rgba(35, 39, 66, 0.10);
+  --sb-surface-subtle: rgba(35, 39, 66, 0.04);
+  --sb-input-bg: rgba(255, 255, 255, 0.92);
+  --sb-input-border: rgba(35, 39, 66, 0.18);
+
+  /* Kontrast: #232742 / #eef0f7 = ~11.8:1, #545a78 / #eef0f7 = ~5.6:1 (>= 4.5:1) */
+  --sb-text: #232742;
+  --sb-text-muted: #545a78;
+  --sb-link: #5340dc;
+  --sb-link-hover: #3f2ec2;
+  --sb-focus-ring: #5340dc;
+
+  --sb-shadow-card: 0 10px 26px rgba(35, 39, 66, 0.08);
+  --sb-shadow-soft: 0 4px 14px rgba(35, 39, 66, 0.06);
+  --sb-progress-track: rgba(35, 39, 66, 0.12);
+
+  --bs-body-bg: var(--sb-bg);
+  --bs-body-color: var(--sb-text);
+  --bs-secondary-color: var(--sb-text-muted);
+  --bs-border-color: var(--sb-card-border);
+  --bs-link-color: var(--sb-link);
+  --bs-link-hover-color: var(--sb-link-hover);
+}
+
+/* ==========================================================================
+   Temel Sayfa, Tipografi ve Erişilebilirlik
+   ========================================================================== */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  font-family: var(--sb-font-sans);
+  background-color: var(--sb-bg);
+  color: var(--sb-text);
+}
+
+h1,
+.h1 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--sb-text);
+}
+
+h2,
+.h2,
+h3,
+.h3 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--sb-text);
+}
+
+/* Slogan fontu — yalnızca "Planla. Paylaş. Başar!" için (A3) */
+.sb-slogan {
+  font-family: var(--sb-font-slogan);
+  font-weight: 600;
+  font-size: 1.65rem;
+  line-height: 1.2;
+  color: var(--sb-coral);
+}
+
+[data-theme="light"] .sb-slogan {
+  /* Açık zeminde 4.5:1 kontrast için koyulaştırılmış mercan/mor tonu */
+  color: #b83b1d;
+}
+
+.sb-text-muted {
+  color: var(--sb-text-muted);
+}
+
+/* Belirgin klavye odağı (WCAG :focus-visible) */
+:focus-visible {
+  outline: 2.5px solid var(--sb-focus-ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* Düz metin içeriklerde (duyuru, soru, cevap) satır sonlarını koru (G4) */
+.sb-pre-line {
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+/* ==========================================================================
+   Hazır Bileşen Sınıfları (A2)
+   ========================================================================== */
+
+/* 1) Cam kart (.sb-card) */
+.sb-card {
+  background: var(--sb-card-bg);
+  border: 1px solid var(--sb-card-border);
+  border-radius: var(--sb-radius-card);
+  backdrop-filter: blur(var(--sb-card-blur));
+  -webkit-backdrop-filter: blur(var(--sb-card-blur));
+  box-shadow: var(--sb-shadow-card);
+  color: var(--sb-text);
+}
+
+.sb-card--dashed {
+  background: transparent;
+  border: 2px dashed var(--sb-card-border);
+  box-shadow: none;
+}
+
+/* 2) Birincil mor buton (.sb-btn-primary) ve ikincil hayalet buton (.sb-btn-ghost) */
+.sb-btn-primary,
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: var(--sb-radius-btn);
+  border: 1px solid rgba(139, 124, 246, 0.45);
+  background-color: var(--sb-btn-primary-bg);
+  color: var(--sb-btn-primary-text);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--sb-shadow-soft);
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sb-btn-primary:hover,
+.sb-btn-primary:focus-visible,
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  background-color: var(--sb-btn-primary-hover);
+  border-color: var(--sb-purple);
+  color: var(--sb-btn-primary-text);
+}
+
+.sb-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--sb-radius-btn);
+  border: 1px solid var(--sb-card-border);
+  background: var(--sb-card-bg);
+  color: var(--sb-text);
+  font-weight: 600;
+  text-decoration: none;
+  backdrop-filter: blur(var(--sb-card-blur));
+  -webkit-backdrop-filter: blur(var(--sb-card-blur));
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.sb-btn-ghost:hover,
+.sb-btn-ghost:focus-visible {
+  background: var(--sb-card-bg-hover);
+  border-color: var(--sb-purple);
+  color: var(--sb-text);
+}
+
+.btn-outline-primary {
+  border-radius: var(--sb-radius-btn);
+  --bs-btn-color: var(--sb-link);
+  --bs-btn-border-color: var(--sb-purple);
+  --bs-btn-hover-bg: var(--sb-btn-primary-bg);
+  --bs-btn-hover-border-color: var(--sb-btn-primary-bg);
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-active-bg: var(--sb-btn-primary-hover);
+  --bs-btn-active-border-color: var(--sb-btn-primary-hover);
+}
+
+/* 3) İnce, yuvarlak ilerleme çubuğu (.sb-progress)
+   Hem <progress class="sb-progress" value="68" max="100"> hem kapsayıcı div olarak kullanılabilir */
+.sb-progress {
+  width: 100%;
+  height: 0.5rem;
+  border-radius: var(--sb-radius-pill);
+  background-color: var(--sb-progress-track);
+  overflow: hidden;
+  border: 0;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.sb-progress::-webkit-progress-bar {
+  background-color: var(--sb-progress-track);
+  border-radius: var(--sb-radius-pill);
+}
+
+.sb-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--sb-purple), var(--sb-turquoise));
+  border-radius: var(--sb-radius-pill);
+}
+
+.sb-progress::-moz-progress-bar {
+  background: linear-gradient(90deg, var(--sb-purple), var(--sb-turquoise));
+  border-radius: var(--sb-radius-pill);
+}
+
+.sb-progress__bar {
+  height: 100%;
+  border-radius: var(--sb-radius-pill);
+  background: linear-gradient(90deg, var(--sb-purple), var(--sb-turquoise));
+}
+
+/* 4) Küçük etiket (.sb-chip) */
+.sb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--sb-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  background: var(--sb-surface-subtle);
+  border: 1px solid var(--sb-card-border);
+  color: var(--sb-text);
+}
+
+.sb-chip--coral {
+  background-color: var(--sb-coral);
+  border-color: transparent;
+  color: var(--sb-on-accent-dark);
+}
+
+.sb-chip--turquoise {
+  background-color: var(--sb-turquoise);
+  border-color: transparent;
+  color: var(--sb-on-accent-dark);
+}
+
+.sb-chip--purple {
+  background-color: var(--sb-purple);
+  border-color: transparent;
+  color: var(--sb-on-accent-dark);
+}
+
+.sb-chip--yellow {
+  background-color: var(--sb-yellow);
+  border-color: transparent;
+  color: var(--sb-on-accent-dark);
+}
+
+.sb-chip--blue {
+  background-color: var(--sb-blue);
+  border-color: transparent;
+  color: var(--sb-on-accent-dark);
+}
+
+.sb-chip--green {
+  background-color: var(--sb-green);
+  border-color: transparent;
+  color: var(--sb-on-accent-dark);
+}
+
+/* 5) Baş harfli / görselli yuvarlak avatar (.sb-avatar)
+   Renk --sb-avatar-color değişkeninden gelir; satır içi style yerine .sb-member-1..8 sınıfları kullanılır */
+.sb-avatar {
+  --sb-avatar-color: var(--sb-member-3);
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  background-color: var(--sb-avatar-color);
+  color: var(--sb-on-accent-dark);
+  font-weight: 700;
+  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  user-select: none;
+  text-decoration: none;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+}
+
+.sb-avatar--sm {
+  width: 1.85rem;
+  height: 1.85rem;
+  font-size: 0.75rem;
+}
+
+.sb-avatar--lg {
+  width: 3.25rem;
+  height: 3.25rem;
+  font-size: 1.15rem;
+}
+
+.sb-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Üye imza rengi yardımcı sınıfları (user.id % 8 -> 1..8) */
+.sb-member-1 { --sb-avatar-color: var(--sb-member-1); }
+.sb-member-2 { --sb-avatar-color: var(--sb-member-2); }
+.sb-member-3 { --sb-avatar-color: var(--sb-member-3); }
+.sb-member-4 { --sb-avatar-color: var(--sb-member-4); }
+.sb-member-5 { --sb-avatar-color: var(--sb-member-5); }
+.sb-member-6 { --sb-avatar-color: var(--sb-member-6); }
+.sb-member-7 { --sb-avatar-color: var(--sb-member-7); }
+.sb-member-8 { --sb-avatar-color: var(--sb-member-8); }
+
+/* Kategori renk çifti yardımcı sınıfları */
+.sb-cat-ev { --sb-cat-1: var(--sb-cat-ev-1); --sb-cat-2: var(--sb-cat-ev-2); }
+.sb-cat-proje { --sb-cat-1: var(--sb-cat-proje-1); --sb-cat-2: var(--sb-cat-proje-2); }
+.sb-cat-ders { --sb-cat-1: var(--sb-cat-ders-1); --sb-cat-2: var(--sb-cat-ders-2); }
+.sb-cat-seyahat { --sb-cat-1: var(--sb-cat-seyahat-1); --sb-cat-2: var(--sb-cat-seyahat-2); }
+.sb-cat-spor { --sb-cat-1: var(--sb-cat-spor-1); --sb-cat-2: var(--sb-cat-spor-2); }
+.sb-cat-diger { --sb-cat-1: var(--sb-cat-diger-1); --sb-cat-2: var(--sb-cat-diger-2); }
+
+/* 6) Boş liste mesajı (.sb-empty): soluk yapboz ikonu + kısa açıklama + varsa aksiyon butonu */
+.sb-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.6rem;
+  padding: 2rem 1.25rem;
+  border-radius: var(--sb-radius-card);
+  border: 1px dashed var(--sb-card-border);
+  background: var(--sb-surface-subtle);
+  color: var(--sb-text-muted);
+}
+
+.sb-empty__icon {
+  font-size: 2.1rem;
+  line-height: 1;
+  color: var(--sb-purple);
+  opacity: 0.65;
+}
+
+.sb-empty__text {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--sb-text-muted);
+  max-width: 34ch;
+}
+
+/* ==========================================================================
+   Form Girdileri ve Mevcut Yardımcı Alanlar
+   ========================================================================== */
+
+.form-control,
+.form-select {
+  background-color: var(--sb-input-bg);
+  border-color: var(--sb-input-border);
+  border-radius: var(--sb-radius-btn);
+  color: var(--sb-text);
+}
+
+.form-control::placeholder {
+  color: var(--sb-text-muted);
+  opacity: 0.85;
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--sb-input-bg);
+  border-color: var(--sb-purple);
+  color: var(--sb-text);
+  box-shadow: 0 0 0 0.2rem rgba(139, 124, 246, 0.25);
+}
+
+.sb-hero {
+  background-color: var(--sb-surface-subtle);
+}
+
+.sb-toast-container {
+  z-index: 1080;
+}
+
+.sb-footer {
+  font-size: 0.85rem;
+  background: var(--sb-card-bg);
+  border-top: 1px solid var(--sb-card-border);
+  backdrop-filter: blur(var(--sb-card-blur));
+  -webkit-backdrop-filter: blur(var(--sb-card-blur));
+  color: var(--sb-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

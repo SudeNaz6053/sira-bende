@@ -1,15 +1,17 @@
-# TASKS — Yol Haritası (Aşama 1, 8 günlük plan)
+# TASKS — Yol Haritası (Aşama 1, 9 günlük plan)
 
 ## ▶ ŞU AN KALDIĞIMIZ YER
 
+- **Faz 0 bitti (0.1 – 0.7):** Node/npm/MySQL/Git doğrulandı, Git deposu ve ilk commit, `.env`, `server/app.js` minimal sunucu (`127.0.0.1` dinleme, V32).
 - **Gün 1 tamamlandı (1.1 – 1.10, 6 Aralık 2026):**
   - Paket geçişi (`express-session`, `csurf`, `ejs`), klasör temizliği ve `sira_bende` veritabanı kurulumu tamamlandı.
   - `server/config/database.js`, 11 Sequelize modeli (`server/models/`), tüm ilişkiler (`server/models/index.js`), şema eşitleme (`server/scripts/sync.js`) ve demo veri betiği (`server/scripts/seed.js`) yazıldı ve doğrulandı.
   - `seed.js` içinde `ADMIN_EMAIL`, `ADMIN_PASSWORD` ve `DEMO_USER_PASSWORD` zorunlu tutuldu (geri dönüş `||` yok); kod özeti ve `docs/SUNUM_NOTLARI.md` tamamlandı.
-- **Sıradaki iş: Gün 2, Adım 2.1** (`server/app.js`: EJS kurulumu, `public/` statik dosyaları, `express-session`, gövde okuyucular, `cookie-parser`, `helmet` CSP ayarları).
-- **Faz 0 bitti (0.1-0.7):** Node/npm/MySQL/Git doğrulandı, Git deposu ve ilk commit, `.env`, `server/app.js` minimal sunucu (`127.0.0.1` dinleme, V32).
-- **Henüz yok:** Rotalar, controller'lar, EJS görünümleri (Gün 2'de başlıyor).
-- **Not:** `.env` ve `.env.example` yeni isimlendirmeyle (`SESSION_SECRET`; `JWT_EXPIRES_IN` ve `CSRF_SECRET` kaldırıldı) hazır. `server/app.js` yeni zorunlu değişken listesiyle açılır.
+- **Gün 2 — İlk parça tamamlandı (temel EJS iskeleti):**
+  - `server/app.js` (EJS, `public/` ve `/uploads` statik dosyaları, `cookie-parser`, 100 KB gövde okuyucular, `helmet` CSP, `/favicon.ico` 204), `locals` middleware, `AppError`, `flash`, merkezi `errorHandler` ve `403`/`404`/`500` sayfaları, `homeController`/`homeRoutes`, ilk `head`/`navbar`/`toast`/`footer` partial'ları, `main.css`, `main.js`, `theme.js` (`sb_theme`) tamamlandı.
+- **Gün 2 — Tasarım sistemi (Yapboz konsepti):**
+  - **A Aşaması tamamlandı (7 Aralık 2026):** Doküman güncellemeleri (`PRD`, `TASKS`, `DECISIONS`, `DATABASE`, `UI_GUIDELINES`), `main.css` tasarım değişkenleri ve hazır sınıflar, Google Fonts (`Plus Jakarta Sans`, `Caveat`) ve Helmet CSP güncellemesi yapıldı.
+  - **Sıradaki iş:** Gün 2 tasarım sistemi **B Aşaması** (`sidebar.ejs`, `topbar.ejs`, `footer.ejs` uyarlaması, `puzzle-hero.ejs` SVG, `index.ejs`, animasyonlar ve test rotası/404 temizliği); hemen ardından Gün 2 oturum/kimlik doğrulama parçası (`express-session`, `csurf`, kayıt, giriş, çıkış, `isAuth`).
 
 Her adımda bir **Test** satırı vardır. Test kullanıcıyla birlikte geçmeden adım `[x]` yapılmaz.
 
@@ -21,23 +23,22 @@ Her adımda bir **Test** satırı vardır. Test kullanıcıyla birlikte geçmede
 
 ---
 
-## Takvim (V34)
+## Takvim (V34, V50, V51)
 
-2,5 hafta, haftada 3 gün, günde ~3 saat = 8 çalışma günü. Sunum **28 Aralık haftasında**. Gün tarihleri kullanıcı tarafından belirlenir; **sıra değişmez**.
+Toplam **9 çalışma günü** + son kontrol/prova oturumu. Sunum **21 Aralık 2026 haftası**. Hocanın resmî 10 kriteri (`PRD.md` §9) her şeyden önce gelir ve **Gün 8 sonunda eksiksiz tamamlanmış olur**.
 
 | Gün | İş | Kazanılan hoca kriteri |
 |---|---|---|
-| 1 | Veritabanı | (altyapı) |
-| 2 | Giriş/kayıt/çıkış + EJS iskeleti | CSRF, Yetkilendirme (temel) |
-| 3 | Ana sayfa, ziyaretçi sayacı, çevrimiçi, tema, site haritası | Ziyaretçi Sayacı, Online, Site Map |
-| 4 | Duyurular + SSS | Duyuru-Haber, Slugify, Soru-Cevap (SSS) |
-| 5 | Galeri | Resim Galerisi |
-| 6 | Soru-Cevap | Soru-Cevap (tam) |
-| 7 | Admin paneli | Admin Panel |
-| 8 | Çalışma alanı, üye ekleme, görevler, puan | Projenin özü |
-| + | Son kontrol ve prova (kısa oturum) | Tasarım, Düzen, Emek |
-
-**Zaman kalırsa:** dashboard, aylık takvim. **Kapsam dışı:** `PRD.md` §4.
+| 1 | Veritabanı (11 model, ilişkiler, `db:sync`, `db:seed`) | (altyapı — tamamlandı) |
+| 2 | Tasarım sistemi ("Yapboz") + kayıt/giriş/çıkış + CSRF | CSRF, Yetkilendirme (temel), Tasarım-Düzen-Emek (temel) |
+| 3 | Çalışma alanı, görevler, puan + yeni DB alanları (`category`, `completed_at`) | Projenin özü, Slugify (çalışma alanı), Yetkilendirme (`workspaceAccess`) |
+| 4 | Ana sayfa (dashboard) + ziyaretçi açılış sayfası + ziyaretçi sayacı + çevrimiçi sayısı + site haritası (`/site-haritasi`, `/sitemap.xml`) + footer sayıları | Ziyaretçi Sayacı, Online Kullanıcı Sayısı, Site Map |
+| 5 | Duyurular ve SSS (+ ana sayfadaki "Son Duyurular" kartı dolar) | Duyuru-Haber Modülü, Slugify (duyuru), Soru-Cevap (SSS) |
+| 6 | Galeri (admin yükleme, tam ekran, ok/klavye) + profil fotoğrafı (+ ana sayfadaki "Galeriden" kartı dolar) | Resim Galerisi |
+| 7 | Soru-cevap (+ ana sayfadaki "Son Sorular" kartı dolar) | Soru-Cevap (tam), Slugify (soru) |
+| 8 | Admin paneli (**bütün 10 hoca kriteri burada bitmiş olmalı**) | Admin Panel ve Kullanıcı Yetkilendirmesi (10/10 kriter tamam) |
+| 9 | Ek tam gün: Görev Havuzu, arama, bildirim zili, rozetler, takvim (takvim en son) | (Ek özellikler — resmî kriter değil; Tasarım, Düzen, Emek katkısı) |
+| Sonra | `README.md`, temiz veritabanıyla prova (`db:sync` + `db:seed`) | Tasarım, Düzen, Emek (teslim hazırlığı) |
 
 ---
 
@@ -46,6 +47,7 @@ Her adımda bir **Test** satırı vardır. Test kullanıcıyla birlikte geçmede
 - [x] Tasarım ve ilk planlama (eski 20 tablolu taslak, tarihçe `DECISIONS.md`'de)
 - [x] **Faz 0** — **0.1** kurulum doğrulaması · **0.2** `git init`, `npm init`, `.gitignore` · **0.3** 16 paket kuruldu (npm audit 8 moderate, V31) · **0.4** klasör yapısı ve `.sequelizerc` · **0.5** `.env` (kullanıcı oluşturdu) · **0.6** `server/app.js` minimal (V32) · **0.7** ilk commit, `main` dalı, push (kullanıcı yaptı)
 - [x] Doküman güncellemesi (V34-V49): 5 Aralık 2026
+- [x] Yapboz tasarım sistemi ve 9 günlük takvim güncellemesi (V50-V54): 7 Aralık 2026
 
 ---
 
@@ -66,115 +68,109 @@ Başlamadan önce `DATABASE.md` ve `SECURITY.md` §8 baştan sona okunur.
 
 ---
 
-# GÜN 2 — Giriş, kayıt, çıkış ve EJS iskeleti
+# GÜN 2 — Tasarım sistemi ("Yapboz") + kayıt/giriş/çıkış + CSRF
 
-Başlamadan önce `SECURITY.md` §2-§6, §9, §14 ve `API.md` baştan sona okunur.
+Başlamadan önce `SECURITY.md` §2-§6, §9, §10, §14 ve `API.md` baştan sona okunur.
 
-- [ ] **2.1** `server/app.js`: EJS (`view engine`, `views` klasörü), `public/` statik dosyaları, `express-session`, gövde okuyucular (100 kb), `cookie-parser`, `helmet` (CSP: yalnızca Bootstrap CDN'leri). **Test:** Sayfa açılıyor; `X-Powered-By` yok; CDN'ler yükleniyor.
-- [ ] **2.2** `errorHandler`, `AppError`, 404 yedek rotası, `errors/` görünümleri, flash (toast) altyapısı ve `res.locals` middleware'i. **Test:** Olmayan adres 404 sayfası; bilerek hata fırlatınca 500 sayfasında stack yok.
-- [ ] **2.3** EJS iskeleti: `partials/head`, `navbar`, `footer` (sayaç alanları sonra dolacak), `toast`; `public/css/main.css` (tek ana renk). **Test:** 360 px'te düzgün görünüyor.
-- [ ] **2.4** `csurf` kurulumu (session'dan sonra, multipart istisnası notu) ve `_csrf` alanı. **Test:** Token'sız POST 403 alır, token'lı geçer.
-- [ ] **2.5** Kayıt: validator, controller, `bcryptjs`, kayıt sayfası. Parola kuralı G1. **Test:** Kullanıcı oluşur; şifre hash'li; 7 karakterlik veya rakamsız parola reddedilir; aynı e-posta ikinci kez reddedilir.
-- [ ] **2.6** Giriş: `regenerate`, session'a `userId`, `role`, `name`; `rateLimiters` (15 dk 10); `?url=` yönlendirmesi (yalnızca `/` ile başlayan). **Test:** Yanlış e-posta ve yanlış parola aynı mesajı verir; 11. deneme 429; `?url=https://kotu.com` ve `?url=//kotu.com` yok sayılır.
-- [ ] **2.7** `isAuth`, `isAdmin`, çıkış (`POST /cikis`, `session.destroy()`), navbar oturum durumu. **Test:** Girişsiz `/profil` → `/giris?url=/profil`, girişten sonra `/profil`'e dönülür; çıkıştan sonra geri tuşuyla korumalı sayfa açılmıyor; pasif kullanıcı giriş yapamıyor.
-- [ ] **2.8** Profil: ad-soyad ve şifre değiştirme (mevcut şifre ile). **Test:** Yanlış mevcut şifre reddedilir; body'ye `role=admin` eklenince rol değişmez.
-- [ ] **2.9** Gün sonu: seed'e örnek veri, kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
-
----
-
-# GÜN 3 — Ana sayfa, sayaçlar, çevrimiçi, tema, site haritası
-
-- [ ] **3.1** Ana sayfa iskeleti (tanıtım, duyuru/galeri/SSS bölümleri için yer, boş durum mesajları). **Test:** Girişsiz görünüyor; 360 px düzgün.
-- [ ] **3.2** `visitorTracker` ve ziyaretçi sayacı (`visitor_logs`), footer'da gösterim. **Test:** Sayfa yenilenince sayı artmıyor; farklı tarayıcıda artıyor.
-- [ ] **3.3** Çevrimiçi sayısı (`user_sessions.last_seen_at`, her sayfa isteğinde) ve footer'da üye/misafir. **Test:** İkinci tarayıcı açılınca artıyor, 5 dakika sonra düşüyor; statik dosya isteği saymıyor.
-- [ ] **3.4** Tema anahtarı (`theme.js`, `sb_theme`). **Test:** Tema değiştirip yenileyince korunuyor; hiçbir EJS dosyasında satır içi script veya `onclick=` yok.
-- [ ] **3.5** `/sitemap.xml` ve `/site-haritasi`. **Test:** XML geçerli; yalnızca herkese açık adresler var.
-- [ ] **3.6** Gün sonu: seed (14 günlük `visitor_logs` vb.), kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
+- [x] **2.1** `server/app.js` temel kurulum: EJS (`view engine`, `views` klasörü), `public/` ve `/uploads` statik dosyaları, gövde okuyucular (100 KB), `cookie-parser`, `helmet` CSP, `/favicon.ico` 204. **Test:** Sayfa açılıyor; `X-Powered-By` yok; CDN'ler yükleniyor.
+- [x] **2.2** `errorHandler`, `AppError`, 404 yedek rotası, `errors/` (403/404/500) görünümleri, flash (`toast`) altyapısı ve `res.locals` middleware'i. **Test:** Olmayan adres 404 sayfası; 500 sayfasında stack yok.
+- [x] **2.3** İlk EJS iskeleti ve tema anahtarı (`partials/head`, `navbar`, `footer`, `toast`, `main.css`, `main.js`, `theme.js` / `sb_theme`). **Test:** Tema kalıcı, sayfa çalışıyor.
+- [x] **2.4a** Tasarım sistemi **A Aşaması**: doküman güncellemeleri (`PRD`, `TASKS`, `DECISIONS`, `DATABASE`, `UI_GUIDELINES`), `main.css` koyu/açık tema değişkenleri ve hazır sınıflar (`.sb-card`, `.sb-btn-primary`, `.sb-btn-ghost`, `.sb-progress`, `.sb-chip`, `.sb-avatar`, `.sb-empty`), Google Fonts (`Plus Jakarta Sans`, `Caveat`) ve Helmet CSP güncellemesi.
+- [ ] **2.4b** Tasarım sistemi **B Aşaması**: `sidebar.ejs`, `topbar.ejs`, cam görünümlü `footer.ejs`, `puzzle-hero.ejs` (3x3 SVG yapboz ve süzülen parça), `index.ejs` karşılama iskeleti, animasyonlar (`prefers-reduced-motion` uyumlu), 403/404/500 sayfalarının yeni çerçeveye uyarlanması ve geçici `/__test/*` rotalarının temizlenmesi. **Test:** Açık/koyu tema, 360 px mobil menü ve SVG yapboz hatasız görünüyor.
+- [ ] **2.5** `express-session` ve `csurf` kurulumu (session'dan sonra, multipart istisnası notu) ve `_csrf` alanı. **Test:** Token'sız POST 403 alır, token'lı geçer.
+- [ ] **2.6** Kayıt: validator, controller, `bcryptjs`, cam kartlı kayıt sayfası (yan menüsüz, footer'lı). Parola kuralı G1. **Test:** Kullanıcı oluşur; şifre hash'li; 7 karakterlik veya rakamsız parola reddedilir; aynı e-posta ikinci kez reddedilir.
+- [ ] **2.7** Giriş: `regenerate`, session'a `userId`, `role`, `name`; `rateLimiters` (15 dakikada 10 deneme sınırı); `?url=` yönlendirmesi (yalnızca `/` ile başlayan ve `//` ile başlamayan). **Test:** Yanlış e-posta ve yanlış parola aynı mesajı verir; 11. deneme 429; `?url=https://kotu.com` ve `?url=//kotu.com` yok sayılır.
+- [ ] **2.8** `isAuth`, `isAdmin`, çıkış (`POST /cikis`, `session.destroy()`), sidebar/topbar oturum durumu ve temel profil (ad-soyad, mevcut şifre ile şifre değiştirme). **Test:** Girişsiz `/profil` → `/giris?url=/profil`, girişten sonra `/profil`'e dönülür; çıkıştan sonra korumalı sayfa açılmıyor; pasif kullanıcı giriş yapamıyor; body'ye `role=admin` eklenince rol değişmez.
+- [ ] **2.9** Gün sonu: seed kontrolü, kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
 
 ---
 
-# GÜN 4 — Duyurular ve SSS
+# GÜN 3 — Çalışma alanı, görevler, puan + yeni DB alanları
+
+Başlamadan önce `BUSINESS_RULES.md`, `DATABASE.md` ve `SECURITY.md` §5 baştan sona okunur.
+
+- [ ] **3.1** Yeni DB alanları (onayla `db:sync`): `workspaces.category` (`ENUM('ev','proje','ders','seyahat','spor','diger')`, varsayılan `'diger'`) ve `tasks.completed_at` (`DATETIME`, null olabilir) kontrolü. **Test:** `db:sync` hatasız tamamlanır.
+- [ ] **3.2** Çalışma alanı oluşturma (kategori seçimi, `slugify` ile Türkçe slug, çakışmada `-2`, oluşturan `kurucu`) ve kategori renkli yapboz kapaklı listeleme. **Test:** Listede görünüyor; aynı ad `-2` alıyor.
+- [ ] **3.3** `workspaceAccess` middleware'i. **Test:** Üye olmayan 404; yetkisi yetmeyen üye 403.
+- [ ] **3.4** E-postayla üye ekleme ve rol değiştirme (`yonetici` ↔ `uye`). **Test:** Olmayan e-posta anlaşılır hata; aynı kişi iki kez eklenemez; üye bu rotada 403; üye listesinde başkasının e-postası görünmüyor.
+- [ ] **3.5** Görev oluşturma ve düzenleme (dropdown yalnızca alanın üyeleri; zorluk; son tarih). **Test:** Başka alandan kullanıcı atanamıyor; geçmiş tarih reddedilir.
+- [ ] **3.6** Çalışma alanı detayı (3 sütun görev panosu: Atandı / Devam Ediyor / Tamamlandı) ve "Gecikti" etiketi. **Test:** Süresi geçmiş görevde etiket; başka alanın görev id'si 404.
+- [ ] **3.7** Durum ilerletme (`atandi → devam_ediyor → tamamlandi`, tamamlanınca `completed_at` yazılır) ve görev silme. **Test:** Atanan olmayan 403; body ile `status` gönderilerek durum değiştirilemez; üye görev silemez.
+- [ ] **3.8** Puan hesabı, seviye (`Math.floor(puan / 300) + 1`), çalışma alanı puan sıralaması, yapboz kapağında üye tamamlama doluluğu ve profilde puan özeti. **Test:** "Zor" görev tamamlanınca +20; alanlar arası puan karışmıyor.
+- [ ] **3.9** Gün sonu: seed (kategorili çalışma alanları ve tamamlanmış/gecikmiş görevler), kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
+
+---
+
+# GÜN 4 — Ana sayfa (dashboard) + ziyaretçi açılış sayfası + sayaçlar + çevrimiçi + site haritası
+
+- [ ] **4.1** `visitorTracker` ve ziyaretçi sayacı (`visitor_logs`), çevrimiçi sayısı (`user_sessions.last_seen_at`, son 5 dk) ve footer'daki gerçek sayıların bağlanması. **Test:** Sayfa yenilenince ziyaretçi sayısı artmıyor, farklı tarayıcıda artıyor; statik dosya isteği saymıyor; 5 dk sonra çevrimiçi düşüyor.
+- [ ] **4.2** Giriş yapmamış ziyaretçi açılış sayfası (`/`): tanıtım + Giriş/Kayıt + `puzzle-hero` + en altta "Topluluk" satırı ("Son Duyurular", "Galeriden", "Son Sorular"; veri yoksa `.sb-empty`). **Test:** Girişsiz `/` düzgün görünüyor; 360 px uyumlu.
+- [ ] **4.3** Giriş yapmış kullanıcı dashboard sayfası (`/`): yan menüde "Bugün X görevin var" kartı, Toplam Puan ve Seviye halkası, Çalışma Alanların (yapboz kapaklı kartlar + Yeni Oluştur kartı), Son Etkinlikler (`created_at`/`completed_at`'ten), sağ sütun ("Unutma!" notu, Başarıların rozet yer tutucusu/hesabı, maskot/motivasyon kartı) ve en altta zorunlu "Topluluk" satırı. **Test:** Kullanıcı verileriyle hatasız açılıyor; boş listelerde `.sb-empty` var.
+- [ ] **4.4** `/site-haritasi` (HTML) ve `/sitemap.xml` (dinamik XML). **Test:** XML geçerli; yalnızca herkese açık adresler var (çalışma alanı ve görev adresleri yok).
+- [ ] **4.5** Gün sonu: seed (14 günlük `visitor_logs` ve `user_sessions`), kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
+
+---
+
+# GÜN 5 — Duyurular ve SSS
 
 Başlamadan önce `SECURITY.md` §7, §11 ve `DATABASE.md` baştan sona okunur.
 
-- [ ] **4.1** `utils/slug.js` (çakışmada `-2`). **Test:** "Çalışma Şöleni" iki kez → `calisma-soleni`, `calisma-soleni-2`.
-- [ ] **4.2** `upload` middleware'i (`memoryStorage`, magic bytes, rastgele ad) ve yükleme limiter'ı. **Test:** `.jpg` yapılmış `.txt` reddedilir ve diske yazılmaz; 5 MB üstü reddedilir.
-- [ ] **4.3** Admin duyuru yönetimi (liste, oluştur, düzenle, sil, yayın durumu; `upload → csurf` sırası). **Test:** Admin olmayan 403; `<script>` içeren içerik düz metin görünüyor.
-- [ ] **4.4** Herkese açık duyuru listesi, `/duyurular/:slug`, ana sayfada son duyurular. **Test:** Taslak görünmüyor; slug açılıyor.
-- [ ] **4.5** Admin SSS yönetimi ve ana sayfada akordeon. **Test:** Pasif SSS görünmüyor.
-- [ ] **4.6** Gün sonu: seed, kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
+- [ ] **5.1** `utils/slug.js` (ortak/genişletilmiş kontrol) ve `upload` middleware'i (`memoryStorage`, magic bytes, rastgele ad, 5 MB sınır) + yükleme rate limiter'ı. **Test:** `.jpg` yapılmış `.txt` reddedilir ve diske yazılmaz; 5 MB üstü reddedilir.
+- [ ] **5.2** Admin duyuru yönetimi (liste, oluştur, düzenle, sil, yayın durumu; `upload → csurf` sırası). **Test:** Admin olmayan 403; `<script>` içeren içerik düz metin görünüyor.
+- [ ] **5.3** Herkese açık `/duyurular` listesi, `/duyurular/:slug` detay sayfası ve ana sayfadaki **"Son Duyurular"** kartının gerçek verilerle doldurulması. **Test:** Taslak görünmüyor; slug açılıyor; ana sayfa kartında son 3 duyuru görünüyor.
+- [ ] **5.4** Admin SSS yönetimi ve `/sss` (veya ilgili SSS görünümü) açılır-kapanır akordeon sayfası. **Test:** Pasif SSS görünmüyor.
+- [ ] **5.5** Gün sonu: seed (yayınlanmış/taslak duyurular, aktif/pasif SSS), kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
 
 ---
 
-# GÜN 5 — Galeri
+# GÜN 6 — Galeri + profil fotoğrafı
 
-- [ ] **5.1** Admin galeri yönetimi (yükleme, silme; dosya da silinir). **Test:** Sahte resim reddedilir; silinince dosya diskten gider.
-- [ ] **5.2** `/galeri` ızgarası ve ana sayfada önizleme. **Test:** Boş galeride yönlendiren mesaj.
-- [ ] **5.3** Tam ekran görüntüleyici (`gallery.js`): ileri-geri butonları, klavye okları, Esc. **Test:** Oklar ve butonlar çalışıyor; ilk/son görselde döngü veya durma net.
-- [ ] **5.4** Gün sonu: seed (örnek görseller; dosyalar elle eklenir), kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
-
----
-
-# GÜN 6 — Soru-Cevap
-
-- [ ] **6.1** Soru oluşturma (slug), liste ve `/sorular/:slug`. **Test:** Ziyaretçi okur ama soramaz; slug'lı adres açılır.
-- [ ] **6.2** Cevap yazma. **Test:** Ziyaretçi cevap yazamaz (girişe yönlenir).
-- [ ] **6.3** Kendi soru/cevabını silme. **Test:** Başkasının sorusunu silmeye çalışınca reddedilir.
-- [ ] **6.4** Gün sonu: seed, kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
+- [ ] **6.1** Admin galeri yönetimi (yükleme, silme; kayıt silinince dosya da diskten silinir). **Test:** Sahte resim reddedilir; silinince dosya diskten gider.
+- [ ] **6.2** `/galeri` cam kart ızgarası, tam ekran görüntüleyici (`gallery.js`: ileri-geri butonları, klavye sol/sağ okları, Esc) ve ana sayfadaki **"Galeriden"** kartının son 4 görselle doldurulması. **Test:** Oklar, butonlar ve Esc çalışıyor; boş galeride `.sb-empty` görünüyor.
+- [ ] **6.3** `users.avatar` alanı (onayla `db:sync`) ve profil fotoğrafı yükleme (`memoryStorage` + magic bytes + `upload → csurf`); topbar/profil/üye yuvarlaklarında varsa avatar, yoksa renkli baş harf (`.sb-avatar`) gösterimi. **Test:** Geçerli görsel yükleniyor, sahte dosya reddediliyor.
+- [ ] **6.4** Gün sonu: seed (örnek galeri kayıtları), kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
 
 ---
 
-# GÜN 7 — Admin paneli
+# GÜN 7 — Soru-Cevap
 
-- [ ] **7.1** `/admin` yerleşimi ve istatistikler (sayılar, ziyaretçi sayaçları, son 14 gün). **Test:** Admin olmayan 403.
-- [ ] **7.2** Kullanıcı listesi ve aktif/pasif. **Test:** Pasif yapılan kullanıcının açık oturumu düşer; admin kendini pasifleştiremez.
-- [ ] **7.3** Çevrimiçi listesi. **Test:** Footer sayısıyla tutarlı.
-- [ ] **7.4** Soru ve cevap moderasyonu. **Test:** Silinen içerik görünmüyor.
-- [ ] **7.5** Duyuru, galeri ve SSS yönetim sayfalarının admin menüsüne bağlanması. **Test:** Hepsi menüden erişiliyor.
-- [ ] **7.6** Gün sonu: seed, kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
+- [ ] **7.1** Soru oluşturma (slug), `/sorular` listesi, `/sorular/:slug` detay sayfası ve ana sayfadaki **"Son Sorular"** kartının son 3 soruyla doldurulması. **Test:** Ziyaretçi okur ama soramaz; slug'lı adres açılır.
+- [ ] **7.2** Cevap yazma. **Test:** Ziyaretçi cevap yazamaz (girişe yönlenir).
+- [ ] **7.3** Kullanıcının yalnızca kendi soru/cevabını silmesi (Bootstrap onay modal'ı ile). **Test:** Başkasının sorusunu silmeye çalışınca reddedilir.
+- [ ] **7.4** Gün sonu: seed (sorular ve cevaplar), kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
 
 ---
 
-# GÜN 8 — Çalışma alanı, üye ekleme, görevler, puan
+# GÜN 8 — Admin paneli (10 hoca kriterinin tamamlandığı gün)
 
-> Bu gün en yoğun gündür. Gün içinde yetişmeyecek görünürse ajan **kullanıcıya bildirir** ve günü iki oturuma bölmeyi önerir. Dashboard ve takvim yalnızca her şey bittikten sonra düşünülür.
-
-Başlamadan önce `BUSINESS_RULES.md` ve `SECURITY.md` §5 baştan sona okunur.
-
-- [ ] **8.1** Çalışma alanı oluşturma (slug, oluşturan `kurucu`) ve listeleme. **Test:** Listede görünüyor; aynı ad `-2`.
-- [ ] **8.2** `workspaceAccess` middleware'i. **Test:** Üye olmayan 404; yetkisi yetmeyen üye 403.
-- [ ] **8.3** E-postayla üye ekleme ve rol değiştirme. **Test:** Olmayan e-posta anlaşılır hata; aynı kişi iki kez eklenemez; üye bu rotada 403; üye listesinde başkasının e-postası görünmüyor.
-- [ ] **8.4** Görev oluşturma ve düzenleme (dropdown yalnızca alanın üyeleri; zorluk; son tarih). **Test:** Başka alandan kullanıcı atanamıyor; geçmiş tarih reddedilir.
-- [ ] **8.5** Görev listesi/detayı ve "Gecikti" etiketi. **Test:** Süresi geçmiş görevde etiket; başka alanın görev id'si 404.
-- [ ] **8.6** Durum ilerletme (atandı → devam → tamamlandı). **Test:** Atanan olmayan 403; body ile `status` gönderilerek durum değiştirilemez.
-- [ ] **8.7** Görev silme. **Test:** Üye silemez.
-- [ ] **8.8** Puan hesabı, çalışma alanı puan sıralaması ve profilde puan özeti. **Test:** "Zor" görev tamamlanınca +20; alanlar arası puan karışmıyor.
-- [ ] **8.9** Gün sonu: seed, kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
+- [ ] **8.1** `/admin` yerleşimi: üstte sayı kartları (kullanıcı, çalışma alanı, görev, bugünkü/toplam ziyaretçi, çevrimiçi) ve son 14 gün özeti, altta sekmeli/bağlantılı yönetim tabloları. **Test:** Admin olmayan 403.
+- [ ] **8.2** Kullanıcı listesi ve aktif/pasif yapma. **Test:** Pasif yapılan kullanıcının açık oturumu ilk istekte düşer; admin kendini pasifleştiremez.
+- [ ] **8.3** Çevrimiçi kullanıcı/misafir listesi. **Test:** Footer sayısıyla tutarlı.
+- [ ] **8.4** Soru ve cevap moderasyonu (silme) ve duyuru/galeri/SSS yönetim sayfalarının admin paneliyle tam bütünleştirilmesi. **Test:** Silinen içerik görünmüyor; bütün 10 resmî hoca kriteri arayüzde çalışır ve görünür durumda.
+- [ ] **8.5** Gün sonu: seed kontrolü, kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
 
 ---
 
-# Son kontrol ve prova (kısa oturum)
+# GÜN 9 — Ek tam gün: Görev Havuzu, arama, bildirim zili, rozetler, takvim
 
-- [ ] **S.1** Bütün sayfalar 360 px, 768 px ve 1280 px'te kontrol edilir. **Test:** Yatay kaydırma yok.
-- [ ] **S.2** Boş liste mesajları, toast'lar, onay modal'ları, 403/404/500 sayfaları. **Test:** Her listede boş durum görünüyor.
-- [ ] **S.3** XSS kontrolü: `<script>` içeren başlık, ad, duyuru ve soru alanları düz metin görünüyor.
-- [ ] **S.4** Güvenlik son kontrolü: `SECURITY.md` §16 listesi bütün rotalar için işaretlenir; `npm audit` yeniden çalıştırılır (V31, V38); `git log` ve depoda `.env` yok. Yeni **high/critical** açık çıkarsa kullanıcıya bildirilir.
-- [ ] **S.5** `README.md`: kurulum, `.env` açıklaması, `npm run db:sync` ve `db:seed`, demo hesapları (yalnızca geliştirme), kriter eşlemesi.
-- [ ] **S.6** `db:sync` + `db:seed` temiz veritabanıyla bir kez denenir. **Test:** Bütün ekranlar dolu.
-- [ ] **S.7** Sunum provası:
-  1. Ana sayfa: footer sayaçları ve site haritası.
-  2. Kayıt, giriş ve çıkış.
-  3. Duyuru (slug'lı adres), galeri (ok ve klavye), SSS.
-  4. Soru-Cevap.
-  5. Çalışma alanı: slug, üye ekleme, görev, tamamlama, puan sıralaması.
-  6. Token'sız form → 403 (CSRF).
-  7. Yetkisiz admin → 403; üye olmayan çalışma alanı → 404.
-  8. Admin paneli: istatistik, kullanıcı aktif/pasif, çevrimiçi.
-  9. Mobil görünüm.
-  10. Tema ve LocalStorage.
-  **Test:** Senaryo baştan sona hatasız oynatılıyor.
-- [ ] **S.8** `SUNUM_NOTLARI.md` son gözden geçirme ve olası hoca soruları provası.
-- [ ] **S.9** (Zaman kalırsa) Dashboard ve aylık takvim.
+> Not: Bu gündeki maddeler resmî 10 hoca kriterine dahil **değildir**; ek özelliktir (V54). Takvim en son yapılır.
+
+- [ ] **9.1** Görev Havuzu (`assigned_to IS NULL` görev oluşturma, havuz listesi, `puzzle-hero` süzülen parça bağlantısı ve yarış durumuna karşı yalnızca `assigned_to IS NULL` iken çalışan "Sıra bende" üstlenme işlemi). **Test:** Üstlenilen görev kullanıcıya geçer; ikinci kez alınamaz.
+- [ ] **9.2** Site içi arama (`GET /ara?q=`: kullanıcının üyesi olduğu çalışma alanları/görevler ve herkese açık duyuru/sorular). **Test:** Üye olunmayan çalışma alanı aramada çıkmaz.
+- [ ] **9.3** Bildirim zili (topbar açılır özet: yaklaşan/geciken görevler ve son hareketler). **Test:** Giriş yapmış kullanıcıda açılır, XSS içermez.
+- [ ] **9.4** Rozetler (4 altıgen rozet hesabı: İlk Görev, 10 Görev, Zor Görev Ustası, Havuz Kahramanı; kazanılmayanlar soluk). **Test:** Koşul sağlandığında rozet aktif görünür.
+- [ ] **9.5** Takvim (en son: `/takvim` ve dashboard ay görünümü + bugünün görevleri). **Test:** Görevler teslim gününde görünür.
+- [ ] **9.6** Gün sonu: seed güncellemesi, kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
+
+---
+
+# Sonra — README, son kontrol ve prova
+
+- [ ] **S.1** Bütün sayfalar 360 px, 768 px ve 1280 px'te; açık ve koyu temada kontrol edilir. **Test:** Yatay kaydırma yok, kontrast okunaklı.
+- [ ] **S.2** Boş liste mesajları (`.sb-empty`), toast'lar, onay modal'ları, 403/404/500 sayfaları ve XSS kontrolü (`<script>` içeren girdiler düz metin).
+- [ ] **S.3** Güvenlik son kontrolü: `SECURITY.md` §16 listesi bütün rotalar için işaretlenir; `npm audit` yeniden çalıştırılır (V31, V38); depoda `.env` yok.
+- [ ] **S.4** `README.md`: kurulum, `.env` açıklaması, `npm run db:sync` ve `db:seed`, demo hesapları, 10 hoca kriteri eşlemesi.
+- [ ] **S.5** Temiz veritabanıyla `db:sync` + `db:seed` ve baştan sona sunum provası + `SUNUM_NOTLARI.md` son gözden geçirme.
 
 ---
 

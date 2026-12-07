@@ -1,6 +1,6 @@
 # PRD — Sıra Bende (Ürün Gereksinimleri)
 
-> **Güncelleme (5 Aralık 2026, V34-V49):** Kapsam, 2,5 haftalık süreye göre daraltıldı. Eski PRD'deki davet kodu, katılım talebi, bildirimler, mazeret ve ceza sistemi, görev havuzu, yorumlar, ekler, takvim ve dashboard "kapsam dışı" ya da "zaman kalırsa" konumundadır.
+> **Güncelleme (5 Aralık 2026, V34-V49; 7 Aralık 2026, V50-V54):** Sunum tarihi **21 Aralık 2026 haftası** olarak güncellendi ve çalışma takvimi **9 güne** çıkarıldı. Hocanın resmî 10 kriteri (§9) her şeyden önce gelir ve Gün 8 sonunda tamamlanır. "Yapboz" tasarım konseptiyle birlikte kategori kapakları, profil fotoğrafı, dashboard ve Gün 9'daki ek özellikler (Görev Havuzu, arama, bildirim zili, rozetler, takvim) resmî kriter olmayan **ek özellikler** olarak plana dahil edildi.
 
 ## 1. Amaç
 
@@ -12,14 +12,14 @@
 
 ## 3. Aşamalar ve takvim
 
-- **Aşama 1 — Ders teslimi (şu anki hedef):** §5-§8 kapsamı. **Süre: 2,5 hafta, haftada 3 gün, günde ~3 saat (8 çalışma günü); sunum 28 Aralık haftasında.**
-- **Zaman kalırsa:** dashboard (özet kartları), aylık takvim.
-- **Aşama 2 (sunumdan sonra):** davet kodu/bağlantı/katılım talebi, bildirimler, görev havuzu, görev yorum ve ekleri, ceza ve mazeret, otomatik dağıtım, tekrarlanan görevler, gerçek zamanlı sohbet, e-posta bildirimi, raporlar, profil fotoğrafı.
+- **Aşama 1 — Ders teslimi (şu anki hedef):** §5-§8 kapsamı (resmî 10 kriter Gün 8 sonunda tamamlanır). **Süre: 9 çalışma günü; sunum 21 Aralık 2026 haftası.**
+- **Gün 9 — Ek özellikler (resmî kriter değil):** Görev Havuzu (`assigned_to` boş görevler), site içi arama, bildirim zili, hesaplanan rozetler ve takvim (takvim en son). Ayrıca Gün 3'te çalışma alanı kategorisi, Gün 4'te dashboard ve Gün 6'da profil fotoğrafı ek özellik olarak yer alır.
+- **Aşama 2 (sunumdan sonra):** davet kodu/bağlantı/katılım talebi, görev yorum ve ekleri, ceza ve mazeret, otomatik dağıtım, tekrarlanan görevler, gerçek zamanlı sohbet, e-posta bildirimi, gelişmiş raporlar.
 - **Aşama 3:** domain/HTTPS, yedekleme, e-posta doğrulama ve şifre sıfırlama, otomatik test, kalıcı session deposu, gizlilik metinleri.
 
 ## 4. Kapsam dışı (Aşama 1'de yapılmayacak)
 
-Davet sistemi, bildirimler, görev havuzu, yorumlar ve ekler, ceza ve mazeret, hesap silme, çalışma alanı galerisi/duyurusu/Q&A'sı, çalışma alanı arşivleme ve sahiplik devri, profil fotoğrafı, e-posta/SMS, WebSocket, React veya başka SPA framework'ü, JSON API, dış servisler (V29).
+Davet sistemi, yorumlar ve ekler, ceza ve mazeret, hesap silme, çalışma alanı galerisi/duyurusu/Q&A'sı, çalışma alanı arşivleme ve sahiplik devri, e-posta/SMS, WebSocket, React veya başka SPA framework'ü, JSON API, dış servisler (V29).
 
 ## 5. Ziyaretçi ve kullanıcı sistemi
 
@@ -100,8 +100,8 @@ Aşağıdaki §8.8.
 ### 8.8 Admin paneli (`/admin`)
 İstatistikler (kullanıcı, çalışma alanı, görev, soru sayıları; ziyaretçi sayaçları), kullanıcı listesi ve aktif/pasif yapma (admin kendini pasifleştiremez), çevrimiçi listesi, duyuru yönetimi, galeri yönetimi, SSS yönetimi, soru ve cevap moderasyonu.
 
-### 8.9 Zaman kalırsa
-Dashboard (kullanıcının kendi görevleri için özet kartları) ve aylık takvim.
+### 8.9 Ek özellikler (resmî hoca kriteri değildir, V54)
+"Yapboz" tasarım konsepti kapsamında kullanıcı deneyimini güçlendiren ek özellikler: dashboard (Gün 4), çalışma alanı kategori kapakları (Gün 3), profil fotoğrafı (Gün 6) ve Gün 9'da eklenecek Görev Havuzu, arama, bildirim zili, rozetler ile aylık takvim (en son). Resmî 10 kriter (§9) her zaman önceliklidir.
 
 ## 9. Hoca kriterleri ve karşılama yerleri
 

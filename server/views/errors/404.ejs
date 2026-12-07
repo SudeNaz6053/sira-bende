@@ -1,0 +1,22 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<%- include('../partials/toast') %>
+
+<main class="flex-grow-1 d-flex align-items-center py-5">
+  <div class="container text-center">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-5">
+        <div class="display-4 fw-bold text-primary mb-2">404</div>
+        <h1 class="h3 mb-3">Sayfa Bulunamadı</h1>
+        <p class="text-body-secondary mb-4">
+          <%= typeof message !== 'undefined' && message ? message : 'Aradığınız sayfa kaldırılmış, taşınmış veya hiç var olmamış olabilir.' %>
+        </p>
+        <a href="/" class="btn btn-primary">
+          <i class="bi bi-house-door me-1" aria-hidden="true"></i>Ana Sayfaya Dön
+        </a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

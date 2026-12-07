@@ -1,0 +1,24 @@
+<% if (flash && flash.message) { %>
+  <% const isError = flash.type === 'error' || flash.type === 'danger'; %>
+  <div class="toast-container position-fixed top-0 end-0 p-3 sb-toast-container">
+    <div
+      class="toast align-items-center border-0 <%= isError ? 'text-bg-danger' : 'text-bg-success' %>"
+      role="alert"
+      aria-live="assertive"
+      aria-atomic="true"
+    >
+      <div class="d-flex">
+        <div class="toast-body d-flex align-items-center gap-2">
+          <i class="bi <%= isError ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill' %>" aria-hidden="true"></i>
+          <span><%= flash.message %></span>
+        </div>
+        <button
+          type="button"
+          class="btn-close btn-close-white me-2 m-auto"
+          data-bs-dismiss="toast"
+          aria-label="Bildirimi kapat"
+        ></button>
+      </div>
+    </div>
+  </div>
+<% } %>

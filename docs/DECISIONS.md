@@ -144,3 +144,17 @@ Ayrıntı ve gerekçeler: `docs/SECURITY.md`.
 
 ## Kayıp kayıtlar
 İlk tasarım konuşmasında bazı soruların yalnızca cevapları korundu: Soru 1 "C + ek düşünce", Soru 2 "2", sonra "3", "yeterli", "3-4", "yeterli", "3". Soru metinleri elde olmadığı için bu cevaplar yorumlanmamalı ve sorular tahmin edilmemelidir.
+
+---
+
+## 7 Aralık 2026 kararları — "Yapboz" tasarım sistemi ve 9 günlük yeni plan (KESİN — kullanıcı kararı)
+
+> **Öncelik kuralı:** Hocanın resmî 10 değerlendirme kriteri (`PRD.md` §9) her şeyden önce gelir. Tasarım veya ek özellikler hiçbir kriteri bozamaz ya da gizleyemez. Aşağıdaki kararlar eski kararlarla (V34, V35, V46, V48) farklılaştığı noktalarda geçerlidir.
+
+| # | Karar |
+|---|---|
+| V50 | **Sunum tarihi ve süre:** Sunum tarihi **21 Aralık 2026 haftası** olarak güncellendi (V34'teki 28 Aralık haftası değişti). Çalışma takvimine **9. gün** (ek tam gün) eklendi; sonrasında `README.md` ve temiz veritabanıyla prova (`db:sync` + `db:seed`) yapılır. |
+| V51 | **Yeni gün sırası (Gün 2–9):** **Gün 2:** Tasarım sistemi + kayıt/giriş/çıkış + CSRF · **Gün 3:** Çalışma alanı, görevler, puan + yeni DB alanları (`workspaces.category`, `tasks.completed_at`; slugify çalışma alanında) · **Gün 4:** Ana sayfa (dashboard) + ziyaretçi açılış sayfası + ziyaretçi sayacı + çevrimiçi sayısı + site haritası (`/site-haritasi`, `/sitemap.xml`) + footer sayıları · **Gün 5:** Duyurular ve SSS (+ ana sayfadaki "Son Duyurular" kartı) · **Gün 6:** Galeri (admin yükleme, tam ekran, ok/klavye) + profil fotoğrafı (`users.avatar`) (+ ana sayfadaki "Galeriden" kartı) · **Gün 7:** Soru-cevap (+ ana sayfadaki "Son Sorular" kartı) · **Gün 8:** Admin paneli (**hocanın bütün 10 kriteri Gün 8 sonunda bitmiş olmalıdır**) · **Gün 9:** Ek tam gün — Görev Havuzu, arama, bildirim zili, rozetler, takvim (takvim en son). |
+| V52 | **"Yapboz" tasarım konsepti:** Düz koyu lacivert-gri zemin (`#232742`, arka planda resim yok), cam görünümlü yarı saydam kartlar (`backdrop-filter: blur(14px)`), mercan/turkuaz/mor/sarı/mavi/yeşil renkli ve hafif parlayan SVG yapboz parçaları kullanılır. Her çalışma alanı bir yapboz, her üye bir parçadır; görevler tamamlandıkça üyenin parçası kendi imza rengiyle dolar. **Koyu tema varsayılandır**; açık tema `[data-theme="light"]` ile çalışır ve `localStorage` `sb_theme` anahtarı korunur. Kullanıcıdan görsel istenmez; Bootstrap 5.3 ve Bootstrap Icons korunur, özel tasarım `public/css/main.css` ile üzerine kurulur. |
+| V53 | **Fontlar ve CSP (V24/V29 CDN istisnası genişletmesi):** Google Fonts üzerinden **Plus Jakarta Sans** (400, 600, 700, 800 — ana font) ve **Caveat** (600 — yalnızca `"Planla. Paylaş. Başar!"` sloganı için) yüklenir. Helmet CSP'de yalnızca `style-src`'ye `https://fonts.googleapis.com` ve `font-src`'ye `https://fonts.gstatic.com` eklenir; başka alan adı eklenmez ve CSP'nin geri kalanı (`'unsafe-inline'` kapalı) sıkı kalır. |
+| V54 | **Ek özellikler (resmî hoca kriteri DEĞİLDİR):** Görev Havuzu (`assigned_to IS NULL` görevler ve yarış durumuna karşı atomik "Sıra bende" alma işlemi), site içi arama (`GET /ara?q=`), bildirim zili, hesaplanan 4 altıgen rozet ve seviye, aylık takvim, profil fotoğrafı (`users.avatar` — V48'deki "profil fotoğrafı yok" kararı Gün 6 için güncellendi) ve çalışma alanı kategori kapakları (`workspaces.category`) **resmî değerlendirme kriteri değildir**, ürünü zenginleştiren ek özelliklerdir. |
