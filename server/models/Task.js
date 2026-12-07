@@ -61,7 +61,7 @@ const Task = sequelize.define(
     },
     dueDate: {
       type: DataTypes.DATE,
-      allowNull: false,
+      allowNull: true,
       validate: {
         isDate: { msg: 'Geçerli bir son tarih giriniz.' },
       },

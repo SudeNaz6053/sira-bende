@@ -1,0 +1,182 @@
+<%- include('../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../partials/topbar') %>
+    <%- include('../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="mb-3">
+          <a href="/calisma-alanlari" class="sb-back-link">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span>Çalışma Alanlarıma Dön</span>
+          </a>
+        </div>
+
+        <!-- Başlık Kartı (A5) -->
+        <section class="sb-card sb-ws-hero mb-4" aria-labelledby="workspaceDetailHeading">
+          <div class="sb-ws-hero__strip <%= categoryMeta.cssClass %>" aria-hidden="true"></div>
+
+          <div class="sb-ws-hero__body">
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                <span class="sb-ws-icon-badge sb-ws-icon-badge--lg" aria-hidden="true">
+                  <i class="bi <%= categoryMeta.icon %>"></i>
+                </span>
+
+                <div>
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="sb-chip <%= categoryMeta.chipClass %>">
+                      <i class="bi <%= categoryMeta.icon %>" aria-hidden="true"></i>
+                      <span><%= categoryMeta.label %></span>
+                    </span>
+                    <span class="sb-chip <%= myRoleMeta.chipClass %>">
+                      <i class="bi <%= myRoleMeta.icon %>" aria-hidden="true"></i>
+                      <span>Rolüm: <%= myRoleMeta.label %></span>
+                    </span>
+                    <span class="sb-chip">
+                      <i class="bi bi-people" aria-hidden="true"></i>
+                      <span><%= memberCount %> üye</span>
+                    </span>
+                  </div>
+
+                  <h1 id="workspaceDetailHeading" class="h2 mb-0"><%= workspace.name %></h1>
+                </div>
+              </div>
+
+              <% if (canEditWorkspace || canDeleteWorkspace) { %>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <% if (canEditWorkspace) { %>
+                    <a href="/calisma-alanlari/<%= workspace.slug %>/duzenle" class="sb-btn-ghost">
+                      <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                      <span>Düzenle</span>
+                    </a>
+                  <% } %>
+
+                  <% if (canDeleteWorkspace) { %>
+                    <button
+                      type="button"
+                      class="sb-btn-danger-ghost"
+                      data-bs-toggle="modal"
+                      data-bs-target="#deleteWorkspaceModal"
+                    >
+                      <i class="bi bi-trash3" aria-hidden="true"></i>
+                      <span>Çalışma Alanını Sil</span>
+                    </button>
+                  <% } %>
+                </div>
+              <% } %>
+            </div>
+
+            <% if (workspace.description) { %>
+              <p class="sb-pre-line sb-ws-hero__desc mt-3 mb-3"><%= workspace.description %></p>
+            <% } else { %>
+              <p class="sb-text-muted small mt-3 mb-3">Bu çalışma alanı için henüz bir açıklama girilmemiş.</p>
+            <% } %>
+
+            <div class="sb-ws-hero__progress">
+              <div class="d-flex flex-wrap align-items-center justify-content-between small mb-1 gap-2">
+                <span class="sb-text-muted">
+                  Genel görev ilerlemesi: <strong><%= completedTasks %></strong> / <strong><%= totalTasks %></strong> görev tamamlandı
+                </span>
+                <strong>%<%= progressPercent %></strong>
+              </div>
+              <progress
+                class="sb-progress"
+                value="<%= progressPercent %>"
+                max="100"
+                aria-label="Çalışma alanı tamamlanma oranı yüzde <%= progressPercent %>"
+              ><%= progressPercent %>%</progress>
+            </div>
+          </div>
+        </section>
+
+        <!-- B ve C aşamalarında dolacak bölümler için düzenli yer tutucu ızgara -->
+        <div class="row g-4">
+          <div class="col-12 col-xl-8">
+            <section class="sb-card p-4" aria-labelledby="tasksPlaceholderHeading">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 id="tasksPlaceholderHeading" class="h5 mb-0">Görev Panosu</h2>
+                <span class="sb-chip"><%= totalTasks %> görev</span>
+              </div>
+              <div class="sb-empty">
+                <i class="bi bi-kanban sb-empty__icon" aria-hidden="true"></i>
+                <p class="sb-empty__text">
+                  3 sütunlu görev panosu (Atandı / Devam Ediyor / Tamamlandı) C aşamasında burada görüntülenecek.
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <div class="col-12 col-xl-4">
+            <section class="sb-card p-4" aria-labelledby="membersPlaceholderHeading">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 id="membersPlaceholderHeading" class="h5 mb-0">Üyeler ve Sıralama</h2>
+                <span class="sb-chip"><%= memberCount %> üye</span>
+              </div>
+              <div class="sb-empty">
+                <i class="bi bi-people sb-empty__icon" aria-hidden="true"></i>
+                <p class="sb-empty__text">
+                  Üye yönetimi B aşamasında, puan sıralaması ise C aşamasında burada yer alacak.
+                </p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<% if (canDeleteWorkspace) { %>
+  <!-- Çalışma Alanı Silme Onay Modal'ı (tarayıcı confirm() yerine Bootstrap Modal — UI_GUIDELINES.md) -->
+  <div
+    class="modal fade"
+    id="deleteWorkspaceModal"
+    tabindex="-1"
+    aria-labelledby="deleteWorkspaceModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content sb-modal">
+        <div class="modal-header sb-modal__header">
+          <h2 class="modal-title h5 mb-0" id="deleteWorkspaceModalLabel">
+            <i class="bi bi-exclamation-triangle-fill text-warning me-2" aria-hidden="true"></i>
+            <span>Çalışma Alanını Sil</span>
+          </h2>
+          <button
+            type="button"
+            class="btn-close sb-toast__close"
+            data-bs-dismiss="modal"
+            aria-label="Pencereyi kapat"
+          ></button>
+        </div>
+
+        <div class="modal-body">
+          <p class="mb-2">
+            <strong><%= workspace.name %></strong> çalışma alanını kalıcı olarak silmek istediğine emin misin?
+          </p>
+          <p class="sb-text-muted small mb-0">
+            Bu işlem geri alınamaz. Çalışma alanındaki bütün üyelik kayıtları ve görevler de birlikte silinecektir.
+          </p>
+        </div>
+
+        <div class="modal-footer sb-modal__footer">
+          <button type="button" class="sb-btn-ghost" data-bs-dismiss="modal">Vazgeç</button>
+          <form action="/calisma-alanlari/<%= workspace.slug %>/sil" method="POST" class="m-0">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="sb-btn-danger">
+              <i class="bi bi-trash3" aria-hidden="true"></i>
+              <span>Evet, Kalıcı Olarak Sil</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

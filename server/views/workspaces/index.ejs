@@ -1,0 +1,118 @@
+<%- include('../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../partials/topbar') %>
+    <%- include('../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h1 class="h2 mb-1">Çalışma Alanlarım</h1>
+            <p class="sb-text-muted mb-0">
+              Üyesi olduğun ortak sorumluluk alanlarını yönet ve ilerlemeyi takip et.
+            </p>
+          </div>
+          <a href="/calisma-alanlari/yeni" class="sb-btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>Yeni Çalışma Alanı</span>
+          </a>
+        </div>
+
+        <% if (!workspaces || workspaces.length === 0) { %>
+          <div class="sb-empty mb-4">
+            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+            <p class="sb-empty__text">
+              Henüz hiçbir çalışma alanına üye değilsin. İlk çalışma alanını oluşturarak görevleri adil paylaşmaya başlayabilirsin.
+            </p>
+            <a href="/calisma-alanlari/yeni" class="sb-btn-primary mt-1">
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+              <span>İlk Çalışma Alanını Oluştur</span>
+            </a>
+          </div>
+        <% } %>
+
+        <div class="row g-4">
+          <% if (workspaces && workspaces.length > 0) { %>
+            <% workspaces.forEach(function(ws) { %>
+              <div class="col-12 col-md-6 col-xl-4">
+                <article class="sb-card sb-ws-card h-100">
+                  <div class="sb-ws-card__strip <%= ws.categoryMeta.cssClass %>" aria-hidden="true"></div>
+
+                  <div class="sb-ws-card__body">
+                    <div class="sb-ws-card__top">
+                      <span class="sb-ws-icon-badge" aria-hidden="true">
+                        <i class="bi <%= ws.categoryMeta.icon %>"></i>
+                      </span>
+
+                      <div class="d-flex flex-wrap justify-content-end gap-1">
+                        <span class="sb-chip <%= ws.categoryMeta.chipClass %>">
+                          <%= ws.categoryMeta.shortLabel %>
+                        </span>
+                        <span class="sb-chip <%= ws.roleMeta.chipClass %>">
+                          <%= ws.roleMeta.label %>
+                        </span>
+                      </div>
+                    </div>
+
+                    <h2 class="h5 sb-ws-card__title mb-1">
+                      <a href="/calisma-alanlari/<%= ws.slug %>" class="sb-ws-card__link stretched-link">
+                        <%= ws.name %>
+                      </a>
+                    </h2>
+
+                    <p class="sb-ws-card__meta mb-2">
+                      <span><%= ws.memberCount %> üye</span>
+                      <span aria-hidden="true">•</span>
+                      <span><%= ws.totalTasks %> görev</span>
+                    </p>
+
+                    <% if (ws.description) { %>
+                      <p class="sb-ws-card__desc mb-3"><%= ws.description %></p>
+                    <% } else { %>
+                      <p class="sb-ws-card__desc sb-ws-card__desc--empty mb-3">
+                        Açıklama eklenmemiş.
+                      </p>
+                    <% } %>
+
+                    <div class="mt-auto pt-2">
+                      <div class="d-flex align-items-center justify-content-between small mb-1">
+                        <span class="sb-text-muted">
+                          <%= ws.completedTasks %>/<%= ws.totalTasks %> tamamlandı
+                        </span>
+                        <strong class="sb-ws-card__percent">%<%= ws.progressPercent %></strong>
+                      </div>
+                      <progress
+                        class="sb-progress"
+                        value="<%= ws.progressPercent %>"
+                        max="100"
+                        aria-label="<%= ws.name %> görev tamamlanma oranı yüzde <%= ws.progressPercent %>"
+                      ><%= ws.progressPercent %>%</progress>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            <% }); %>
+          <% } %>
+
+          <div class="col-12 col-md-6 col-xl-4">
+            <a href="/calisma-alanlari/yeni" class="sb-card sb-card--dashed sb-ws-new-card h-100">
+              <span class="sb-ws-new-card__icon" aria-hidden="true">
+                <i class="bi bi-plus-lg"></i>
+              </span>
+              <span class="sb-ws-new-card__title">Yeni Çalışma Alanı</span>
+              <span class="sb-ws-new-card__sub">
+                Ev, proje grubu, ders veya kulüp için yeni bir ortak alan başlat.
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

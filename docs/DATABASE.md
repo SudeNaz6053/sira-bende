@@ -1,6 +1,6 @@
 # DATABASE — Sıra Bende
 
-> **Güncelleme (5 Aralık 2026, V34-V49; 7 Aralık 2026, V50-V54):** Şema 20 tablodan **11 tabloya** indi ve Gün 1'de 11 model ile tablolar oluşturuldu. 7 Aralık 2026 tasarım kararlarıyla belirlenen ek sütunlar ve hesaplanan alanlar aşağıdaki **"İleride eklenecek"** bölümüne not edildi; **modeller henüz değiştirilmedi**, ilgili günlerde kullanıcı onayıyla `db:sync` çalıştırılacaktır.
+> **Güncelleme (5 Aralık 2026, V34-V49; 7 Aralık 2026, V50-V54, Gün 3):** Şema 20 tablodan **11 tabloya** indi ve Gün 1'de 11 model ile tablolar oluşturuldu. Gün 3'te `workspaces.category` eklendi, `tasks.completed_at` (ve isteğe bağlı `due_date`) şemada yerini aldı; puan ve seviye hesabı `server/utils/points.js` içinde merkezileştirildi. Kalan ek sütun (`users.avatar`) **"İleride eklenecek"** bölümündedir ve Gün 6'da kullanıcı onayıyla `db:sync` çalıştırılacaktır.
 
 - MySQL veritabanı adı `sira_bende`, karakter seti `utf8mb4` (collation `utf8mb4_unicode_ci`).
 - **Tablolar migration ile değil, modellerden `sequelize.sync({ alter: true })` ile oluşturulur (V37).** Bu komut sunucu açılışında **çalışmaz**; ayrı komutla çalışır: `npm run db:sync` (`server/scripts/sync.js`).
@@ -24,14 +24,14 @@ Kısaltmalar: PK birincil anahtar, FK yabancı anahtar, UK benzersiz, N boş ola
 id PK · first_name (1-50) · last_name (1-50) · email UK (küçük harf, geçerli e-posta) · password_hash · role ENUM(`user`,`admin`) varsayılan `user` · is_active BOOL varsayılan true · created_at · updated_at
 
 ### workspaces
-id PK · name (2-100) · slug UK · description TEXT N · created_at · updated_at
+id PK · name (2-100) · slug UK · description TEXT N · category ENUM(`ev`,`proje`,`ders`,`seyahat`,`spor`,`diger`) varsayılan `diger` · created_at · updated_at
 
 ### workspace_members
 id PK · user_id FK→users · workspace_id FK→workspaces · role ENUM(`kurucu`,`yonetici`,`uye`) · created_at · updated_at
 UNIQUE(user_id, workspace_id). Çalışma alanını oluşturan kişi `kurucu` üye olur (V42). Alan başına tek `kurucu` olur (serviste kontrol edilir).
 
 ### tasks
-id PK · workspace_id FK→workspaces · created_by FK→users N · assigned_to FK→users N · title (2-150) · description TEXT N · difficulty ENUM(`kolay`,`orta`,`zor`,`cok_zor`) · status ENUM(`atandi`,`devam_ediyor`,`tamamlandi`) varsayılan `atandi` · due_date DATETIME · completed_at N · created_at · updated_at
+id PK · workspace_id FK→workspaces · created_by FK→users N · assigned_to FK→users N · title (2-150) · description TEXT N · difficulty ENUM(`kolay`,`orta`,`zor`,`cok_zor`) · status ENUM(`atandi`,`devam_ediyor`,`tamamlandi`) varsayılan `atandi` · due_date DATETIME N · completed_at DATETIME N · created_at · updated_at
 İndeksler: (workspace_id, status), (assigned_to).
 **"Gecikti" bir sütun değildir:** `status != 'tamamlandi'` ve `due_date < şimdi` ise sayfada "Gecikti" etiketi gösterilir (V43).
 
@@ -88,19 +88,22 @@ Uygulama kullanıcı silmez, pasifleştirir (V44); `CASCADE` kuralları yalnızc
 - `User.hasMany(UserSession)`.
 - Hepsi `server/models/index.js` içinde tanımlanır.
 
-## Puan hesabı (tablo yok, V43)
+## Puan ve seviye hesabı (tablo yok, V43)
 
-`tasks` tablosunda `status = 'tamamlandi'` olan satırlar `assigned_to` ve `workspace_id` bazında gruplanır; zorluk puanı toplanır: `kolay` 5, `orta` 10, `zor` 20, `cok_zor` 30. Hesap serviste `CASE` ifadesi veya JS ile yapılır. Çalışma alanları arasında ortak sıralama yoktur.
+Zorluk puanları ve seviye kuralı tek bir merkezde (`server/utils/points.js`) tanımlıdır:
+- Zorluk puanları: `kolay = 5`, `orta = 10`, `zor = 20`, `cok_zor = 30`.
+- Puan **yalnızca** durumu `status = 'tamamlandi'` olan ve bir üyeye atanmış (`assigned_to IS NOT NULL`) görevlerden hesaplanır.
+- Seviye veritabanında saklanmaz: `Seviye = Math.floor(puan / 300) + 1` formülüyle anlık hesaplanır.
+- Çalışma alanı sıralaması ilgili alandaki tamamlanan görev puanlarının toplamıyla üretilir; alanlar arasında ortak sıralama yoktur.
 
-## İleride eklenecek (Modeller ŞİMDİ değiştirilmedi — V51, V54)
+## İleride eklenecek ve hesaplanan alanlar (V51, V54)
 
-Aşağıdaki şema eklemeleri ve hesaplama kuralları ilgili günlerde uygulanacaktır (Gün 2 tasarım aşamasında modellere dokunulmaz):
+> **Tamamlananlar (Gün 3):** `workspaces.category` (`ENUM('ev', 'proje', 'ders', 'seyahat', 'spor', 'diger')`, varsayılan `'diger'`) ve `tasks.completed_at` (`DATETIME`, `NULL` olabilir) modellere eklendi.
 
-- **`workspaces.category` (Gün 3):** `ENUM('ev', 'proje', 'ders', 'seyahat', 'spor', 'diger')`, varsayılan `'diger'`. Çalışma alanı kartlarındaki yapboz kapağının renk çiftini ve ikonunu belirler.
-- **`tasks.completed_at` (Gün 3):** `DATETIME`, `null` olabilir. Görev `tamamlandi` durumuna geçtiğinde doldurulur (mevcut `Task` modelinde tanımlıysa Gün 3'te görev tamamlama akışıyla birlikte doğrulanır).
+Aşağıdaki şema eklemesi ve hesaplama kuralları ilgili günlerde uygulanacaktır:
+
 - **`users.avatar` (Gün 6):** `VARCHAR`, `null` olabilir. Kullanıcının yüklediği profil fotoğrafı dosya yolunu tutar; boşsa arayüzde `.sb-avatar` ile baş harfler ve üye imza rengi gösterilir.
 - **Görev Havuzu (tablo yok, Gün 9):** `tasks` tablosunda `assigned_to` alanı `NULL` olan görevlerdir. **"Sıra bende"** (havuzdan görevi üstlenme) işlemi yarış durumunu (race condition) engellemek için **yalnızca `assigned_to` hâlâ `NULL` ise** güncellemeli (`WHERE id = :taskId AND assigned_to IS NULL`); böylece aynı anda iki kişi aynı görevi alamaz.
-- **Seviye (tabloda tutulmaz):** `Math.floor(puan / 300) + 1` formülüyle anlık hesaplanır.
 - **Üye imza rengi (tabloda tutulmaz):** 8 renklik sabit paletten (`#ff7a59`, `#2ec4b6`, `#8b7cf6`, `#ffb547`, `#5b8def`, `#4cc38a`, `#f06aa6`, `#9bd14b`) `user.id`'ye göre deterministik olarak seçilir.
 - **Rozetler (tabloda tutulmaz, hesaplanır — Gün 9):**
   - *İlk Görev:* En az 1 tamamlanan görev.
@@ -132,7 +135,8 @@ erDiagram
     WORKSPACES { int id PK
         string name
         string slug UK
-        text description }
+        text description
+        enum category }
     WORKSPACE_MEMBERS { int id PK
         int user_id FK
         int workspace_id FK

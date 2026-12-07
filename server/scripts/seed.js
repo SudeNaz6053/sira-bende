@@ -136,7 +136,7 @@ async function seedDatabase() {
     const can = usersByEmail.get('can@sirabende.test');
     const elif = usersByEmail.get('elif@sirabende.test');
 
-    // 5) Çalışma alanlarını toplu ekle (2 adet)
+    // 5) Çalışma alanlarını toplu ekle (2 adet: biri 'ev', biri 'proje')
     const homeWorkspaceName = 'Öğrenci Evi Ortak İşler';
     const projectWorkspaceName = 'Web Programlama Proje Ekibi';
     const homeSlug = makeSlug(homeWorkspaceName);
@@ -147,11 +147,13 @@ async function seedDatabase() {
         {
           name: homeWorkspaceName,
           slug: homeSlug,
+          category: 'ev',
           description: 'Ev arkadaşları arasında haftalık temizlik, mutfak düzeni ve market alışverişi paylaşımı.',
         },
         {
           name: projectWorkspaceName,
           slug: projectSlug,
+          category: 'proje',
           description: 'Dönem projesi için veritabanı, sunucu, arayüz ve sunum görevlerinin dengeli dağılımı.',
         },
       ],
@@ -181,19 +183,43 @@ async function seedDatabase() {
       { validate: true, transaction }
     );
 
-    // 7) Görevleri toplu ekle (her durum, her zorluk ve en az 1 gecikmiş görev)
+    // 7) Görevleri toplu ekle (14 görev: her durum, her zorluk, son 7 güne yayılmış tamamlananlar,
+    //    3 adet assignedTo: null havuz görevi ve 2 adet süresi geçmiş/gecikmiş görev)
     await Task.bulkCreate(
       [
+        // --- Öğrenci Evi Ortak İşler (7 görev) ---
         {
           workspaceId: homeWorkspace.id,
           createdBy: ayse.id,
           assignedTo: mehmet.id,
           title: 'Haftalık mutfak ve ocak temizliği',
-          description: 'Tezgâh, ocak ve mutfak zemininin temizlenmesi.',
+          description: 'Tezgâh, ocak ve mutfak zemininin detaylı temizlenmesi.',
           difficulty: 'zor',
           status: 'tamamlandi',
-          dueDate: daysFromNow(-3),
-          completedAt: daysFromNow(-4),
+          dueDate: daysFromNow(-5),
+          completedAt: daysFromNow(-6),
+        },
+        {
+          workspaceId: homeWorkspace.id,
+          createdBy: ayse.id,
+          assignedTo: ayse.id,
+          title: 'Banyo ve koridor paspası',
+          description: 'Ortak kullanım alanlarının dezenfekte edilmesi ve paspaslanması.',
+          difficulty: 'orta',
+          status: 'tamamlandi',
+          dueDate: daysFromNow(-2),
+          completedAt: daysFromNow(-3),
+        },
+        {
+          workspaceId: homeWorkspace.id,
+          createdBy: mehmet.id,
+          assignedTo: zeynep.id,
+          title: 'Ortak elektrik ve internet faturasının ödenmesi',
+          description: 'Aylık faturaların ödenip makbuz tutarının paylaşılması.',
+          difficulty: 'kolay',
+          status: 'tamamlandi',
+          dueDate: daysFromNow(0),
+          completedAt: daysFromNow(-1),
         },
         {
           workspaceId: homeWorkspace.id,
@@ -218,11 +244,46 @@ async function seedDatabase() {
           completedAt: null,
         },
         {
+          workspaceId: homeWorkspace.id,
+          createdBy: ayse.id,
+          assignedTo: null, // Havuz görevi 1
+          title: 'Buzdolabı iç raflarının düzenlenmesi',
+          description: 'Son kullanma tarihi yaklaşan ürünlerin ayrılması ve rafların silinmesi.',
+          difficulty: 'orta',
+          status: 'atandi',
+          dueDate: daysFromNow(4),
+          completedAt: null,
+        },
+        {
+          workspaceId: homeWorkspace.id,
+          createdBy: mehmet.id,
+          assignedTo: null, // Havuz görevi 2
+          title: 'Balkon ve salon camlarının silinmesi',
+          description: 'Hafta sonu ortak yaşam alanı camlarının temizlenmesi.',
+          difficulty: 'zor',
+          status: 'atandi',
+          dueDate: daysFromNow(6),
+          completedAt: null,
+        },
+
+        // --- Web Programlama Proje Ekibi (7 görev) ---
+        {
           workspaceId: projectWorkspace.id,
           createdBy: zeynep.id,
           assignedTo: ayse.id,
           title: 'Veritabanı şeması ve Sequelize modellerinin kurulması',
           description: '11 tablonun ilişkileri ve doğrulama kurallarıyla hazırlanması.',
+          difficulty: 'cok_zor',
+          status: 'tamamlandi',
+          dueDate: daysFromNow(-4),
+          completedAt: daysFromNow(-5),
+        },
+        {
+          workspaceId: projectWorkspace.id,
+          createdBy: zeynep.id,
+          assignedTo: zeynep.id,
+          title: 'Kayıt, giriş, oturum ve CSRF güvenlik katmanı',
+          description: 'express-session, csurf, bcryptjs ve rate-limit entegrasyonunun tamamlanması.',
           difficulty: 'cok_zor',
           status: 'tamamlandi',
           dueDate: daysFromNow(-1),
@@ -232,8 +293,19 @@ async function seedDatabase() {
           workspaceId: projectWorkspace.id,
           createdBy: zeynep.id,
           assignedTo: can.id,
-          title: 'EJS şablon iskeleti ve mobil uyumlu üst menü',
-          description: 'Ortak head, navbar, footer ve toast parçalarının hazırlanması.',
+          title: 'Yapboz tema değişkenleri ve karanlık mod desteği',
+          description: 'Cam görünümlü kartlar, kontrast testleri ve LocalStorage tema kalıcılığı.',
+          difficulty: 'zor',
+          status: 'tamamlandi',
+          dueDate: daysFromNow(-3),
+          completedAt: daysFromNow(-4),
+        },
+        {
+          workspaceId: projectWorkspace.id,
+          createdBy: zeynep.id,
+          assignedTo: can.id,
+          title: 'Çalışma alanı detay ekranı ve görev kartları',
+          description: 'Kategori renk şeritleri, ilerleme çubuğu ve 3 sütunlu görev panosu.',
           difficulty: 'zor',
           status: 'devam_ediyor',
           dueDate: daysFromNow(3),
@@ -243,11 +315,33 @@ async function seedDatabase() {
           workspaceId: projectWorkspace.id,
           createdBy: can.id,
           assignedTo: elif.id,
-          title: 'Sunum senaryosu ve kriter kontrol listesi',
-          description: '10 değerlendirme kriterinin sayfa sayfa gösterim sırasının yazılması.',
+          title: 'Mobil görünüm (360 px) taşma ve kontrast kontrolü',
+          description: 'Dar ekranlarda yan menü çekmecesi ve kart ızgarasının test edilmesi.',
           difficulty: 'orta',
+          status: 'devam_ediyor',
+          dueDate: daysFromNow(-1), // Süresi geçmiş ve tamamlanmamış -> "Gecikti"
+          completedAt: null,
+        },
+        {
+          workspaceId: projectWorkspace.id,
+          createdBy: can.id,
+          assignedTo: elif.id,
+          title: 'Sunum senaryosu ve 10 kriter kontrol listesi',
+          description: '10 değerlendirme kriterinin sayfa sayfa gösterim sırasının yazılması.',
+          difficulty: 'kolay',
           status: 'atandi',
           dueDate: daysFromNow(5),
+          completedAt: null,
+        },
+        {
+          workspaceId: projectWorkspace.id,
+          createdBy: zeynep.id,
+          assignedTo: null, // Havuz görevi 3
+          title: 'Örnek galeri görsellerinin telifsiz olarak hazırlanması',
+          description: 'Galeri modülü sunumu için 5 MB altı örnek görsellerin seçilmesi.',
+          difficulty: 'kolay',
+          status: 'atandi',
+          dueDate: daysFromNow(7),
           completedAt: null,
         },
       ],
@@ -258,8 +352,8 @@ async function seedDatabase() {
 
     console.log('Seed işlemi başarıyla tamamlandı:');
     console.log('- 6 kullanıcı eklendi (1 admin + 5 demo kullanıcı, tüm şifreler bcrypt ile hash\'lendi).');
-    console.log('- 2 çalışma alanı ve 8 üyelik eklendi.');
-    console.log('- 6 görev eklendi (tamamlandı / devam ediyor / atandı + gecikmiş örnek).');
+    console.log('- 2 kategorili çalışma alanı (ev, proje) ve 8 üyelik eklendi.');
+    console.log('- 14 görev eklendi (6 tamamlandı, 3 devam ediyor, 5 atandı; 3 havuz ve 2 gecikmiş görev dahil).');
   } catch (err) {
     if (transaction) {
       await transaction.rollback();
