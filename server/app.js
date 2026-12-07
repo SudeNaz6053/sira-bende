@@ -20,6 +20,7 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
 const homeRoutes = require('./routes/homeRoutes');
 const workspaceRoutes = require('./routes/workspaceRoutes');
+const myTasksRoutes = require('./routes/myTasksRoutes');
 
 // 2) Zorunlu ortam değişkenleri kontrolü (SECURITY.md §3, §12).
 // Hata mesajına YALNIZCA değişken adları yazılır; değerler asla yazılmaz (SECURITY.md §13).
@@ -144,6 +145,7 @@ app.use('/admin', isAuth, isAdmin);
 app.use('/', authRoutes);
 app.use('/', homeRoutes);
 app.use('/calisma-alanlari', workspaceRoutes);
+app.use('/gorevlerim', myTasksRoutes);
 
 // 10) Eşleşmeyen adresler (404) ve merkezi hata yakalayıcı (403 / 500)
 app.use(notFoundHandler);

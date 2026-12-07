@@ -10,7 +10,11 @@
 - **Gün 2 tamamlandı (2.1 – 2.9, 7 Aralık 2026):**
   - EJS iskeleti (`server/app.js`, `locals`, `AppError`, `flash`, merkezi `errorHandler`, `403`/`404`/`500` sayfaları) ve **"Yapboz" tasarım sistemi** (`main.css`, `theme.js`, `main.js`, `sidebar.ejs`, `topbar.ejs`, cam `footer.ejs`, 3x3 SVG `puzzle-hero.ejs`, `index.ejs`) tamamlandı.
   - Oturum ve güvenlik katmanı tamamlandı: `express-session` (`sb.sid`, `httpOnly`, `sameSite: 'lax'`, 2 saat), `csurf` (`cookie: false`, `_csrf`), `safeRedirect` açık yönlendirme engeli, `POST /giris` hız sınırı (15 dk 10 deneme) + zamanlama saldırısına karşı sahte hash ile sabit süreli `bcrypt.compare`, `bcryptjs` async kayıt (`firstName`/`lastName`, salt 12, `role: 'user'` sabit), `session.regenerate`, CSRF korumalı `POST /cikis`, çift katmanlı `isAuth`/`isAdmin`/`isGuest` koruma bloğu, `views/auth/giris.ejs` ve `views/auth/kayit.ejs` sayfaları ile `SECURITY.md` / `SUNUM_NOTLARI.md` güncellemeleri tamamlandı.
-- **Sıradaki iş: Gün 3** (çalışma alanı, görevler, puan, yeni DB alanları: `workspaces.category` ve `tasks.completed_at`). _(Not: `/profil` ad-soyad/şifre değiştirme ve puan özeti sayfası Gün 3/6 akışında tamamlanacaktır.)_
+- **Gün 3 tamamlandı (3.1 – 3.9, 7 Aralık 2026):**
+  - Veritabanı ve puan altyapısı: `workspaces.category` (`ENUM('ev','proje','ders','seyahat','spor','diger')`) ve `tasks.completed_at` / opsiyonel `due_date` güncellendi (`db:sync`), 14 görevli (3 havuz, 2 gecikmiş, son 7 güne yayılmış tamamlananlar) `seed.js` ve tek merkezli `server/utils/points.js` (`kolay=5, orta=10, zor=20, cok_zor=30`, `Seviye = Math.floor(puan / 300) + 1`) tamamlandı.
+  - Çalışma alanları ve üyeler: Türkçe `slugify` (`-2` çakışma desteği, düzenlemede sabit slug), `sequelize.transaction` ile kurucu ataması, `workspaceAccess` (üye olmayana 404, rolü yetmeyene 403), e-postayla üye ekleme, rol değiştirme (`yonetici` ↔ `uye`), üye çıkarma ve alandan ayrılma (tamamlanmamış görevlerin `assigned_to = NULL` olarak havuza düşmesi) tamamlandı.
+  - Görevler ve sıralama: Detay sayfasında 3 sütunlu görev panosu (`Atandı` / `Devam Ediyor` / `Tamamlandı`), dinamik `Gecikti` etiketi, IDOR korumalı görev oluşturma/düzenleme/silme ve durum geçişleri (`completed_at` yönetimiyle), filtre çipli `GET /gorevlerim` sayfası, çalışma alanı içi üye puan sıralaması ve `docs/SUNUM_NOTLARI.md` Gün 3 soru-cevapları tamamlandı.
+- **Sıradaki iş: Gün 4** (dashboard, üye sayısına göre bölünen yapboz kapak, ziyaretçi sayacı, çevrimiçi kullanıcı sayısı, site haritası `/site-haritasi` ve `/sitemap.xml`). _(Not: `/profil` ad-soyad/şifre değiştirme, avatar ve puan özeti Gün 6 akışında tamamlanacaktır.)_
 
 Her adımda bir **Test** satırı vardır. Test kullanıcıyla birlikte geçmeden adım `[x]` yapılmaz.
 
@@ -88,15 +92,15 @@ Başlamadan önce `SECURITY.md` §2-§6, §9, §10, §14 ve `API.md` baştan son
 
 Başlamadan önce `BUSINESS_RULES.md`, `DATABASE.md` ve `SECURITY.md` §5 baştan sona okunur.
 
-- [ ] **3.1** Yeni DB alanları (onayla `db:sync`): `workspaces.category` (`ENUM('ev','proje','ders','seyahat','spor','diger')`, varsayılan `'diger'`) ve `tasks.completed_at` (`DATETIME`, null olabilir) kontrolü. **Test:** `db:sync` hatasız tamamlanır.
-- [ ] **3.2** Çalışma alanı oluşturma (kategori seçimi, `slugify` ile Türkçe slug, çakışmada `-2`, oluşturan `kurucu`) ve kategori renkli yapboz kapaklı listeleme. **Test:** Listede görünüyor; aynı ad `-2` alıyor.
-- [ ] **3.3** `workspaceAccess` middleware'i. **Test:** Üye olmayan 404; yetkisi yetmeyen üye 403.
-- [ ] **3.4** E-postayla üye ekleme ve rol değiştirme (`yonetici` ↔ `uye`). **Test:** Olmayan e-posta anlaşılır hata; aynı kişi iki kez eklenemez; üye bu rotada 403; üye listesinde başkasının e-postası görünmüyor.
-- [ ] **3.5** Görev oluşturma ve düzenleme (dropdown yalnızca alanın üyeleri; zorluk; son tarih). **Test:** Başka alandan kullanıcı atanamıyor; geçmiş tarih reddedilir.
-- [ ] **3.6** Çalışma alanı detayı (3 sütun görev panosu: Atandı / Devam Ediyor / Tamamlandı) ve "Gecikti" etiketi. **Test:** Süresi geçmiş görevde etiket; başka alanın görev id'si 404.
-- [ ] **3.7** Durum ilerletme (`atandi → devam_ediyor → tamamlandi`, tamamlanınca `completed_at` yazılır) ve görev silme. **Test:** Atanan olmayan 403; body ile `status` gönderilerek durum değiştirilemez; üye görev silemez.
-- [ ] **3.8** Puan hesabı, seviye (`Math.floor(puan / 300) + 1`), çalışma alanı puan sıralaması, yapboz kapağında üye tamamlama doluluğu ve profilde puan özeti. **Test:** "Zor" görev tamamlanınca +20; alanlar arası puan karışmıyor.
-- [ ] **3.9** Gün sonu: seed (kategorili çalışma alanları ve tamamlanmış/gecikmiş görevler), kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
+- [x] **3.1** Yeni DB alanları (onayla `db:sync`): `workspaces.category` (`ENUM('ev','proje','ders','seyahat','spor','diger')`, varsayılan `'diger'`) ve `tasks.completed_at` (`DATETIME`, null olabilir) kontrolü. **Test:** `db:sync` hatasız tamamlanır.
+- [x] **3.2** Çalışma alanı oluşturma (kategori seçimi, `slugify` ile Türkçe slug, çakışmada `-2`, oluşturan `kurucu`) ve kategori renk şeritli listeleme (üye sayısına göre bölünen yapboz kapak Gün 4'te). **Test:** Listede görünüyor; aynı ad `-2` alıyor.
+- [x] **3.3** `workspaceAccess` middleware'i. **Test:** Üye olmayan 404; yetkisi yetmeyen üye 403.
+- [x] **3.4** E-postayla üye ekleme, rol değiştirme (`yonetici` ↔ `uye`), üye çıkarma ve alandan ayrılma (tamamlanmamış görevlerin havuza düşmesi). **Test:** Olmayan e-posta anlaşılır hata; aynı kişi iki kez eklenemez; üye bu rotada 403; üye listesinde başkasının e-postası görünmüyor.
+- [x] **3.5** Görev oluşturma ve düzenleme (dropdown yalnızca alanın üyeleri + Havuza bırak; zorluk; opsiyonel son tarih). **Test:** Başka alandan kullanıcı atanamıyor.
+- [x] **3.6** Çalışma alanı detayı (3 sütun görev panosu: Atandı / Devam Ediyor / Tamamlandı), "Gecikti" etiketi ve `/gorevlerim` filtreli görev listesi. **Test:** Süresi geçmiş görevde etiket; başka alanın görev id'si 404.
+- [x] **3.7** Durum değiştirme (`atandi ↔ devam_ediyor ↔ tamamlandi`, tamamlanınca `completed_at` yazılır, geri alınınca `NULL` olur) ve Bootstrap modal onaylı görev silme. **Test:** Yetkisiz üye 403; body ile `status` gönderilerek adım atlanamaz; `uye` rolü başkasına ait görevi silemez.
+- [x] **3.8** Puan hesabı (`server/utils/points.js`), seviye (`Math.floor(puan / 300) + 1`) ve çalışma alanı üye puan sıralaması (yapboz kapak doluluğu Gün 4'te, profil puan özeti Gün 6'da). **Test:** "Zor" görev tamamlanınca +20; geri alınınca düşer; alanlar arası puan karışmıyor.
+- [x] **3.9** Gün sonu: seed (kategorili çalışma alanları ve 14 çeşitlendirilmiş görev), kod özeti, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
 
 ---
 

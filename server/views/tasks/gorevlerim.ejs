@@ -1,0 +1,151 @@
+<%- include('../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../partials/topbar') %>
+    <%- include('../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h1 class="h2 mb-1">Görevlerim</h1>
+            <p class="sb-text-muted mb-0">
+              Üyesi olduğun tüm çalışma alanlarında sana atanmış görevler.
+            </p>
+          </div>
+          <a href="/calisma-alanlari" class="sb-btn-ghost">
+            <i class="bi bi-grid" aria-hidden="true"></i>
+            <span>Çalışma Alanlarım</span>
+          </a>
+        </div>
+
+        <!-- Durum Filtre Çipleri (C5) -->
+        <nav class="d-flex flex-wrap align-items-center gap-2 mb-4" aria-label="Görev durumu filtreleri">
+          <% filterChips.forEach(function(chip) { %>
+            <% const isChipActive = activeFilter === chip.key; %>
+            <a
+              href="<%= chip.href %>"
+              class="sb-filter-chip <%= isChipActive ? 'sb-filter-chip--active' : '' %>"
+              <%= isChipActive ? 'aria-current="page"' : '' %>
+            >
+              <span><%= chip.label %></span>
+              <span class="sb-filter-chip__count"><%= chip.count %></span>
+            </a>
+          <% }); %>
+        </nav>
+
+        <% if (!tasks || tasks.length === 0) { %>
+          <div class="sb-empty">
+            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+            <% if (totalAssignedCount === 0) { %>
+              <p class="sb-empty__text">
+                Şu anda sana atanmış hiçbir görev bulunmuyor. Çalışma alanlarına giderek görev panolarını inceleyebilirsin.
+              </p>
+              <a href="/calisma-alanlari" class="sb-btn-primary mt-1">
+                <i class="bi bi-grid" aria-hidden="true"></i>
+                <span>Çalışma Alanlarıma Git</span>
+              </a>
+            <% } else { %>
+              <p class="sb-empty__text">
+                Seçili filtreye uyan görev bulunamadı.
+              </p>
+              <a href="/gorevlerim" class="sb-btn-ghost mt-1">
+                <span>Tüm Görevlerimi Göster</span>
+              </a>
+            <% } %>
+          </div>
+        <% } else { %>
+          <div class="row g-3">
+            <% tasks.forEach(function(task) { %>
+              <div class="col-12 col-md-6 col-xl-4">
+                <article class="sb-card sb-task-card h-100 <%= task.isOverdue ? 'sb-task-card--overdue' : '' %>">
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <a
+                      href="/calisma-alanlari/<%= task.workspace.slug %>"
+                      class="sb-task-card__ws-link"
+                    >
+                      <i class="bi <%= task.workspace.categoryMeta.icon %>" aria-hidden="true"></i>
+                      <span><%= task.workspace.name %></span>
+                    </a>
+
+                    <span class="sb-chip <%= task.statusMeta.chipClass %>">
+                      <%= task.statusMeta.label %>
+                    </span>
+                  </div>
+
+                  <div class="d-flex flex-wrap align-items-center gap-1 mb-2">
+                    <span class="sb-chip <%= task.difficultyMeta.chipClass %>">
+                      <%= task.difficultyMeta.label %> · +<%= task.difficultyMeta.points %> puan
+                    </span>
+                    <% if (task.isOverdue) { %>
+                      <span class="sb-chip sb-chip--coral">
+                        <i class="bi bi-alarm" aria-hidden="true"></i>
+                        <span>Gecikti</span>
+                      </span>
+                    <% } %>
+                  </div>
+
+                  <h2 class="h6 fw-bold mb-1"><%= task.title %></h2>
+
+                  <% if (task.description) { %>
+                    <p class="sb-task-card__desc sb-pre-line mb-3"><%= task.description %></p>
+                  <% } %>
+
+                  <div class="mt-auto pt-2 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <span class="small sb-text-muted">
+                      <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
+                      <% if (task.dueDateFormatted) { %>
+                        Son: <strong><%= task.dueDateFormatted %></strong>
+                      <% } else { %>
+                        Son tarih yok
+                      <% } %>
+                    </span>
+
+                    <div class="d-flex flex-wrap align-items-center gap-1">
+                      <% if (task.canMoveBackward) { %>
+                        <form
+                          action="/calisma-alanlari/<%= task.workspace.slug %>/gorevler/<%= task.id %>/durum"
+                          method="POST"
+                          class="m-0"
+                        >
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <input type="hidden" name="direction" value="geri">
+                          <input type="hidden" name="returnTo" value="<%= currentReturnUrl %>">
+                          <button type="submit" class="sb-btn-ghost btn-sm py-1 px-2">
+                            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                            <span><%= task.backwardLabel %></span>
+                          </button>
+                        </form>
+                      <% } %>
+
+                      <% if (task.canMoveForward) { %>
+                        <form
+                          action="/calisma-alanlari/<%= task.workspace.slug %>/gorevler/<%= task.id %>/durum"
+                          method="POST"
+                          class="m-0"
+                        >
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <input type="hidden" name="direction" value="ileri">
+                          <input type="hidden" name="returnTo" value="<%= currentReturnUrl %>">
+                          <button type="submit" class="sb-btn-primary btn-sm py-1 px-2">
+                            <i class="bi bi-check2" aria-hidden="true"></i>
+                            <span><%= task.forwardLabel %></span>
+                          </button>
+                        </form>
+                      <% } %>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

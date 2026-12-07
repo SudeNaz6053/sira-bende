@@ -47,40 +47,50 @@
                 </div>
               </div>
 
-              <% if (canEditWorkspace || canDeleteWorkspace || canLeaveWorkspace) { %>
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                  <% if (canEditWorkspace) { %>
-                    <a href="/calisma-alanlari/<%= workspace.slug %>/duzenle" class="sb-btn-ghost">
-                      <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                      <span>Düzenle</span>
-                    </a>
-                  <% } %>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <% if (canCreateTask) { %>
+                  <button
+                    type="button"
+                    class="sb-btn-primary"
+                    data-bs-toggle="modal"
+                    data-bs-target="#createTaskModal"
+                  >
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    <span>Yeni Görev</span>
+                  </button>
+                <% } %>
 
-                  <% if (canLeaveWorkspace) { %>
-                    <button
-                      type="button"
-                      class="sb-btn-danger-ghost"
-                      data-bs-toggle="modal"
-                      data-bs-target="#leaveWorkspaceModal"
-                    >
-                      <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-                      <span>Alandan Ayrıl</span>
-                    </button>
-                  <% } %>
+                <% if (canEditWorkspace) { %>
+                  <a href="/calisma-alanlari/<%= workspace.slug %>/duzenle" class="sb-btn-ghost">
+                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                    <span>Düzenle</span>
+                  </a>
+                <% } %>
 
-                  <% if (canDeleteWorkspace) { %>
-                    <button
-                      type="button"
-                      class="sb-btn-danger-ghost"
-                      data-bs-toggle="modal"
-                      data-bs-target="#deleteWorkspaceModal"
-                    >
-                      <i class="bi bi-trash3" aria-hidden="true"></i>
-                      <span>Çalışma Alanını Sil</span>
-                    </button>
-                  <% } %>
-                </div>
-              <% } %>
+                <% if (canLeaveWorkspace) { %>
+                  <button
+                    type="button"
+                    class="sb-btn-danger-ghost"
+                    data-bs-toggle="modal"
+                    data-bs-target="#leaveWorkspaceModal"
+                  >
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                    <span>Alandan Ayrıl</span>
+                  </button>
+                <% } %>
+
+                <% if (canDeleteWorkspace) { %>
+                  <button
+                    type="button"
+                    class="sb-btn-danger-ghost"
+                    data-bs-toggle="modal"
+                    data-bs-target="#deleteWorkspaceModal"
+                  >
+                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                    <span>Çalışma Alanını Sil</span>
+                  </button>
+                <% } %>
+              </div>
             </div>
 
             <% if (workspace.description) { %>
@@ -106,24 +116,239 @@
           </div>
         </section>
 
-        <!-- Alt Bölüm: Sol Görev Panosu (C Aşaması), Sağ Üyeler Bölümü (B Aşaması) -->
+        <!-- Alt Bölüm: Sol 3 Sütun Görev Panosu (C1-C4), Sağ Puan Sıralaması (C6) + Üyeler (B1-B5) -->
         <div class="row g-4">
+          <!-- SOL: 3 Sütun Görev Panosu -->
           <div class="col-12 col-xl-8">
-            <section class="sb-card p-4" aria-labelledby="tasksPlaceholderHeading">
-              <div class="d-flex align-items-center justify-content-between mb-3">
-                <h2 id="tasksPlaceholderHeading" class="h5 mb-0">Görev Panosu</h2>
-                <span class="sb-chip"><%= totalTasks %> görev</span>
+            <section class="sb-card p-4" aria-labelledby="tasksBoardHeading">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                  <h2 id="tasksBoardHeading" class="h5 mb-0">Görev Panosu</h2>
+                  <span class="sb-chip"><%= totalTasks %> görev</span>
+                </div>
+
+                <% if (canCreateTask) { %>
+                  <a
+                    href="/calisma-alanlari/<%= workspace.slug %>/gorevler/yeni"
+                    class="sb-btn-ghost btn-sm py-1 px-3"
+                  >
+                    <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                    <span>Tam Sayfa Form</span>
+                  </a>
+                <% } %>
               </div>
-              <div class="sb-empty">
-                <i class="bi bi-kanban sb-empty__icon" aria-hidden="true"></i>
-                <p class="sb-empty__text">
-                  3 sütunlu görev panosu (Atandı / Devam Ediyor / Tamamlandı) C aşamasında burada görüntülenecek.
-                </p>
-              </div>
+
+              <% if (totalTasks === 0) { %>
+                <div class="sb-empty">
+                  <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+                  <p class="sb-empty__text">
+                    Bu çalışma alanında henüz görev oluşturulmamış.
+                  </p>
+                  <% if (canCreateTask) { %>
+                    <button
+                      type="button"
+                      class="sb-btn-primary mt-1"
+                      data-bs-toggle="modal"
+                      data-bs-target="#createTaskModal"
+                    >
+                      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                      <span>İlk Görevi Oluştur</span>
+                    </button>
+                  <% } %>
+                </div>
+              <% } else { %>
+                <div class="row g-3">
+                  <% boardColumns.forEach(function(col) { %>
+                    <div class="col-12 col-lg-4">
+                      <div class="sb-kanban-col h-100">
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                          <h3 class="h6 fw-bold mb-0"><%= col.title %></h3>
+                          <span class="sb-chip <%= col.chipClass %>"><%= col.tasks.length %></span>
+                        </div>
+
+                        <% if (col.tasks.length === 0) { %>
+                          <div class="sb-empty py-4 px-2">
+                            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+                            <p class="sb-empty__text small"><%= col.emptyText %></p>
+                          </div>
+                        <% } else { %>
+                          <div class="d-flex flex-column gap-3">
+                            <% col.tasks.forEach(function(task) { %>
+                              <article class="sb-task-card <%= task.isOverdue ? 'sb-task-card--overdue' : '' %>">
+                                <!-- Zorluk + Puan ve varsa Gecikti çipi -->
+                                <div class="d-flex flex-wrap align-items-center gap-1 mb-2">
+                                  <span class="sb-chip <%= task.difficultyMeta.chipClass %>">
+                                    <%= task.difficultyMeta.label %> · +<%= task.difficultyMeta.points %>p
+                                  </span>
+                                  <% if (task.isOverdue) { %>
+                                    <span class="sb-chip sb-chip--coral">
+                                      <i class="bi bi-alarm" aria-hidden="true"></i>
+                                      <span>Gecikti</span>
+                                    </span>
+                                  <% } %>
+                                </div>
+
+                                <!-- Görev başlığı ve açıklaması -->
+                                <h4 class="h6 fw-bold mb-1"><%= task.title %></h4>
+                                <% if (task.description) { %>
+                                  <p class="sb-task-card__desc sb-pre-line mb-2"><%= task.description %></p>
+                                <% } %>
+
+                                <!-- Atanan kişi baş harf yuvarlağı (yoksa "Havuzda") ve son tarih -->
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2 pt-2 border-top">
+                                  <% if (task.assignee) { %>
+                                    <div class="d-flex align-items-center gap-2 min-w-0">
+                                      <span
+                                        class="sb-avatar sb-avatar--sm sb-member-<%= task.assignee.colorIndex %>"
+                                        title="<%= task.assignee.fullName %>"
+                                      >
+                                        <span><%= task.assignee.initials %></span>
+                                      </span>
+                                      <span class="small fw-semibold text-truncate"><%= task.assignee.fullName %></span>
+                                    </div>
+                                  <% } else { %>
+                                    <span class="sb-chip">
+                                      <i class="bi bi-puzzle" aria-hidden="true"></i>
+                                      <span>Havuzda</span>
+                                    </span>
+                                  <% } %>
+
+                                  <span class="small sb-text-muted">
+                                    <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
+                                    <% if (task.dueDateFormatted) { %>
+                                      <%= task.dueDateFormatted %>
+                                    <% } else { %>
+                                      Tarih yok
+                                    <% } %>
+                                  </span>
+                                </div>
+
+                                <!-- Durum ilerletme / geri alma ve Düzenle / Sil butonları -->
+                                <% if (task.canMoveForward || task.canMoveBackward || task.canManageTask) { %>
+                                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mt-2 pt-2 border-top">
+                                    <div class="d-flex flex-wrap align-items-center gap-1">
+                                      <% if (task.canMoveBackward) { %>
+                                        <form
+                                          action="/calisma-alanlari/<%= workspace.slug %>/gorevler/<%= task.id %>/durum"
+                                          method="POST"
+                                          class="m-0"
+                                        >
+                                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                          <input type="hidden" name="direction" value="geri">
+                                          <button
+                                            type="submit"
+                                            class="sb-btn-ghost btn-sm py-1 px-2"
+                                            title="Önceki duruma geri al"
+                                          >
+                                            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                                            <span>Geri</span>
+                                          </button>
+                                        </form>
+                                      <% } %>
+
+                                      <% if (task.canMoveForward) { %>
+                                        <form
+                                          action="/calisma-alanlari/<%= workspace.slug %>/gorevler/<%= task.id %>/durum"
+                                          method="POST"
+                                          class="m-0"
+                                        >
+                                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                          <input type="hidden" name="direction" value="ileri">
+                                          <button type="submit" class="sb-btn-primary btn-sm py-1 px-2">
+                                            <i class="bi bi-check2" aria-hidden="true"></i>
+                                            <span><%= task.forwardLabel %></span>
+                                          </button>
+                                        </form>
+                                      <% } %>
+                                    </div>
+
+                                    <% if (task.canManageTask) { %>
+                                      <div class="d-flex align-items-center gap-1">
+                                        <a
+                                          href="/calisma-alanlari/<%= workspace.slug %>/gorevler/<%= task.id %>/duzenle"
+                                          class="sb-btn-ghost btn-sm py-1 px-2"
+                                          aria-label="<%= task.title %> görevini düzenle"
+                                          title="Görevi düzenle"
+                                        >
+                                          <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+                                        <button
+                                          type="button"
+                                          class="sb-btn-danger-ghost btn-sm py-1 px-2"
+                                          data-bs-toggle="modal"
+                                          data-bs-target="#deleteTaskModal-<%= task.id %>"
+                                          aria-label="<%= task.title %> görevini sil"
+                                          title="Görevi sil"
+                                        >
+                                          <i class="bi bi-trash3" aria-hidden="true"></i>
+                                        </button>
+                                      </div>
+                                    <% } %>
+                                  </div>
+                                <% } %>
+                              </article>
+                            <% }); %>
+                          </div>
+                        <% } %>
+                      </div>
+                    </div>
+                  <% }); %>
+                </div>
+              <% } %>
             </section>
           </div>
 
-          <div class="col-12 col-xl-4">
+          <!-- SAĞ: Puan Sıralaması (C6) + Üyeler (B1-B5) -->
+          <div class="col-12 col-xl-4 d-flex flex-column gap-4">
+            <!-- Puan Sıralaması Kartı (C6) -->
+            <section class="sb-card p-4" aria-labelledby="leaderboardHeading">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 id="leaderboardHeading" class="h5 mb-0">
+                  <i class="bi bi-trophy me-1 text-warning" aria-hidden="true"></i>
+                  <span>Puan Sıralaması</span>
+                </h2>
+                <span class="sb-chip sb-chip--yellow">Alan İçi</span>
+              </div>
+
+              <% if (!leaderboard || leaderboard.length === 0) { %>
+                <div class="sb-empty">
+                  <i class="bi bi-trophy sb-empty__icon" aria-hidden="true"></i>
+                  <p class="sb-empty__text">Sıralama için henüz üye bulunmuyor.</p>
+                </div>
+              <% } else { %>
+                <ol class="list-unstyled d-flex flex-column gap-2 mb-0">
+                  <% leaderboard.forEach(function(entry) { %>
+                    <li class="d-flex align-items-center justify-content-between gap-2 p-2 rounded-3 border">
+                      <div class="d-flex align-items-center gap-2 min-w-0">
+                        <span class="sb-rank-badge <%= entry.rank === 1 ? 'sb-rank-badge--first' : '' %>">
+                          <%= entry.rank %>
+                        </span>
+                        <span class="sb-avatar sb-avatar--sm sb-member-<%= entry.colorIndex %>">
+                          <span><%= entry.initials %></span>
+                        </span>
+                        <div class="min-w-0">
+                          <div class="fw-bold small text-truncate">
+                            <%= entry.fullName %>
+                            <% if (entry.isSelf) { %>
+                              <span class="sb-text-muted fw-normal">(Sen)</span>
+                            <% } %>
+                          </div>
+                          <div class="small sb-text-muted">
+                            <%= entry.completedTaskCount %> görev · Seviye <%= entry.level %>
+                          </div>
+                        </div>
+                      </div>
+
+                      <span class="sb-chip sb-chip--yellow flex-shrink-0">
+                        <%= entry.points %> puan
+                      </span>
+                    </li>
+                  <% }); %>
+                </ol>
+              <% } %>
+            </section>
+
+            <!-- Üyeler Yönetim Kartı (B1-B4) -->
             <section class="sb-card p-4" aria-labelledby="membersSectionHeading">
               <div class="d-flex align-items-center justify-content-between mb-3">
                 <h2 id="membersSectionHeading" class="h5 mb-0">Üyeler</h2>
@@ -234,6 +459,167 @@
     </main>
   </div>
 </div>
+
+<!-- Yeni Görev Oluşturma Modal'ı (C2 — kurucu ve yönetici için) -->
+<% if (canCreateTask) { %>
+  <div
+    class="modal fade"
+    id="createTaskModal"
+    tabindex="-1"
+    aria-labelledby="createTaskModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content sb-modal">
+        <div class="modal-header sb-modal__header">
+          <h2 class="modal-title h5 mb-0" id="createTaskModalLabel">
+            <i class="bi bi-plus-circle text-info me-2" aria-hidden="true"></i>
+            <span>Yeni Görev Oluştur</span>
+          </h2>
+          <button
+            type="button"
+            class="btn-close sb-toast__close"
+            data-bs-dismiss="modal"
+            aria-label="Pencereyi kapat"
+          ></button>
+        </div>
+
+        <form action="/calisma-alanlari/<%= workspace.slug %>/gorevler" method="POST" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <div class="modal-body">
+            <div class="mb-3 sb-field">
+              <label for="modalTaskTitle" class="form-label sb-form-label">Görev Başlığı</label>
+              <input
+                type="text"
+                id="modalTaskTitle"
+                name="title"
+                class="form-control"
+                placeholder="Örn: Haftalık mutfak temizliği"
+                required
+                minlength="2"
+                maxlength="100"
+              >
+            </div>
+
+            <div class="mb-3 sb-field">
+              <label for="modalTaskDescription" class="form-label sb-form-label">
+                Açıklama <span class="sb-text-muted fw-normal">(İsteğe bağlı)</span>
+              </label>
+              <textarea
+                id="modalTaskDescription"
+                name="description"
+                rows="3"
+                class="form-control"
+                placeholder="En fazla 500 karakter..."
+                maxlength="500"
+              ></textarea>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-sm-6 sb-field">
+                <label for="modalTaskDifficulty" class="form-label sb-form-label">Zorluk</label>
+                <select id="modalTaskDifficulty" name="difficulty" class="form-select" required>
+                  <% difficultyOptions.forEach(function(opt) { %>
+                    <option value="<%= opt.key %>" <%= opt.key === 'orta' ? 'selected' : '' %>>
+                      <%= opt.label %> (+<%= opt.points %>p)
+                    </option>
+                  <% }); %>
+                </select>
+              </div>
+
+              <div class="col-12 col-sm-6 sb-field">
+                <label for="modalTaskDueDate" class="form-label sb-form-label">
+                  Son Tarih <span class="sb-text-muted fw-normal">(Opsiyonel)</span>
+                </label>
+                <input
+                  type="date"
+                  id="modalTaskDueDate"
+                  name="dueDate"
+                  class="form-control"
+                  min="2000-01-01"
+                  max="2100-12-31"
+                >
+              </div>
+            </div>
+
+            <div class="mb-1 sb-field">
+              <label for="modalTaskAssignedTo" class="form-label sb-form-label">Atanan Kişi</label>
+              <select id="modalTaskAssignedTo" name="assignedTo" class="form-select">
+                <option value="" selected>Havuza bırak (Atanmamış)</option>
+                <% memberOptions.forEach(function(member) { %>
+                  <option value="<%= member.userId %>"><%= member.fullName %></option>
+                <% }); %>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-footer sb-modal__footer">
+            <button type="button" class="sb-btn-ghost" data-bs-dismiss="modal">Vazgeç</button>
+            <button type="submit" class="sb-btn-primary">
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+              <span>Görevi Oluştur</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+<% } %>
+
+<!-- Görev Silme Onay Modal'ları (C3 — tarayıcı confirm() yerine Bootstrap Modal) -->
+<% if (deletableTasks && deletableTasks.length > 0) { %>
+  <% deletableTasks.forEach(function(task) { %>
+    <div
+      class="modal fade"
+      id="deleteTaskModal-<%= task.id %>"
+      tabindex="-1"
+      aria-labelledby="deleteTaskModalLabel-<%= task.id %>"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content sb-modal">
+          <div class="modal-header sb-modal__header">
+            <h2 class="modal-title h5 mb-0" id="deleteTaskModalLabel-<%= task.id %>">
+              <i class="bi bi-trash3-fill text-warning me-2" aria-hidden="true"></i>
+              <span>Görevi Sil</span>
+            </h2>
+            <button
+              type="button"
+              class="btn-close sb-toast__close"
+              data-bs-dismiss="modal"
+              aria-label="Pencereyi kapat"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <p class="mb-2">
+              <strong><%= task.title %></strong> görevini kalıcı olarak silmek istediğine emin misin?
+            </p>
+            <p class="sb-text-muted small mb-0">
+              Bu işlem geri alınamaz. Görev tamamlanmışsa sağladığı puan da çalışma alanı sıralamasından düşer.
+            </p>
+          </div>
+
+          <div class="modal-footer sb-modal__footer">
+            <button type="button" class="sb-btn-ghost" data-bs-dismiss="modal">Vazgeç</button>
+            <form
+              action="/calisma-alanlari/<%= workspace.slug %>/gorevler/<%= task.id %>/sil"
+              method="POST"
+              class="m-0"
+            >
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="sb-btn-danger">
+                <i class="bi bi-trash3" aria-hidden="true"></i>
+                <span>Evet, Görevi Sil</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% }); %>
+<% } %>
 
 <!-- Üye Çıkarma Onay Modal'ları (tarayıcı confirm() yerine Bootstrap Modal) -->
 <% if (members && members.length > 0) { %>

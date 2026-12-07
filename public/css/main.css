@@ -1676,3 +1676,122 @@ h3,
   border-top: 1px solid var(--sb-card-border);
   padding: 0.9rem 1.35rem;
 }
+
+/* ==========================================================================
+   Gün 3 (C Aşaması) — 3 Sütun Görev Panosu, Görev Kartı ve Filtre Çipleri
+   (Satır içi style="" yoktur; CSP uyumlu)
+   ========================================================================== */
+
+.form-select.is-invalid {
+  border-color: var(--sb-coral);
+}
+
+.sb-kanban-col {
+  padding: 0.95rem;
+  border-radius: 16px;
+  border: 1px solid var(--sb-card-border);
+  background: var(--sb-surface-subtle);
+}
+
+.sb-task-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0.95rem 1rem;
+  border-radius: 14px;
+  border: 1px solid var(--sb-card-border);
+  background: var(--sb-card-bg);
+}
+
+.sb-task-card--overdue {
+  border-left: 3px solid var(--sb-coral);
+}
+
+.sb-task-card__desc {
+  font-size: 0.85rem;
+  color: var(--sb-text-muted);
+  line-height: 1.45;
+}
+
+.sb-task-card__ws-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--sb-link);
+  text-decoration: none;
+}
+
+.sb-task-card__ws-link:hover,
+.sb-task-card__ws-link:focus-visible {
+  color: var(--sb-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.sb-rank-badge {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  background: var(--sb-surface-subtle);
+  border: 1px solid var(--sb-card-border);
+  color: var(--sb-text);
+  font-weight: 800;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sb-rank-badge--first {
+  background: var(--sb-yellow);
+  border-color: transparent;
+  color: var(--sb-on-accent-dark);
+}
+
+.sb-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.88rem;
+  border-radius: var(--sb-radius-pill);
+  border: 1.5px solid var(--sb-ghost-border);
+  background: var(--sb-ghost-bg);
+  color: var(--sb-text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.sb-filter-chip:hover,
+.sb-filter-chip:focus-visible {
+  background: var(--sb-ghost-bg-hover);
+  border-color: var(--sb-purple);
+  color: var(--sb-text);
+}
+
+.sb-filter-chip--active,
+.sb-filter-chip--active:hover,
+.sb-filter-chip--active:focus-visible {
+  background: var(--sb-btn-primary-bg);
+  border-color: var(--sb-purple);
+  color: var(--sb-btn-primary-text);
+}
+
+.sb-filter-chip__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  padding: 0.08rem 0.4rem;
+  border-radius: var(--sb-radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+[data-theme="light"] .sb-filter-chip:not(.sb-filter-chip--active) .sb-filter-chip__count {
+  background: rgba(35, 39, 66, 0.10);
+}

@@ -11,7 +11,13 @@ const {
   addMemberValidationRules,
   memberUserIdParamRules,
 } = require('../validators/workspaceValidators');
+const {
+  taskFormValidationRules,
+  taskIdParamRules,
+  taskStatusValidationRules,
+} = require('../validators/taskValidators');
 const workspaceController = require('../controllers/workspaceController');
+const taskController = require('../controllers/taskController');
 
 const router = express.Router();
 
@@ -80,6 +86,52 @@ router.post(
   '/:slug/ayril',
   workspaceAccess,
   workspaceController.postLeaveWorkspace
+);
+
+// C Aşaması — Çalışma alanı görev rotaları (/yeni rotası /:id'den önce gelmelidir)
+router.get(
+  '/:slug/gorevler/yeni',
+  workspaceAccess,
+  requireWorkspaceRole('kurucu', 'yonetici'),
+  taskController.getNewTaskPage
+);
+
+router.post(
+  '/:slug/gorevler',
+  workspaceAccess,
+  requireWorkspaceRole('kurucu', 'yonetici'),
+  taskFormValidationRules,
+  taskController.postCreateTask
+);
+
+router.get(
+  '/:slug/gorevler/:id/duzenle',
+  workspaceAccess,
+  taskIdParamRules,
+  taskController.getEditTaskPage
+);
+
+router.post(
+  '/:slug/gorevler/:id/duzenle',
+  workspaceAccess,
+  taskIdParamRules,
+  taskFormValidationRules,
+  taskController.postUpdateTask
+);
+
+router.post(
+  '/:slug/gorevler/:id/sil',
+  workspaceAccess,
+  taskIdParamRules,
+  taskController.postDeleteTask
+);
+
+router.post(
+  '/:slug/gorevler/:id/durum',
+  workspaceAccess,
+  taskIdParamRules,
+  taskStatusValidationRules,
+  taskController.postChangeTaskStatus
 );
 
 module.exports = router;

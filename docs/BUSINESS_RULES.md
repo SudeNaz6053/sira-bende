@@ -27,8 +27,9 @@
 | E-postayla üye ekleme | ✓ | ✓ | — |
 | Üye rolünü değiştirme (`yonetici` ↔ `uye`) | ✓ | — | — |
 | Görev oluşturma, düzenleme ve silme | ✓ | ✓ | — |
-| Görevi bir üyeye atama | ✓ | ✓ | — |
-| Kendine atanan görevin durumunu ilerletme | ✓ | ✓ | ✓ |
+| Görevi bir üyeye atama veya havuza bırakma | ✓ | ✓ | — |
+| Kendine atanan görevin durumunu **ileri** alma (`Başla` / `Tamamla`) | ✓ (yalnızca kendi görevi) | ✓ (yalnızca kendi görevi) | ✓ (yalnızca kendi görevi) |
+| Atanmış görevin durumunu **geri** alma (hatalı işaretlemeyi düzeltme) | ✓ | ✓ | ✓ (yalnızca kendi görevi) |
 
 - Admin, çalışma alanlarını **kullanıcı olarak** kullanır; üye değilse göremez (404). Admin için özel çalışma alanı moderasyonu yoktur.
 - Üye olmayan kişi çalışma alanına erişirse **404**, yetkisi yetmeyen üye **403** alır (G8).
@@ -36,15 +37,18 @@
 
 ## 2. Görev kuralları
 
-**Durumlar:** `atandi`, `devam_ediyor`, `tamamlandi`. Normal akış:
+**Durumlar:** `atandi`, `devam_ediyor`, `tamamlandi`. Geçiş kuralları:
 
-| Mevcut durum | Sonraki durum | Kim yapar |
+| Yön | Geçiş | Kim yapabilir |
 |---|---|---|
-| `atandi` | `devam_ediyor` | atanan kişi |
-| `devam_ediyor` | `tamamlandi` | atanan kişi |
-| `tamamlandi` | (son durum) | — |
+| İleri (`Başla`) | `atandi` → `devam_ediyor` | **Sadece görevin atandığı kişi** |
+| İleri (`Tamamla`) | `devam_ediyor` → `tamamlandi` | **Sadece görevin atandığı kişi** |
+| Geri (`Geri Al`) | `tamamlandi` → `devam_ediyor` (`completed_at = NULL`) | Görevin atandığı kişi **ve** kurucu / yönetici |
+| Geri (`Geri Al`) | `devam_ediyor` → `atandi` | Görevin atandığı kişi **ve** kurucu / yönetici |
 
-- **Durum body'den gelmez.** Rota yalnızca "bir sonraki adıma geç" der; sunucu mevcut duruma bakıp geçişi belirler. Atlama (örn. `atandi → tamamlandi`) ve geri dönüş yoktur.
+- **Adil puan kuralı:** Puan sadece işi yapan kişinin kendi işaretlemesiyle kazanılır. Kurucu veya yönetici, başkasına atanmış bir görevi ileri alamaz (arayüzde ileri butonu görünmez, sunucuda **403** döner); yalnızca hatalı işaretlemeleri düzeltmek amacıyla durumu geri alabilir.
+- **Havuzdaki (atanmamış) görevler:** `assigned_to IS NULL` olan görevlerde ileri veya geri durum butonu bulunmaz ve durumları doğrudan değiştirilemez (sunucuda **403**).
+- **Durum body'den gelmez.** Rota `req.body.status` alanını okumaz; sunucu mevcut duruma ve yön (`ileri` / `geri`) bilgisine bakarak bir sonraki adımı belirler. Adım atlama (örn. `atandi → tamamlandi`) yoktur.
 - **Atama:** Görev, çalışma alanının üyesi olan birine atanır (dropdown yalnızca alanın üyelerini listeler; sunucu da doğrular). Görev oluşturulurken atama zorunludur.
 - **Son tarih:** Zorunlu. Yeni görevde geçmiş tarih olamaz. Düzenlemede, görev zaten gecikmişse geçmiş tarih korunabilir.
 - **Gecikti:** Saklanmaz. `status != 'tamamlandi'` ve `due_date < şimdi` ise sayfada "Gecikti" etiketi gösterilir (V43).

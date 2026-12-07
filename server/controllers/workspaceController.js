@@ -12,7 +12,22 @@ const {
 const AppError = require('../utils/AppError');
 const { setFlash } = require('../utils/flash');
 const { generateUniqueSlug } = require('../utils/slug');
-const { calculatePointsByUser } = require('../utils/points');
+const {
+  calculatePointsByUser,
+  calculateLevel,
+  getDifficultyMeta,
+} = require('../utils/points');
+const {
+  getTaskStatusMeta,
+  formatDateTr,
+  isTaskOverdue,
+} = require('../utils/taskHelpers');
+const {
+  DIFFICULTY_OPTIONS,
+  canMemberManageTask,
+  canMemberAdvanceTask,
+  canMemberRevertTask,
+} = require('./taskController');
 const {
   buildInitials,
   pickMemberColorIndex,
@@ -246,8 +261,8 @@ async function postCreateWorkspace(req, res) {
 
 /**
  * GET /calisma-alanlari/:slug
- * Çalışma alanı detay sayfası (başlık kartı + B aşaması Üyeler bölümü).
- * Güvenlik kuralı G7: Üye listesinde e-posta adresi çekilmez ve şablona gönderilmez.
+ * Çalışma alanı detay sayfası: başlık kartı + 3 sütun görev panosu (C1) + üye puan sıralaması (C6) + Üyeler (B1).
+ * Güvenlik kuralı G7: Üye listesinde ve görev atamalarında e-posta çekilmez ve şablona gönderilmez.
  */
 async function getWorkspaceDetail(req, res) {
   const workspace = req.workspace;
@@ -269,17 +284,33 @@ async function getWorkspaceDetail(req, res) {
     }),
     Task.findAll({
       where: { workspaceId: workspace.id },
-      attributes: ['id', 'status', 'difficulty', 'assignedTo'],
+      include: [
+        {
+          model: User,
+          as: 'assignee',
+          attributes: ['id', 'firstName', 'lastName'],
+          required: false,
+        },
+      ],
+      order: [['createdAt', 'DESC']],
     }),
   ]);
 
   const pointsByUser = calculatePointsByUser(tasks);
+  const completedCountByUser = new Map();
+  for (const t of tasks) {
+    if (t.status === 'tamamlandi' && t.assignedTo !== null && typeof t.assignedTo !== 'undefined') {
+      const uid = Number(t.assignedTo);
+      completedCountByUser.set(uid, (completedCountByUser.get(uid) || 0) + 1);
+    }
+  }
 
   const members = memberRows
     .map((row) => {
       const memberUserId = Number(row.user.id);
       const fullName = formatUserFullName(row.user);
       const isSelf = memberUserId === currentUserId;
+      const earnedPoints = pointsByUser.get(memberUserId) || 0;
 
       const canToggleRole =
         membership.role === 'kurucu' && row.role !== 'kurucu';
@@ -300,7 +331,9 @@ async function getWorkspaceDetail(req, res) {
         colorIndex: pickMemberColorIndex(memberUserId),
         role: row.role,
         roleMeta: getWorkspaceRoleMeta(row.role),
-        points: pointsByUser.get(memberUserId) || 0,
+        points: earnedPoints,
+        level: calculateLevel(earnedPoints),
+        completedTaskCount: completedCountByUser.get(memberUserId) || 0,
         isSelf,
         canToggleRole,
         canRemove,
@@ -315,9 +348,109 @@ async function getWorkspaceDetail(req, res) {
       return a.fullName.localeCompare(b.fullName, 'tr-TR');
     });
 
+  // Üye puan sıralaması (C6): en çok puanlıdan aza, eşitlikte tamamlanan görev sayısı ve ad sırası
+  const leaderboard = [...members]
+    .sort((a, b) => {
+      if (b.points !== a.points) {
+        return b.points - a.points;
+      }
+      if (b.completedTaskCount !== a.completedTaskCount) {
+        return b.completedTaskCount - a.completedTaskCount;
+      }
+      return a.fullName.localeCompare(b.fullName, 'tr-TR');
+    })
+    .map((member, index) => ({
+      ...member,
+      rank: index + 1,
+    }));
+
+  // Görev oluşturma formundaki atanan kişi dropdown seçenekleri
+  const memberOptions = [...members]
+    .map((m) => ({
+      userId: m.userId,
+      fullName: m.fullName,
+    }))
+    .sort((a, b) => a.fullName.localeCompare(b.fullName, 'tr-TR'));
+
+  // Görev kartlarını hazırla ve 3 sütuna ayır (C1)
+  const now = new Date();
+  const mappedTasks = tasks.map((task) => {
+    const overdue = isTaskOverdue(task, now);
+    const difficultyMeta = getDifficultyMeta(task.difficulty);
+    const statusMeta = getTaskStatusMeta(task.status);
+    const canMoveForward = canMemberAdvanceTask(task, currentUserId);
+    const canMoveBackward = canMemberRevertTask(
+      membership,
+      task,
+      currentUserId
+    );
+    const canManageTask = canMemberManageTask(
+      membership,
+      task,
+      currentUserId
+    );
+
+    let assigneeInfo = null;
+    if (task.assignee) {
+      const assigneeId = Number(task.assignee.id);
+      const assigneeName = formatUserFullName(task.assignee);
+      assigneeInfo = {
+        userId: assigneeId,
+        fullName: assigneeName,
+        initials: buildInitials(assigneeName),
+        colorIndex: pickMemberColorIndex(assigneeId),
+      };
+    }
+
+    return {
+      id: task.id,
+      title: task.title,
+      description: task.description || '',
+      status: task.status,
+      statusMeta,
+      difficultyMeta,
+      dueDateFormatted: formatDateTr(task.dueDate),
+      completedAtFormatted: formatDateTr(task.completedAt),
+      isOverdue: overdue,
+      assignee: assigneeInfo,
+      canMoveForward,
+      canMoveBackward,
+      forwardLabel: task.status === 'atandi' ? 'Başla' : 'Tamamla',
+      canManageTask,
+    };
+  });
+
+  const boardColumns = [
+    {
+      key: 'atandi',
+      title: 'Atandı',
+      chipClass: 'sb-chip--blue',
+      emptyText: 'Atandı durumunda görev yok.',
+      tasks: mappedTasks.filter((t) => t.status === 'atandi'),
+    },
+    {
+      key: 'devam_ediyor',
+      title: 'Devam Ediyor',
+      chipClass: 'sb-chip--purple',
+      emptyText: 'Devam eden görev yok.',
+      tasks: mappedTasks.filter((t) => t.status === 'devam_ediyor'),
+    },
+    {
+      key: 'tamamlandi',
+      title: 'Tamamlandı',
+      chipClass: 'sb-chip--green',
+      emptyText: 'Henüz tamamlanan görev yok.',
+      tasks: mappedTasks.filter((t) => t.status === 'tamamlandi'),
+    },
+  ];
+
+  const deletableTasks = mappedTasks.filter((t) => t.canManageTask);
+
   const memberCount = members.length;
-  const totalTasks = tasks.length;
-  const completedTasks = tasks.filter((t) => t.status === 'tamamlandi').length;
+  const totalTasks = mappedTasks.length;
+  const completedTasks = mappedTasks.filter(
+    (t) => t.status === 'tamamlandi'
+  ).length;
   const progressPercent =
     totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
@@ -327,6 +460,8 @@ async function getWorkspaceDetail(req, res) {
   const canAddMember =
     membership.role === 'kurucu' || membership.role === 'yonetici';
   const canLeaveWorkspace = membership.role !== 'kurucu';
+  const canCreateTask =
+    membership.role === 'kurucu' || membership.role === 'yonetici';
 
   return res.render('workspaces/detay', {
     pageTitle: workspace.name,
@@ -335,6 +470,11 @@ async function getWorkspaceDetail(req, res) {
     categoryMeta: getCategoryMeta(workspace.category),
     myRoleMeta: getWorkspaceRoleMeta(membership.role),
     members,
+    leaderboard,
+    memberOptions,
+    difficultyOptions: DIFFICULTY_OPTIONS,
+    boardColumns,
+    deletableTasks,
     memberCount,
     totalTasks,
     completedTasks,
@@ -343,6 +483,7 @@ async function getWorkspaceDetail(req, res) {
     canDeleteWorkspace,
     canAddMember,
     canLeaveWorkspace,
+    canCreateTask,
   });
 }
 
