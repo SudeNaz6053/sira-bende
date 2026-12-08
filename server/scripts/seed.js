@@ -135,6 +135,7 @@ async function seedDatabase() {
     const zeynep = usersByEmail.get('zeynep@sirabende.test');
     const can = usersByEmail.get('can@sirabende.test');
     const elif = usersByEmail.get('elif@sirabende.test');
+    const adminUser = usersByEmail.get(adminEmail);
 
     // 5) Çalışma alanlarını toplu ekle (2 adet: biri 'ev', biri 'proje')
     const homeWorkspaceName = 'Öğrenci Evi Ortak İşler';
@@ -348,12 +349,102 @@ async function seedDatabase() {
       { validate: true, transaction }
     );
 
+    // 8) Duyurular (Gün 5): 3 yayınlanmış + 1 taslak. Slug'lar Türkçe karakter dönüşümünü gösterir
+    //    (ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u). Yazar admin'dir; içerik düz metindir.
+    const announcementSeeds = [
+      {
+        title: 'Çalışma Alanı Özelliği Yayında!',
+        content:
+          'Artık ev, ders grubu, kulüp veya iş ekibin için ayrı çalışma alanları oluşturabilirsin.\n\nHer alanda kendi rolün olur: kurucu, yönetici ya da üye. Görevleri üyelere atayabilir, tamamlanan işlerin puanlarını alan içinde takip edebilirsin.',
+        isPublished: true,
+        createdAt: daysFromNow(-1),
+      },
+      {
+        title: 'Görev Havuzu ve Adil Puan Sistemi',
+        content:
+          'Kimseye atanmamış görevler havuza düşer. Havuzdaki bir işi ilk alan kişi sorumluluğu üstlenir.\n\nPuanlar görevin zorluğuna göre hesaplanır: Kolay 5, Orta 10, Zor 20, Çok Zor 30. Böylece emek, herkesin gözü önünde adil biçimde görünür.',
+        isPublished: true,
+        createdAt: daysFromNow(-3),
+      },
+      {
+        title: 'Yeni Yapboz Tasarımı: Işıl Işıl Bir Arayüz',
+        content:
+          'Arayüzü baştan tasarladık! Her çalışma alanı artık bir yapboz: üyeler görevlerini tamamladıkça parçalar renkleniyor.\n\nKoyu ve açık tema arasında tek tıkla geçiş yapabilirsin. Seçimin tarayıcında hatırlanır.',
+        isPublished: true,
+        createdAt: daysFromNow(-6),
+      },
+      {
+        title: 'Gelecek Sürüm Planı (Taslak)',
+        content:
+          'Bu duyuru henüz yayınlanmadı. Takvim görünümü, bildirimler ve rozetler üzerinde çalışıyoruz; ayrıntılar netleşince paylaşılacak.',
+        isPublished: false,
+        createdAt: daysFromNow(0),
+      },
+    ];
+
+    await Announcement.bulkCreate(
+      announcementSeeds.map((item) => ({
+        userId: adminUser.id,
+        title: item.title,
+        slug: makeSlug(item.title),
+        content: item.content,
+        isPublished: item.isPublished,
+        createdAt: item.createdAt,
+      })),
+      { validate: true, transaction }
+    );
+
+    // 9) SSS (Gün 5): platformu anlatan 6 örnek kayıt, sıra numarasına göre listelenir.
+    await Faq.bulkCreate(
+      [
+        {
+          question: 'Sıra Bende nedir, ne işe yarar?',
+          answer:
+            'Sıra Bende; ev, ders grubu, kulüp veya iş ekibi gibi ortamlarda görev ve sorumlulukları adil paylaşmanı sağlayan bir platformdur. Görevleri üyelere atar, kimin ne kadar katkı verdiğini puanlarla görürsün.',
+          sortOrder: 10,
+        },
+        {
+          question: 'Puan nasıl hesaplanır?',
+          answer:
+            'Puan, tamamladığın görevlerin zorluğundan hesaplanır: Kolay 5, Orta 10, Zor 20, Çok Zor 30 puan. Görev geri alınırsa puan da düşer. Seviye ise toplam puanın 300\'e bölümüne 1 eklenerek bulunur.',
+          sortOrder: 20,
+        },
+        {
+          question: 'Görev Havuzu nedir?',
+          answer:
+            'Kimseye atanmamış görevler Görev Havuzu\'nda bekler. Havuzdaki bir görevi üstlenen kişi o görevin sahibi olur. Bir üye çalışma alanından ayrılırsa tamamlanmamış görevleri de havuza düşer.',
+          sortOrder: 30,
+        },
+        {
+          question: 'Çalışma alanında hangi roller var?',
+          answer:
+            'Üç rol vardır:\n- Kurucu: alanı oluşturan kişidir; üyeleri ve rolleri yönetir, alanı silebilir.\n- Yönetici: görev oluşturur, üye ekler ve çıkarır.\n- Üye: kendine atanan görevleri yürütür.\nRoller çalışma alanına göre değişir; aynı kişi bir alanda kurucu, başka bir alanda üye olabilir.',
+          sortOrder: 40,
+        },
+        {
+          question: 'Bir görevin gecikmesi nasıl belirlenir?',
+          answer:
+            'Görevin son tarihi geçmişse ve görev henüz tamamlanmadıysa "Gecikti" etiketi görünür. Son tarih, seçilen günün sonuna (23:59) kadar geçerlidir. Tamamlanan görevler gecikmiş sayılmaz.',
+          sortOrder: 50,
+        },
+        {
+          question: 'Verilerim başkalarına görünür mü?',
+          answer:
+            'Çalışma alanlarını yalnızca üyeleri görebilir. E-posta adresin diğer üyelere gösterilmez. Herkese açık olanlar yalnızca duyurular, galeri, SSS ve soru-cevap sayfalarıdır.',
+          sortOrder: 60,
+        },
+      ].map((item) => ({ ...item, isActive: true })),
+      { validate: true, transaction }
+    );
+
     await transaction.commit();
 
     console.log('Seed işlemi başarıyla tamamlandı:');
     console.log('- 6 kullanıcı eklendi (1 admin + 5 demo kullanıcı, tüm şifreler bcrypt ile hash\'lendi).');
     console.log('- 2 kategorili çalışma alanı (ev, proje) ve 8 üyelik eklendi.');
     console.log('- 14 görev eklendi (6 tamamlandı, 3 devam ediyor, 5 atandı; 3 havuz ve 2 gecikmiş görev dahil).');
+    console.log('- 4 duyuru eklendi (3 yayınlanmış + 1 taslak).');
+    console.log('- 6 SSS kaydı eklendi.');
   } catch (err) {
     if (transaction) {
       await transaction.rollback();

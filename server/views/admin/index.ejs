@@ -1,0 +1,52 @@
+<%- include('../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../partials/topbar') %>
+    <%- include('../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="mb-4">
+          <span class="sb-chip sb-chip--purple mb-2">
+            <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+            <span>Yönetici</span>
+          </span>
+          <h1 class="h2 mb-1">Admin Paneli</h1>
+          <p class="sb-text-muted mb-0">Platform içeriklerini buradan yönetebilirsin. Kullanıcı, galeri ve istatistik bölümleri sonraki adımlarda eklenecek.</p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-12 col-md-6">
+            <a href="/admin/duyurular" class="sb-card sb-admin-tile h-100 p-4 d-flex align-items-start gap-3 text-decoration-none">
+              <span class="sb-admin-tile__icon sb-admin-tile__icon--coral" aria-hidden="true"><i class="bi bi-megaphone-fill"></i></span>
+              <span class="d-flex flex-column gap-1">
+                <span class="h5 mb-0 sb-admin-tile__title">Duyuruları Yönet</span>
+                <span class="sb-text-muted small">
+                  <%= counts.announcementTotal %> duyuru<% if (counts.announcementDrafts > 0) { %> · <%= counts.announcementDrafts %> taslak<% } %>
+                </span>
+                <span class="sb-text-muted small">Yeni duyuru yaz, düzenle, yayınla veya sil.</span>
+              </span>
+            </a>
+          </div>
+          <div class="col-12 col-md-6">
+            <a href="/admin/sss" class="sb-card sb-admin-tile h-100 p-4 d-flex align-items-start gap-3 text-decoration-none">
+              <span class="sb-admin-tile__icon sb-admin-tile__icon--turquoise" aria-hidden="true"><i class="bi bi-question-circle-fill"></i></span>
+              <span class="d-flex flex-column gap-1">
+                <span class="h5 mb-0 sb-admin-tile__title">SSS'yi Yönet</span>
+                <span class="sb-text-muted small">
+                  <%= counts.faqTotal %> kayıt<% if (counts.faqInactive > 0) { %> · <%= counts.faqInactive %> pasif<% } %>
+                </span>
+                <span class="sb-text-muted small">Sıkça sorulan soruları ekle, sırala, aktif/pasif yap.</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

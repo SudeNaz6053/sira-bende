@@ -2758,3 +2758,241 @@ h3,
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   Gün 5 (A Aşaması) — Duyurular (yapışkan not kartları), düz metin ve admin tabloları
+   ========================================================================== */
+
+/* Düz metin içerik: satır sonları korunur, uzun kelimeler taşmaz (HTML yok, yalnızca metin) */
+.sb-prewrap {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+  color: var(--sb-text);
+}
+
+/* Duyuru kartı: "yapışkan not" görünümü (sarı tonlu cam kart + iğne) */
+.sb-note-card {
+  position: relative;
+  border-color: rgba(255, 181, 71, 0.30);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 181, 71, 0.12) 0%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+}
+
+[data-theme="light"] .sb-note-card {
+  border-color: rgba(190, 120, 20, 0.28);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 244, 214, 0.90) 0%,
+    rgba(246, 240, 252, 0.84) 100%
+  );
+}
+
+@media (min-width: 1200px) {
+  .sb-note-card:not(.sb-note-card--detail) {
+    transform: rotate(-0.5deg);
+  }
+
+  .sb-note-card:not(.sb-note-card--detail):hover {
+    transform: rotate(0deg) translateY(-3px);
+  }
+}
+
+.sb-note-card__pin {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.9rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: rgba(255, 122, 89, 0.22);
+  color: var(--sb-coral);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+}
+
+[data-theme="light"] .sb-note-card__pin {
+  color: #b83b1d;
+}
+
+.sb-note-card__date {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sb-text-muted);
+  margin-bottom: 0.4rem;
+}
+
+.sb-note-card__title {
+  line-height: 1.35;
+  padding-right: 2rem;
+  overflow-wrap: anywhere;
+}
+
+.sb-note-card__title a {
+  color: var(--sb-text);
+  text-decoration: none;
+}
+
+.sb-note-card__title a:hover,
+.sb-note-card__title a:focus-visible {
+  color: var(--sb-link-hover);
+  text-decoration: underline;
+}
+
+.sb-note-card__excerpt {
+  color: var(--sb-text-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Admin tabloları (Bootstrap tablosu cam karta uyarlanır; iki temada okunur) */
+.sb-table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--sb-text);
+  --bs-table-border-color: var(--sb-subcard-border);
+  --bs-table-striped-bg: transparent;
+  color: var(--sb-text);
+}
+
+.sb-table thead th {
+  color: var(--sb-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.sb-table__title {
+  min-width: 14rem;
+  overflow-wrap: anywhere;
+}
+
+.sb-table code {
+  color: var(--sb-link);
+  font-size: 0.75rem;
+}
+
+/* Admin panel kartları */
+.sb-admin-tile {
+  color: var(--sb-text);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.sb-admin-tile:hover,
+.sb-admin-tile:focus-visible {
+  color: var(--sb-text);
+  border-color: var(--sb-purple);
+  transform: translateY(-3px);
+}
+
+.sb-admin-tile__title {
+  color: var(--sb-text);
+}
+
+.sb-admin-tile__icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.sb-admin-tile__icon--coral {
+  background: rgba(255, 122, 89, 0.20);
+  color: var(--sb-coral);
+}
+
+.sb-admin-tile__icon--turquoise {
+  background: rgba(46, 196, 182, 0.20);
+  color: var(--sb-turquoise);
+}
+
+[data-theme="light"] .sb-admin-tile__icon--coral {
+  color: #b83b1d;
+}
+
+[data-theme="light"] .sb-admin-tile__icon--turquoise {
+  color: #0d6f66;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-note-card,
+  .sb-note-card:hover,
+  .sb-admin-tile,
+  .sb-admin-tile:hover {
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   Gün 5 (B Aşaması) — SSS akordeonu (Bootstrap collapse, cam kart renkleri)
+   ========================================================================== */
+
+.sb-accordion {
+  --bs-accordion-bg: transparent;
+  --bs-accordion-color: var(--sb-text);
+  --bs-accordion-border-color: transparent;
+  --bs-accordion-btn-color: var(--sb-text);
+  --bs-accordion-btn-bg: transparent;
+  --bs-accordion-active-color: var(--sb-text);
+  --bs-accordion-active-bg: transparent;
+  --bs-accordion-btn-focus-box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sb-accordion__item {
+  overflow: hidden;
+  border: 1px solid var(--sb-card-border);
+  border-radius: 18px;
+}
+
+.sb-accordion__item:first-of-type,
+.sb-accordion__item:last-of-type {
+  border-radius: 18px;
+}
+
+.sb-accordion__button {
+  background: transparent;
+  color: var(--sb-text);
+  font-weight: 700;
+  padding: 1.05rem 1.25rem;
+  box-shadow: none;
+}
+
+.sb-accordion__button:not(.collapsed) {
+  background: var(--sb-surface-subtle);
+  color: var(--sb-text);
+  box-shadow: none;
+}
+
+.sb-accordion__button:focus-visible {
+  outline: 2px solid var(--sb-focus-ring);
+  outline-offset: -2px;
+}
+
+/* Ok simgesi koyu temada açık, açık temada koyu görünsün */
+[data-theme="dark"] .sb-accordion__button::after {
+  filter: invert(1) brightness(1.6);
+}
+
+.sb-accordion__body {
+  padding: 0.25rem 1.25rem 1.2rem;
+  color: var(--sb-text-muted);
+}
+
+.sb-accordion__body .sb-prewrap {
+  color: var(--sb-text-muted);
+}

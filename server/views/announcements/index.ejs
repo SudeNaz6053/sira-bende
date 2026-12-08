@@ -1,0 +1,89 @@
+<%- include('../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../partials/topbar') %>
+    <%- include('../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <span class="sb-chip sb-chip--coral mb-2">
+              <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
+              <span><%= total %> duyuru</span>
+            </span>
+            <h1 class="h2 mb-1">Duyurular</h1>
+            <p class="sb-text-muted mb-0">Platformdaki yenilikler, haberler ve önemli bilgilendirmeler.</p>
+          </div>
+          <% if (currentUser && currentUser.role === 'admin') { %>
+            <a href="/admin/duyurular" class="sb-btn-ghost">
+              <i class="bi bi-gear" aria-hidden="true"></i>
+              <span>Duyuruları Yönet</span>
+            </a>
+          <% } %>
+        </div>
+
+        <% if (!announcements || announcements.length === 0) { %>
+          <div class="sb-empty">
+            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+            <p class="sb-empty__text">Henüz yayınlanmış bir duyuru yok. Yeni haberler geldiğinde burada göreceksin.</p>
+            <% if (currentUser && currentUser.role === 'admin') { %>
+              <a href="/admin/duyurular/yeni" class="sb-btn-primary mt-1">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                <span>İlk Duyuruyu Yaz</span>
+              </a>
+            <% } %>
+          </div>
+        <% } else { %>
+          <div class="row g-4">
+            <% announcements.forEach(function(item) { %>
+              <div class="col-12 col-md-6 col-xl-4">
+                <article class="sb-card sb-note-card h-100 p-4 d-flex flex-column">
+                  <span class="sb-note-card__pin" aria-hidden="true"><i class="bi bi-pin-angle-fill"></i></span>
+                  <time class="sb-note-card__date"><%= item.dateFormatted %></time>
+                  <h2 class="h5 sb-note-card__title">
+                    <a href="/duyurular/<%= item.slug %>"><%= item.title %></a>
+                  </h2>
+                  <p class="sb-note-card__excerpt flex-grow-1"><%= item.excerpt %></p>
+                  <a href="/duyurular/<%= item.slug %>" class="sb-section-link align-self-start">
+                    <span>Devamını oku</span>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                  </a>
+                </article>
+              </div>
+            <% }); %>
+          </div>
+
+          <% if (totalPages > 1) { %>
+            <nav class="d-flex flex-wrap align-items-center justify-content-center gap-2 mt-4" aria-label="Duyuru sayfaları">
+              <% if (page > 1) { %>
+                <a href="/duyurular?sayfa=<%= page - 1 %>" class="sb-filter-chip" rel="prev">
+                  <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                  <span>Önceki</span>
+                </a>
+              <% } %>
+              <% for (let p = 1; p <= totalPages; p += 1) { %>
+                <a
+                  href="/duyurular?sayfa=<%= p %>"
+                  class="sb-filter-chip <%= p === page ? 'sb-filter-chip--active' : '' %>"
+                  <%= p === page ? 'aria-current="page"' : '' %>
+                ><span><%= p %></span></a>
+              <% } %>
+              <% if (page < totalPages) { %>
+                <a href="/duyurular?sayfa=<%= page + 1 %>" class="sb-filter-chip" rel="next">
+                  <span>Sonraki</span>
+                  <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </a>
+              <% } %>
+            </nav>
+          <% } %>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

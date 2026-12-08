@@ -1,0 +1,73 @@
+<%- include('../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../partials/topbar') %>
+    <%- include('../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="sb-form-shell mx-auto">
+          <div class="mb-3">
+            <a href="/duyurular" class="sb-back-link">
+              <i class="bi bi-arrow-left" aria-hidden="true"></i>
+              <span>Tüm Duyurular</span>
+            </a>
+          </div>
+
+          <% if (isPreview) { %>
+            <div class="sb-alert-error mb-3" role="status">
+              <i class="bi bi-eye-fill me-2" aria-hidden="true"></i>
+              <span>Önizleme: Bu duyuru <strong>taslak</strong> durumunda, yalnızca sen görebiliyorsun.</span>
+            </div>
+          <% } %>
+
+          <article class="sb-card sb-note-card sb-note-card--detail p-4 p-sm-5">
+            <span class="sb-note-card__pin" aria-hidden="true"><i class="bi bi-pin-angle-fill"></i></span>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+              <span class="sb-chip sb-chip--coral">
+                <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
+                <span>Duyuru</span>
+              </span>
+              <time class="sb-note-card__date mb-0"><%= announcement.dateFormatted %></time>
+              <% if (announcement.authorName) { %>
+                <span class="sb-text-muted small">· <%= announcement.authorName %></span>
+              <% } %>
+            </div>
+            <h1 class="h3 mb-3 sb-note-card__title"><%= announcement.title %></h1>
+            <%# İçerik düz metindir: otomatik escape eden etiketle yazılır, satır sonlarını CSS pre-line korur (XSS engeli) %>
+            <div class="sb-prewrap"><%= announcement.content %></div>
+          </article>
+
+          <section class="mt-4" aria-labelledby="otherAnnouncementsHeading">
+            <h2 id="otherAnnouncementsHeading" class="h5 mb-3 d-flex align-items-center gap-2">
+              <i class="bi bi-megaphone sb-section-icon sb-section-icon--coral" aria-hidden="true"></i>
+              <span>Diğer duyurular</span>
+            </h2>
+            <% if (!otherAnnouncements || otherAnnouncements.length === 0) { %>
+              <div class="sb-empty sb-empty--compact">
+                <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+                <p class="sb-empty__text">Başka yayınlanmış duyuru yok.</p>
+              </div>
+            <% } else { %>
+              <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                <% otherAnnouncements.forEach(function(item) { %>
+                  <li class="sb-inner-row p-2 px-3">
+                    <a href="/duyurular/<%= item.slug %>" class="sb-community-item-link">
+                      <span class="sb-community-item-link__title"><%= item.title %></span>
+                      <span class="sb-community-item-link__meta"><%= item.dateFormatted %></span>
+                    </a>
+                  </li>
+                <% }); %>
+              </ul>
+            <% } %>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

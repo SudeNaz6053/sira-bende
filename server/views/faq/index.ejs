@@ -1,0 +1,77 @@
+<%- include('../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../partials/topbar') %>
+    <%- include('../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <span class="sb-chip sb-chip--turquoise mb-2">
+              <i class="bi bi-question-circle-fill" aria-hidden="true"></i>
+              <span><%= faqs.length %> soru</span>
+            </span>
+            <h1 class="h2 mb-1">Sıkça Sorulan Sorular</h1>
+            <p class="sb-text-muted mb-0">Sıra Bende'yi kullanırken en çok merak edilenler.</p>
+          </div>
+          <% if (currentUser && currentUser.role === 'admin') { %>
+            <a href="/admin/sss" class="sb-btn-ghost">
+              <i class="bi bi-gear" aria-hidden="true"></i>
+              <span>SSS'yi Yönet</span>
+            </a>
+          <% } %>
+        </div>
+
+        <% if (!faqs || faqs.length === 0) { %>
+          <div class="sb-empty">
+            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+            <p class="sb-empty__text">Henüz sıkça sorulan soru eklenmemiş.</p>
+            <% if (currentUser && currentUser.role === 'admin') { %>
+              <a href="/admin/sss/yeni" class="sb-btn-primary mt-1">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                <span>İlk Soruyu Ekle</span>
+              </a>
+            <% } else { %>
+              <a href="/sorular" class="sb-btn-ghost mt-1"><span>Soru-Cevap'a Göz At</span></a>
+            <% } %>
+          </div>
+        <% } else { %>
+          <div class="accordion sb-accordion" id="faqAccordion">
+            <% faqs.forEach(function(faq, index) { %>
+              <div class="accordion-item sb-card sb-accordion__item">
+                <h2 class="accordion-header" id="faqHeading-<%= faq.id %>">
+                  <button
+                    class="accordion-button sb-accordion__button <%= index === 0 ? '' : 'collapsed' %>"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#faqCollapse-<%= faq.id %>"
+                    aria-expanded="<%= index === 0 ? 'true' : 'false' %>"
+                    aria-controls="faqCollapse-<%= faq.id %>"
+                  >
+                    <%= faq.question %>
+                  </button>
+                </h2>
+                <div
+                  id="faqCollapse-<%= faq.id %>"
+                  class="accordion-collapse collapse <%= index === 0 ? 'show' : '' %>"
+                  aria-labelledby="faqHeading-<%= faq.id %>"
+                  data-bs-parent="#faqAccordion"
+                >
+                  <div class="accordion-body sb-accordion__body">
+                    <div class="sb-prewrap"><%= faq.answer %></div>
+                  </div>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

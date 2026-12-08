@@ -1,0 +1,119 @@
+<%- include('../../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../../partials/topbar') %>
+    <%- include('../../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="sb-form-shell mx-auto">
+          <div class="mb-3">
+            <a href="/admin/duyurular" class="sb-back-link">
+              <i class="bi bi-arrow-left" aria-hidden="true"></i>
+              <span>Duyurulara Dön</span>
+            </a>
+          </div>
+
+          <section class="sb-card p-4 p-sm-5" aria-labelledby="announcementFormHeading">
+            <div class="mb-4">
+              <span class="sb-chip sb-chip--coral mb-2">
+                <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
+                <span><%= mode === 'edit' ? 'Duyuru Ayarları' : 'Yeni Duyuru' %></span>
+              </span>
+              <h1 id="announcementFormHeading" class="h3 mb-1">
+                <%= mode === 'edit' ? 'Duyuruyu Düzenle' : 'Yeni Duyuru Yaz' %>
+              </h1>
+              <p class="sb-text-muted small mb-0">
+                <% if (mode === 'edit' && announcement) { %>
+                  Paylaşılan bağlantılar bozulmasın diye adres (<code>/duyurular/<%= announcement.slug %></code>) sabit kalır.
+                <% } else { %>
+                  Adres, başlıktan otomatik üretilir (Türkçe karakterler dönüştürülür). İçerik düz metindir; HTML kullanılamaz.
+                <% } %>
+              </p>
+            </div>
+
+            <% if (errors && errors.general) { %>
+              <div class="sb-alert-error mb-3" role="alert">
+                <i class="bi bi-exclamation-circle-fill me-2" aria-hidden="true"></i>
+                <span><%= errors.general %></span>
+              </div>
+            <% } %>
+
+            <form action="<%= formAction %>" method="POST" novalidate>
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+              <div class="mb-4 sb-field">
+                <label for="announcementTitle" class="form-label sb-form-label">Başlık</label>
+                <input
+                  type="text"
+                  id="announcementTitle"
+                  name="title"
+                  class="form-control <%= (errors && errors.title) ? 'is-invalid' : '' %>"
+                  placeholder="Örn: Çalışma Alanı Özelliği Yayında!"
+                  value="<%= formData.title %>"
+                  aria-describedby="announcementTitleHelp"
+                  required
+                  minlength="3"
+                  maxlength="150"
+                >
+                <div id="announcementTitleHelp" class="sb-form-help">3–150 karakter.</div>
+                <% if (errors && errors.title) { %>
+                  <div class="sb-field-error"><%= errors.title %></div>
+                <% } %>
+              </div>
+
+              <div class="mb-4 sb-field">
+                <label for="announcementContent" class="form-label sb-form-label">İçerik</label>
+                <textarea
+                  id="announcementContent"
+                  name="content"
+                  rows="10"
+                  class="form-control <%= (errors && errors.content) ? 'is-invalid' : '' %>"
+                  placeholder="Duyuru metnini yaz. Satır sonları olduğu gibi korunur."
+                  aria-describedby="announcementContentHelp"
+                  required
+                  minlength="10"
+                  maxlength="5000"
+                ><%= formData.content %></textarea>
+                <div id="announcementContentHelp" class="sb-form-help">10–5000 karakter, düz metin.</div>
+                <% if (errors && errors.content) { %>
+                  <div class="sb-field-error"><%= errors.content %></div>
+                <% } %>
+              </div>
+
+              <div class="mb-4 sb-field">
+                <div class="form-check form-switch">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    role="switch"
+                    id="announcementPublished"
+                    name="isPublished"
+                    value="1"
+                    <%= formData.isPublished ? 'checked' : '' %>
+                    aria-describedby="announcementPublishedHelp"
+                  >
+                  <label class="form-check-label sb-form-label" for="announcementPublished">Yayınla</label>
+                </div>
+                <div id="announcementPublishedHelp" class="sb-form-help">Kapalıysa duyuru taslak olarak kaydedilir ve herkese görünmez.</div>
+              </div>
+
+              <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 pt-2">
+                <a href="/admin/duyurular" class="sb-btn-ghost">Vazgeç</a>
+                <button type="submit" class="sb-btn-primary">
+                  <i class="bi <%= mode === 'edit' ? 'bi-check2-circle' : 'bi-plus-circle' %>" aria-hidden="true"></i>
+                  <span><%= mode === 'edit' ? 'Değişiklikleri Kaydet' : 'Duyuruyu Kaydet' %></span>
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

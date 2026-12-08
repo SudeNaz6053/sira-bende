@@ -1,0 +1,149 @@
+<%- include('../../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../../partials/topbar') %>
+    <%- include('../../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="mb-3">
+          <a href="/admin" class="sb-back-link">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span>Admin Paneli</span>
+          </a>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h1 class="h2 mb-1">Duyuruları Yönet</h1>
+            <p class="sb-text-muted mb-0">Taslaklar yalnızca burada görünür; yayınlananlar herkese açıktır.</p>
+          </div>
+          <a href="/admin/duyurular/yeni" class="sb-btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>Yeni Duyuru</span>
+          </a>
+        </div>
+
+        <% if (!announcements || announcements.length === 0) { %>
+          <div class="sb-empty">
+            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+            <p class="sb-empty__text">Henüz duyuru yok. İlk duyuruyu yazarak başlayabilirsin.</p>
+            <a href="/admin/duyurular/yeni" class="sb-btn-primary mt-1">
+              <i class="bi bi-plus-circle" aria-hidden="true"></i>
+              <span>İlk Duyuruyu Yaz</span>
+            </a>
+          </div>
+        <% } else { %>
+          <section class="sb-card p-3 p-sm-4">
+            <div class="table-responsive">
+              <table class="table sb-table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col">Başlık</th>
+                    <th scope="col">Durum</th>
+                    <th scope="col">Yazar</th>
+                    <th scope="col">Tarih</th>
+                    <th scope="col" class="text-end">İşlemler</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% announcements.forEach(function(item) { %>
+                    <tr>
+                      <td class="sb-table__title">
+                        <strong><%= item.title %></strong>
+                        <div class="sb-text-muted small"><code>/duyurular/<%= item.slug %></code></div>
+                      </td>
+                      <td>
+                        <% if (item.isPublished) { %>
+                          <span class="sb-chip sb-chip--green"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Yayında</span></span>
+                        <% } else { %>
+                          <span class="sb-chip sb-chip--yellow"><i class="bi bi-pencil-fill" aria-hidden="true"></i><span>Taslak</span></span>
+                        <% } %>
+                      </td>
+                      <td><%= item.authorName || '—' %></td>
+                      <td class="text-nowrap"><%= item.dateFormatted %></td>
+                      <td>
+                        <div class="d-flex flex-wrap justify-content-end gap-2">
+                          <a
+                            href="/duyurular/<%= item.slug %><%= item.isPublished ? '' : '?onizleme=1' %>"
+                            class="sb-btn-ghost btn-sm"
+                            aria-label="<%= item.title %> duyurusunu görüntüle"
+                          >
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                            <span><%= item.isPublished ? 'Görüntüle' : 'Önizle' %></span>
+                          </a>
+                          <a href="/admin/duyurular/<%= item.id %>/duzenle" class="sb-btn-ghost btn-sm" aria-label="<%= item.title %> duyurusunu düzenle">
+                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                            <span>Düzenle</span>
+                          </a>
+                          <form action="/admin/duyurular/<%= item.id %>/yayin" method="POST" class="m-0">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button type="submit" class="sb-btn-ghost btn-sm">
+                              <i class="bi <%= item.isPublished ? 'bi-eye-slash' : 'bi-send' %>" aria-hidden="true"></i>
+                              <span><%= item.isPublished ? 'Taslağa Al' : 'Yayınla' %></span>
+                            </button>
+                          </form>
+                          <button
+                            type="button"
+                            class="sb-btn-danger btn-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteAnnouncementModal-<%= item.id %>"
+                            aria-label="<%= item.title %> duyurusunu sil"
+                          >
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                            <span>Sil</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <% announcements.forEach(function(item) { %>
+            <div
+              class="modal fade"
+              id="deleteAnnouncementModal-<%= item.id %>"
+              tabindex="-1"
+              aria-labelledby="deleteAnnouncementModalLabel-<%= item.id %>"
+              aria-hidden="true"
+            >
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content sb-modal">
+                  <div class="modal-header sb-modal__header">
+                    <h2 class="modal-title h5 mb-0" id="deleteAnnouncementModalLabel-<%= item.id %>">
+                      <i class="bi bi-trash3-fill text-warning me-2" aria-hidden="true"></i>
+                      <span>Duyuruyu Sil</span>
+                    </h2>
+                    <button type="button" class="btn-close sb-toast__close" data-bs-dismiss="modal" aria-label="Pencereyi kapat"></button>
+                  </div>
+                  <div class="modal-body">
+                    <p class="mb-2"><strong><%= item.title %></strong> duyurusunu kalıcı olarak silmek istediğine emin misin?</p>
+                    <p class="sb-text-muted small mb-0">Bu işlem geri alınamaz; duyurunun adresi de artık açılmaz. Sadece gizlemek istiyorsan "Taslağa Al"ı kullan.</p>
+                  </div>
+                  <div class="modal-footer sb-modal__footer">
+                    <button type="button" class="sb-btn-ghost" data-bs-dismiss="modal">Vazgeç</button>
+                    <form action="/admin/duyurular/<%= item.id %>/sil" method="POST" class="m-0">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="sb-btn-danger">
+                        <i class="bi bi-trash3" aria-hidden="true"></i>
+                        <span>Evet, Duyuruyu Sil</span>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }); %>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

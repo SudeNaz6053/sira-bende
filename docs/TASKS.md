@@ -18,7 +18,11 @@
   - Yapboz kapak ve tema iyileştirmesi: Üye sayısına (1–8) ve görev tamamlama oranlarına göre bölünen, kategori renk çiftiyle boyanan 3B SVG yapboz kapak yardımcısı (`server/utils/puzzle.js`, `puzzle-cover.ejs`, `workspace-card.ejs`), yumuşak lavanta açık tema yüzeyleri, `theme.js` (`pageshow`/`storage` senkronu) ve `nodemon.json` tamamlandı.
   - Ana sayfa ve dashboard (`GET /`): Girişsiz ziyaretçi açılış sayfası (`puzzle-hero`, "Nasıl Çalışır?" 3 adım) ve girişli kullanıcı dashboard'u (yan menü "Bugün X görevin var / Y gecikmiş" özeti, Toplam Puan ve SVG Seviye halkası, "Unutma!" gecikmiş/yaklaşan görev notu, yapboz kapaklı Çalışma Alanların, Son Etkinlikler, maskot ve mor-gece dağ silüetli Günün Sözü) ile her iki görünümde zorunlu **"Topluluk"** satırı (`community-row.ejs`) tamamlandı.
   - Sayaçlar, çevrimiçi takibi ve site haritası: `sb_visited` çerez yöntemli ziyaretçi sayacı (`visitor_logs`), `visitor_id` ile son 5 dk çevrimiçi üye/misafir takibi (`user_sessions`, 60 sn önbellekli `footer.ejs` kırılımı, çıkışta ve pasif hesap düşürmede `removeOnlineSession`), `/site-haritasi` (HTML) + `/sitemap.xml` (yalnızca herkese açık adresleri içeren XML escape'li dinamik XML) ve `docs/SUNUM_NOTLARI.md` Gün 4 soru-cevapları tamamlandı.
-- **Sıradaki iş: Gün 5** (Duyurular ve SSS: `upload` middleware'i `memoryStorage` + magic bytes + 5 MB sınır, admin duyuru yönetimi, `/duyurular` ve `/duyurular/:slug` sayfaları, ana sayfadaki "Son Duyurular" kartının doldurulması, admin SSS yönetimi ve `/sss` akordeon sayfası). _(Not: `/profil` ad-soyad/şifre değiştirme, avatar ve puan özeti Gün 6 akışında tamamlanacaktır.)_
+- **Gün 5 tamamlandı (5.1 hariç, 8 Aralık 2026):**
+  - Duyurular: herkese açık `/duyurular` (sayfa başı 10, `?sayfa=` doğrulamalı) ve `/duyurular/:slug` (taslak 404, admin için `?onizleme=1`), yapışkan not kartları, "Diğer duyurular"; admin `/admin/duyurular` (liste, yeni, düzenle, silme modalı, yayınla/taslağa al, slug `-2` çakışma desteği ve düzenlemede sabit slug, yazar session'dan).
+  - SSS: `/sss` Bootstrap akordeon (yalnızca aktif, `sort_order` sırasıyla); admin `/admin/sss` (liste, yeni, düzenle, silme modalı, aktif/pasif; sıra 0–999 tam sayı).
+  - `/admin` minimal panel (Duyuruları/SSS'yi Yönet kartları), `adminRoutes.js` içinde çift katman `isAuth + isAdmin`, seed'e 4 duyuru + 6 SSS, `SUNUM_NOTLARI.md` Gün 5 soru-cevapları.
+- **Sıradaki iş: Gün 6** (Galeri + profil fotoğrafı: `upload` middleware'i `memoryStorage` + magic bytes + 5 MB sınır + yükleme rate limiter'ı, admin galeri yönetimi, `/galeri` ve tam ekran görüntüleyici, `users.avatar`). _(Not: `/profil` ad-soyad/şifre değiştirme, avatar ve puan özeti Gün 6 akışında tamamlanacaktır.)_
 
 Her adımda bir **Test** satırı vardır. Test kullanıcıyla birlikte geçmeden adım `[x]` yapılmaz.
 
@@ -122,11 +126,11 @@ Başlamadan önce `BUSINESS_RULES.md`, `DATABASE.md` ve `SECURITY.md` §5 başta
 
 Başlamadan önce `SECURITY.md` §7, §11 ve `DATABASE.md` baştan sona okunur.
 
-- [ ] **5.1** `utils/slug.js` (ortak/genişletilmiş kontrol) ve `upload` middleware'i (`memoryStorage`, magic bytes, rastgele ad, 5 MB sınır) + yükleme rate limiter'ı. **Test:** `.jpg` yapılmış `.txt` reddedilir ve diske yazılmaz; 5 MB üstü reddedilir.
-- [ ] **5.2** Admin duyuru yönetimi (liste, oluştur, düzenle, sil, yayın durumu; `upload → csurf` sırası). **Test:** Admin olmayan 403; `<script>` içeren içerik düz metin görünüyor.
-- [ ] **5.3** Herkese açık `/duyurular` listesi, `/duyurular/:slug` detay sayfası ve ana sayfadaki **"Son Duyurular"** kartının gerçek verilerle doldurulması. **Test:** Taslak görünmüyor; slug açılıyor; ana sayfa kartında son 3 duyuru görünüyor.
-- [ ] **5.4** Admin SSS yönetimi ve `/sss` (veya ilgili SSS görünümü) açılır-kapanır akordeon sayfası. **Test:** Pasif SSS görünmüyor.
-- [ ] **5.5** Gün sonu: seed (yayınlanmış/taslak duyurular, aktif/pasif SSS), kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
+- [~] **5.1** _(Kullanıcı kararıyla Gün 6'ya ertelendi: duyurularda görsel yok, `slug.js` olduğu gibi yeniden kullanıldı; `upload` middleware'i galeriyle birlikte yazılacak.)_ `utils/slug.js` (ortak/genişletilmiş kontrol) ve `upload` middleware'i (`memoryStorage`, magic bytes, rastgele ad, 5 MB sınır) + yükleme rate limiter'ı. **Test:** `.jpg` yapılmış `.txt` reddedilir ve diske yazılmaz; 5 MB üstü reddedilir.
+- [x] **5.2** Admin duyuru yönetimi (liste, oluştur, düzenle, sil, yayın durumu; `upload → csurf` sırası). **Test:** Admin olmayan 403; `<script>` içeren içerik düz metin görünüyor.
+- [x] **5.3** Herkese açık `/duyurular` listesi, `/duyurular/:slug` detay sayfası ve ana sayfadaki **"Son Duyurular"** kartının gerçek verilerle doldurulması. **Test:** Taslak görünmüyor; slug açılıyor; ana sayfa kartında son 3 duyuru görünüyor.
+- [x] **5.4** Admin SSS yönetimi ve `/sss` (veya ilgili SSS görünümü) açılır-kapanır akordeon sayfası. **Test:** Pasif SSS görünmüyor.
+- [x] **5.5** Gün sonu: seed (yayınlanmış/taslak duyurular, aktif/pasif SSS), kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
 
 ---
 

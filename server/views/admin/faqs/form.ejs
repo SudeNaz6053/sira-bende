@@ -1,0 +1,116 @@
+<%- include('../../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../../partials/topbar') %>
+    <%- include('../../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="sb-form-shell mx-auto">
+          <div class="mb-3">
+            <a href="/admin/sss" class="sb-back-link">
+              <i class="bi bi-arrow-left" aria-hidden="true"></i>
+              <span>SSS Listesine Dön</span>
+            </a>
+          </div>
+
+          <section class="sb-card p-4 p-sm-5" aria-labelledby="faqFormHeading">
+            <div class="mb-4">
+              <span class="sb-chip sb-chip--turquoise mb-2">
+                <i class="bi bi-question-circle-fill" aria-hidden="true"></i>
+                <span><%= mode === 'edit' ? 'SSS Düzenle' : 'Yeni SSS' %></span>
+              </span>
+              <h1 id="faqFormHeading" class="h3 mb-1">
+                <%= mode === 'edit' ? 'SSS Kaydını Düzenle' : 'Yeni SSS Ekle' %>
+              </h1>
+              <p class="sb-text-muted small mb-0">Cevap düz metindir; HTML kullanılamaz, satır sonları korunur.</p>
+            </div>
+
+            <% if (errors && errors.general) { %>
+              <div class="sb-alert-error mb-3" role="alert">
+                <i class="bi bi-exclamation-circle-fill me-2" aria-hidden="true"></i>
+                <span><%= errors.general %></span>
+              </div>
+            <% } %>
+
+            <form action="<%= formAction %>" method="POST" novalidate>
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+              <div class="mb-4 sb-field">
+                <label for="faqQuestion" class="form-label sb-form-label">Soru</label>
+                <input
+                  type="text"
+                  id="faqQuestion"
+                  name="question"
+                  class="form-control <%= (errors && errors.question) ? 'is-invalid' : '' %>"
+                  placeholder="Örn: Puan nasıl hesaplanır?"
+                  value="<%= formData.question %>"
+                  aria-describedby="faqQuestionHelp"
+                  required
+                  minlength="5"
+                  maxlength="200"
+                >
+                <div id="faqQuestionHelp" class="sb-form-help">5–200 karakter.</div>
+                <% if (errors && errors.question) { %>
+                  <div class="sb-field-error"><%= errors.question %></div>
+                <% } %>
+              </div>
+
+              <div class="mb-4 sb-field">
+                <label for="faqAnswer" class="form-label sb-form-label">Cevap</label>
+                <textarea
+                  id="faqAnswer"
+                  name="answer"
+                  rows="7"
+                  class="form-control <%= (errors && errors.answer) ? 'is-invalid' : '' %>"
+                  aria-describedby="faqAnswerHelp"
+                  required
+                  minlength="5"
+                  maxlength="2000"
+                ><%= formData.answer %></textarea>
+                <div id="faqAnswerHelp" class="sb-form-help">5–2000 karakter, düz metin.</div>
+                <% if (errors && errors.answer) { %>
+                  <div class="sb-field-error"><%= errors.answer %></div>
+                <% } %>
+              </div>
+
+              <div class="mb-4 sb-field">
+                <label for="faqSortOrder" class="form-label sb-form-label">Sıra Numarası</label>
+                <input
+                  type="number"
+                  id="faqSortOrder"
+                  name="sortOrder"
+                  class="form-control <%= (errors && errors.sortOrder) ? 'is-invalid' : '' %>"
+                  value="<%= formData.sortOrder %>"
+                  aria-describedby="faqSortOrderHelp"
+                  required
+                  min="0"
+                  max="999"
+                  step="1"
+                  inputmode="numeric"
+                >
+                <div id="faqSortOrderHelp" class="sb-form-help">0–999 arası tam sayı. Küçük olan listede üstte görünür.</div>
+                <% if (errors && errors.sortOrder) { %>
+                  <div class="sb-field-error"><%= errors.sortOrder %></div>
+                <% } %>
+              </div>
+
+              <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 pt-2">
+                <a href="/admin/sss" class="sb-btn-ghost">Vazgeç</a>
+                <button type="submit" class="sb-btn-primary">
+                  <i class="bi <%= mode === 'edit' ? 'bi-check2-circle' : 'bi-plus-circle' %>" aria-hidden="true"></i>
+                  <span><%= mode === 'edit' ? 'Değişiklikleri Kaydet' : 'SSS Ekle' %></span>
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

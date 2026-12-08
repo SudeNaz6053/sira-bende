@@ -79,8 +79,20 @@ Bu dosya her günün sonunda güncellenir (V47). Ajan, o gün yazılan kodu dosy
 - **Soru: Çalışma alanı kartlarındaki yapboz kapaklar (`puzzle.js`) nasıl üretiliyor? Helmet CSP `'unsafe-inline'` kapalıyken dinamik doluluk oranlarını nasıl çizdiniz?**
   - **Cevap:** Helmet CSP'de `'unsafe-inline'` kapalı olduğu için hiçbir şablonda satır içi `style="width: ..."` veya `style="fill: ..."` kullanmadık. Bunun yerine `server/utils/puzzle.js` sunucu tarafında üye sayısına göre (1'den 8 parçaya kadar) birbirine kenetlenen Bezier eğrili SVG yapboz parçalarını hesaplar; her parçanın görev tamamlama yüzdesine (`tamamlanan / atanan`) göre aşağıdan yukarıya dolması için her parçaya benzersiz `uid`'li bir SVG `<clipPath>` dikdörtgeni (`y` ve `height` öznitelikleriyle) üretir. Aynı şekilde seviye halkası (`stroke-dashoffset`) ve ilerleme çubuğu (`<progress value="...">`) da tamamen standart HTML/SVG öznitelikleriyle CSP'yi hiç delmeden çalışır.
 
-## Gün 5 — Duyurular ve SSS
-_Henüz yapılmadı._
+## Gün 5 — Duyurular ve SSS (8 Aralık 2026)
+
+- **Soru: İki duyurunun başlığı aynıysa slug çakışmasını nasıl çözdünüz? Düzenleyince slug neden değişmiyor?**
+  - **Cevap:** `server/utils/slug.js` içindeki `generateUniqueSlug`, başlığı `slugify` (`locale: 'tr'`) ile çevirir (`Çalışma Alanı Özelliği Yayında!` → `calisma-alani-ozelligi-yayinda`). Veritabanında aynı slug varsa sonuna `-2`, `-3` ekler; ayrıca `slug` sütununda UNIQUE indeks vardır. Slug yalnızca oluştururken üretilir; düzenlemede başlık değişse de slug sabit kalır, çünkü paylaşılmış bağlantılar ve arama motoru kayıtları bozulmasın.
+- **Soru: Taslak ile yayınlanmış duyuru farkı nasıl uygulanıyor? Taslağı adresini bilen biri görebilir mi?**
+  - **Cevap:** `announcements.is_published` alanı vardır. Liste, ana sayfa kartı ve `sitemap.xml` yalnızca `is_published = true` kayıtları sorgular. `/duyurular/:slug` taslak için **404** döner (varlığı bile belli edilmez). Yalnızca `?onizleme=1` ile ve veritabanında doğrulanmış aktif admin ise taslak, "Önizleme" uyarısıyla açılır. Yayınla/Taslağa al işlemi POST + CSRF'dir; GET veri değiştirmez.
+- **Soru: Duyuru içine `<script>` yazılırsa ne olur? Neden zengin metin (HTML) editörü yok?**
+  - **Cevap:** İçerik **düz metin** olarak saklanır ve yalnızca `<%= %>` ile basılır; EJS HTML'i otomatik escape eder, yani `<script>` ekranda yazı olarak görünür, çalışmaz (XSS engeli). Satır sonları CSS `white-space: pre-line` ile korunur. Ek olarak Helmet CSP satır içi script'i engeller. HTML'e izin vermek için sanitizer paketi gerekirdi; yığında yok ve onaysız paket eklenmez.
+- **Soru: Admin sayfalarını nasıl koruyorsunuz? Neden hem `app.js`'te hem router içinde kontrol var?**
+  - **Cevap:** **Çift katman:** `app.js`'te `app.use('/admin', isAuth, isAdmin)` ve `adminRoutes.js` içinde `router.use(isAuth, isAdmin)` vardır. Biri yanlışlıkla silinse bile diğeri korur. Girişsiz kullanıcı `/giris?url=...` adresine yönlenir, admin olmayan **403** alır. `isAuth` her istekte hesabın aktifliğini ve rolü veritabanından da kontrol eder. Butonu gizlemek güvenlik sayılmaz; kontrol sunucudadır.
+- **Soru: Formdan gelen alanlar nasıl güvenceye alındı? Biri `userId` veya `slug` göndererek yazarı değiştirebilir mi?**
+  - **Cevap:** Hayır. `req.body` doğrudan `create/update`'e verilmez (mass assignment); yalnızca `title`, `content`, `isPublished` ayıklanır. Yazar `req.session.userId`'den, slug sunucuda başlıktan üretilir. Girdiler `express-validator` ile doğrulanır (başlık 3–150, içerik 10–5000), `:id` parametresi regex ile doğrulanır; geçersizse 404.
+- **Soru: SSS akordeonu nasıl çalışıyor, sıralama nasıl belirleniyor?**
+  - **Cevap:** Bootstrap'in `collapse` bileşeni kullanıldı (`data-bs-toggle`, `data-bs-parent` ile aynı anda tek madde açık); ek JS veya satır içi script gerekmedi. Yalnızca `is_active = true` kayıtlar `sort_order` küçükten büyüğe (eşitlikte `id`) listelenir. Admin sıra numarasını 0–999 tam sayı olarak girer; pasif kayıt `/sss` sayfasında görünmez. Cevaplar da düz metindir.
 
 ## Gün 6 — Galeri ve profil fotoğrafı
 _Henüz yapılmadı._
