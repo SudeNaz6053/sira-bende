@@ -2996,3 +2996,53 @@ h3,
 .sb-accordion__body .sb-prewrap {
   color: var(--sb-text-muted);
 }
+
+/* ==========================================================================
+   Gün 7 — Soru-Cevap kartları ve cevap dizisi (iki tema uyumlu)
+   ========================================================================== */
+
+.sb-qa-card__author {
+  color: var(--sb-text);
+  overflow-wrap: anywhere;
+}
+
+.sb-qa-card__title {
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+}
+
+.sb-qa-card__title a {
+  color: var(--sb-text);
+  text-decoration: none;
+}
+
+.sb-qa-card__title a:hover,
+.sb-qa-card__title a:focus-visible {
+  color: var(--sb-link-hover);
+  text-decoration: underline;
+}
+
+.sb-qa-card__excerpt {
+  color: var(--sb-text-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.sb-qa-detail:hover,
+.sb-answer-card:hover {
+  transform: none;
+}
+
+.sb-qa-detail__title {
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.sb-answer-card {
+  border-left: 3px solid var(--sb-turquoise);
+}
+
+[data-theme="light"] .sb-answer-card {
+  border-left-color: #0d8a7f;
+}

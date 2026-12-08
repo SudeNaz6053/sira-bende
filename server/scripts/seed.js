@@ -33,9 +33,12 @@ function makeSlug(text) {
   return slugify(text, { lower: true, strict: true, locale: 'tr' });
 }
 
-function daysFromNow(days) {
+function daysFromNow(days, extraHours = 0) {
   const date = new Date();
   date.setDate(date.getDate() + days);
+  if (extraHours !== 0) {
+    date.setHours(date.getHours() + extraHours);
+  }
   return date;
 }
 
@@ -437,6 +440,120 @@ async function seedDatabase() {
       { validate: true, transaction }
     );
 
+    // 10) Soru-Cevap (Gün 7): farklı demo kullanıcılardan 3 Türkçe soru (slug dönüşümü örneğiyle)
+    //     ve her birine eskiden yeniye sıralı 2-3 cevap (toplam 8 cevap).
+    const q1Title = 'Öğrenci evinde bulaşık ve çöp sırasını nasıl adil kuruyorsunuz?';
+    const q2Title = 'Dönem projelerinde görev zorluklarını belirlerken nasıl uzlaşıyorsunuz?';
+    const q3Title = 'Çalışma alanında kimsenin almadığı havuz görevleri için ne yapıyorsunuz?';
+
+    const q1Slug = makeSlug(q1Title);
+    const q2Slug = makeSlug(q2Title);
+    const q3Slug = makeSlug(q3Title);
+
+    await Question.bulkCreate(
+      [
+        {
+          userId: mehmet.id,
+          title: q1Title,
+          slug: q1Slug,
+          content:
+            'Dört kişilik öğrenci evimizde hafta içi ders saatlerimiz çok farklı olduğu için temizlik ve çöp çıkarma işleri hep aynı kişilere kalabiliyor.\n\nHaftalık sabit gün belirlemek mi daha iyi çalışıyor, yoksa işleri puanlayıp sırayla devretmek mi? Deneyimlerinizi merak ediyorum.',
+          createdAt: daysFromNow(-5),
+        },
+        {
+          userId: elif.id,
+          title: q2Title,
+          slug: q2Slug,
+          content:
+            'Dört kişilik yazılım proje ekibimizde veritabanı kurulumu ile sunum slaytlarının hazırlanması aynı emeği gerektirmiyor.\n\nGörev açarken Kolay, Orta, Zor ve Çok Zor seviyelerini neye göre seçiyorsunuz? Sonradan itiraz olmaması için nasıl bir kural koydunuz?',
+          createdAt: daysFromNow(-3),
+        },
+        {
+          userId: ayse.id,
+          title: q3Title,
+          slug: q3Slug,
+          content:
+            'Ev veya kulüp çalışma alanımızda bazı görevleri gönüllü alınması için havuza bırakıyoruz ama özellikle hafta sonu temizliği gibi zor işler birkaç gün sahipsiz kalabiliyor.\n\nHavuzda bekleyen görevlerin gecikmemesi için aranızda nasıl bir yöntem uyguluyorsunuz?',
+          createdAt: daysFromNow(-1),
+        },
+      ],
+      { validate: true, transaction }
+    );
+
+    const createdQuestions = await Question.findAll({ transaction });
+    const questionsBySlug = new Map(createdQuestions.map((q) => [q.slug, q]));
+
+    const q1 = questionsBySlug.get(q1Slug);
+    const q2 = questionsBySlug.get(q2Slug);
+    const q3 = questionsBySlug.get(q3Slug);
+
+    await Answer.bulkCreate(
+      [
+        // Soru 1 cevapları (3 cevap, eskiden yeniye)
+        {
+          questionId: q1.id,
+          userId: ayse.id,
+          content:
+            'Biz sabit gün yerine puan sistemine geçtik. Mutfak temizliği gibi yorucu bir işi yapan kişi yüksek puan alıyor; çöp çıkarma ve market gibi kolay işleri diğer arkadaşlar tamamlayarak puanı dengeliyor.',
+          createdAt: daysFromNow(-5, 3),
+        },
+        {
+          questionId: q1.id,
+          userId: zeynep.id,
+          content:
+            'Sınav haftalarında herkesin programı değiştiği için sabit gün bizde hep aksadı. Görevlere son tarih koyup 2 gün öncesinden kimin müsait olduğuna göre atamak çok daha rahat oldu.',
+          createdAt: daysFromNow(-4, 2),
+        },
+        {
+          questionId: q1.id,
+          userId: can.id,
+          content:
+            'Küçük bir ipucu: büyük temizliği tek görev yapmak yerine "ocak ve tezgâh", "banyo", "salon süpürme" diye ayrı görevlere bölünce kimse gözünde büyütmüyor.',
+          createdAt: daysFromNow(-4, 6),
+        },
+
+        // Soru 2 cevapları (2 cevap, eskiden yeniye)
+        {
+          questionId: q2.id,
+          userId: zeynep.id,
+          content:
+            'Biz tahmini süreye bakıyoruz: 30 dakikadan kısa işler Kolay, 1-2 saatlik işler Orta, yarım gün sürenler Zor, tüm mimariyi etkileyen işler Çok Zor oluyor. Görevi açarken ekipçe 2 dakikada kararlaştırıyoruz.',
+          createdAt: daysFromNow(-3, 4),
+        },
+        {
+          questionId: q2.id,
+          userId: mehmet.id,
+          content:
+            'Ek olarak bir görev beklenenden çok uzarsa yöneticiden zorluk derecesini güncellemesini istiyoruz; böylece herkesin puanı gerçek emeğini yansıtıyor.',
+          createdAt: daysFromNow(-2, 1),
+        },
+
+        // Soru 3 cevapları (3 cevap, eskiden yeniye)
+        {
+          questionId: q3.id,
+          userId: can.id,
+          content:
+            'Havuzdaki görev 48 saat boyunca alınmazsa o hafta puanı en düşük olan üyeye atıyoruz. Bu kuralı baştan koyunca herkes havuzdan kendine uygun işi erkenden seçmeye başladı.',
+          createdAt: daysFromNow(-1, 2),
+        },
+        {
+          questionId: q3.id,
+          userId: elif.id,
+          content:
+            'Kimsenin almak istemediği işlerin zorluk seviyesini bir kademe artırmak da işe yarıyor. Zor veya Çok Zor olunca puan getirisi arttığı için gönüllü bulmak kolaylaşıyor.',
+          createdAt: daysFromNow(-1, 5),
+        },
+        {
+          questionId: q3.id,
+          userId: zeynep.id,
+          content:
+            'Biz pazar akşamı 10 dakikalık kısa bir kontrol yapıyoruz; havuzda kalan iş varsa hemen o anda paylaşıp yeni haftaya temiz başlıyoruz.',
+          createdAt: daysFromNow(-1, 8),
+        },
+      ],
+      { validate: true, transaction }
+    );
+
     await transaction.commit();
 
     console.log('Seed işlemi başarıyla tamamlandı:');
@@ -445,6 +562,7 @@ async function seedDatabase() {
     console.log('- 14 görev eklendi (6 tamamlandı, 3 devam ediyor, 5 atandı; 3 havuz ve 2 gecikmiş görev dahil).');
     console.log('- 4 duyuru eklendi (3 yayınlanmış + 1 taslak).');
     console.log('- 6 SSS kaydı eklendi.');
+    console.log('- 3 topluluk sorusu ve 8 cevap eklendi.');
   } catch (err) {
     if (transaction) {
       await transaction.rollback();

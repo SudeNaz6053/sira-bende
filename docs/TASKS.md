@@ -22,7 +22,11 @@
   - Duyurular: herkese açık `/duyurular` (sayfa başı 10, `?sayfa=` doğrulamalı) ve `/duyurular/:slug` (taslak 404, admin için `?onizleme=1`), yapışkan not kartları, "Diğer duyurular"; admin `/admin/duyurular` (liste, yeni, düzenle, silme modalı, yayınla/taslağa al, slug `-2` çakışma desteği ve düzenlemede sabit slug, yazar session'dan).
   - SSS: `/sss` Bootstrap akordeon (yalnızca aktif, `sort_order` sırasıyla); admin `/admin/sss` (liste, yeni, düzenle, silme modalı, aktif/pasif; sıra 0–999 tam sayı).
   - `/admin` minimal panel (Duyuruları/SSS'yi Yönet kartları), `adminRoutes.js` içinde çift katman `isAuth + isAdmin`, seed'e 4 duyuru + 6 SSS, `SUNUM_NOTLARI.md` Gün 5 soru-cevapları.
-- **Sıradaki iş: Gün 6** (Galeri + profil fotoğrafı: `upload` middleware'i `memoryStorage` + magic bytes + 5 MB sınır + yükleme rate limiter'ı, admin galeri yönetimi, `/galeri` ve tam ekran görüntüleyici, `users.avatar`). _(Not: `/profil` ad-soyad/şifre değiştirme, avatar ve puan özeti Gün 6 akışında tamamlanacaktır.)_
+- **Gün 7 tamamlandı (7.1 – 7.4, 8 Aralık 2026 — Gün 6 kota nedeniyle sonraya alındı):**
+  - Herkese açık Soru-Cevap: `/sorular` (en yeni üstte, sayfa başı 10, `?sayfa=` doğrulamalı, baş harf yuvarlaklı yazar, cevap sayısı rozeti, özet, `.sb-empty`) ve `/sorular/:slug` (soru detayı + eskiden yeniye cevaplar, ziyaretçiye güvenli `?url=` dönüşlü giriş bağlantısı).
+  - Girişli işlemler ve güvenlik: `GET/POST /sorular/sor` (başlık 10–150, içerik 20–3000, Türkçe `slugify`, `-2` çakışma ve `'sor'` ayrılmış kelime koruması, 15 dk 5 soru hız sınırı), `POST /sorular/:slug/cevap` (5–2000 karakter, 15 dk 15 cevap hız sınırı), `POST /sorular/:id/sil` ve `POST /cevaplar/:id/sil` (yalnızca kendi kaydı veya admin, başkasınınkini silmeye çalışana 403, `ON DELETE CASCADE`, Bootstrap onay modal'ı).
+  - Ana sayfa "Son Sorular" kartı ve `/site-haritasi` + `/sitemap.xml` uyumu doğrulandı; `seed.js`'e 3 Türkçe soru + 8 cevap ve `docs/SUNUM_NOTLARI.md`'ye Gün 7 soru-cevapları eklendi.
+- **Sıradaki iş: Gün 6** (Galeri + profil fotoğrafı: `upload` middleware'i `memoryStorage` + magic bytes + 5 MB sınır + yükleme rate limiter'ı, admin galeri yönetimi, `/galeri` ve tam ekran görüntüleyici, `users.avatar` ve `/profil`), **ardından Gün 8** (Admin paneli).
 
 Her adımda bir **Test** satırı vardır. Test kullanıcıyla birlikte geçmeden adım `[x]` yapılmaz.
 
@@ -143,12 +147,12 @@ Başlamadan önce `SECURITY.md` §7, §11 ve `DATABASE.md` baştan sona okunur.
 
 ---
 
-# GÜN 7 — Soru-Cevap
+# GÜN 7 — Soru-Cevap (8 Aralık 2026 — Gün 6'dan önce tamamlandı)
 
-- [ ] **7.1** Soru oluşturma (slug), `/sorular` listesi, `/sorular/:slug` detay sayfası ve ana sayfadaki **"Son Sorular"** kartının son 3 soruyla doldurulması. **Test:** Ziyaretçi okur ama soramaz; slug'lı adres açılır.
-- [ ] **7.2** Cevap yazma. **Test:** Ziyaretçi cevap yazamaz (girişe yönlenir).
-- [ ] **7.3** Kullanıcının yalnızca kendi soru/cevabını silmesi (Bootstrap onay modal'ı ile). **Test:** Başkasının sorusunu silmeye çalışınca reddedilir.
-- [ ] **7.4** Gün sonu: seed (sorular ve cevaplar), kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
+- [x] **7.1** Soru oluşturma (`GET/POST /sorular/sor`, Türkçe slug + `-2` çakışma + 15 dk 5 soru hız sınırı), `/sorular` listesi (sayfa başı 10), `/sorular/:slug` detay sayfası ve ana sayfadaki **"Son Sorular"** kartı ile `/sitemap.xml` uyumu. **Test:** Ziyaretçi okur ama soramaz; slug'lı adres açılır.
+- [x] **7.2** Cevap yazma (`POST /sorular/:slug/cevap`, 5–2000 karakter, 15 dk 15 cevap hız sınırı). **Test:** Ziyaretçi cevap yazamaz (girişe yönlenir).
+- [x] **7.3** Kullanıcının yalnızca kendi soru/cevabını (admin'in ise tümünü) silmesi (`POST /sorular/:id/sil`, `POST /cevaplar/:id/sil`, Bootstrap onay modal'ı ve `CASCADE`). **Test:** Başkasının sorusunu/cevabını silmeye çalışınca 403 döner.
+- [x] **7.4** Gün sonu: seed (3 soru ve 8 cevap), kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
 
 ---
 

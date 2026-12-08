@@ -1,6 +1,7 @@
 'use strict';
 
 const rateLimit = require('express-rate-limit');
+const AppError = require('../utils/AppError');
 const { getSafeRedirectUrl } = require('../utils/safeRedirect');
 
 /**
@@ -81,7 +82,63 @@ const registerLimiter = rateLimit({
   },
 });
 
+/**
+ * POST /sorular/sor rotası için spam koruması (Gün 7).
+ * 15 dakikada en fazla 5 soru gönderimine izin verir; aşılırsa 429 durum kodu ve Türkçe mesaj döner.
+ */
+const questionLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 dakika
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => {
+    const rateLimitMessage = 'Çok fazla soru gönderdin, 15 dakika sonra tekrar dene.';
+    const preservedTitle =
+      req.body && typeof req.body.title === 'string'
+        ? req.body.title.replace(/\s+/g, ' ').trim().slice(0, 150)
+        : '';
+    const preservedContent =
+      req.body && typeof req.body.content === 'string'
+        ? req.body.content.replace(/\r\n?/g, '\n').trim().slice(0, 3000)
+        : '';
+
+    res.locals.flash = {
+      type: 'error',
+      message: rateLimitMessage,
+    };
+
+    return res.status(429).render('questions/form', {
+      pageTitle: 'Soru Sor',
+      errors: {
+        general: rateLimitMessage,
+      },
+      formData: {
+        title: preservedTitle,
+        content: preservedContent,
+      },
+    });
+  },
+});
+
+/**
+ * POST /sorular/:slug/cevap rotası için spam koruması (Gün 7).
+ * 15 dakikada en fazla 15 cevap gönderimine izin verir; aşılırsa 429 durum kodu ve Türkçe mesaj döner.
+ */
+const answerLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 dakika
+  limit: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res, next) => {
+    return next(
+      new AppError('Çok fazla cevap gönderdin, 15 dakika sonra tekrar dene.', 429)
+    );
+  },
+});
+
 module.exports = {
   loginLimiter,
   registerLimiter,
+  questionLimiter,
+  answerLimiter,
 };

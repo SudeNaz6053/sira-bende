@@ -95,10 +95,20 @@ Bu dosya her günün sonunda güncellenir (V47). Ajan, o gün yazılan kodu dosy
   - **Cevap:** Bootstrap'in `collapse` bileşeni kullanıldı (`data-bs-toggle`, `data-bs-parent` ile aynı anda tek madde açık); ek JS veya satır içi script gerekmedi. Yalnızca `is_active = true` kayıtlar `sort_order` küçükten büyüğe (eşitlikte `id`) listelenir. Admin sıra numarasını 0–999 tam sayı olarak girer; pasif kayıt `/sss` sayfasında görünmez. Cevaplar da düz metindir.
 
 ## Gün 6 — Galeri ve profil fotoğrafı
-_Henüz yapılmadı._
+_Kota planlaması nedeniyle Gün 7'den sonraya alındı; sıradaki oturumda yapılacak._
 
-## Gün 7 — Soru-Cevap
-_Henüz yapılmadı._
+## Gün 7 — Soru-Cevap (8 Aralık 2026)
+
+- **Soru: Bir kullanıcı başka bir kullanıcının sorusunu veya cevabını POST isteği göndererek silebilir mi? Yetki kontrolünü nasıl yaptınız?**
+  - **Cevap:** Hayır. Arayüzde başkasının soru/cevabında "Sil" butonunu gizlemek sadece görsel kolaylıktır; asıl kontrol sunucuda (`questionController.deleteQuestion` ve `deleteAnswer`) yapılır. Önce `isAuth` oturumu ve hesabın aktifliğini doğrular, ardından kaydın `userId` alanı `req.session.userId` ile karşılaştırılır (`canDeleteRecord`). İstek sahibi kaydın yazarı **değilse** ve rolü `'admin'` **değilse** sunucu işlemi reddeder ve **403** döndürür (IDOR ve yetkisiz silme engeli). Admin ise moderasyon amacıyla her soruyu ve cevabı silebilir.
+- **Soru: Bir soru silindiğinde ona yazılmış cevaplara veritabanında ne oluyor? Yetim (sahipsiz) cevap kaydı kalır mı?**
+  - **Cevap:** Kalmaz. `server/models/index.js` içinde `Question.hasMany(Answer)` ve `Answer.belongsTo(Question)` ilişkisinde `onDelete: 'CASCADE'` tanımlıdır. Soru silindiğinde MySQL yabancı anahtar kısıtı (`FOREIGN KEY ... ON DELETE CASCADE`) o soruya bağlı tüm cevapları otomatik ve atomik olarak temizler. Geri alınamaz bir işlem olduğu için arayüzde `confirm()` yerine Bootstrap onay modal'ı kullanılır ve kullanıcıya cevapların da silineceği açıkça bildirilir.
+- **Soru: Soru-cevap modülünde bot veya spam saldırılarını nasıl önlediniz?**
+  - **Cevap:** `express-rate-limit` ile iki ayrı hız sınırı koyduk (`server/middleware/rateLimiters.js`): `POST /sorular/sor` rotasında **15 dakikada en fazla 5 soru**, `POST /sorular/:slug/cevap` rotasında **15 dakikada en fazla 15 cevap** gönderilebilir. Sınır aşıldığında sunucu veritabanına yazmadan **429 (Too Many Requests)** durum kodu ve Türkçe uyarı mesajı döndürür. Ayrıca tüm POST formlarında `csurf` (`_csrf` gizli alanı) ve `express-validator` uzunluk sınırları (başlık 10–150, soru 20–3000, cevap 5–2000 karakter) zorunludur.
+- **Soru: Soru adreslerindeki slug nasıl üretiliyor? Birisi sorunun başlığını `"Sor"` yaparsa `/sorular/sor` sayfasıyla çakışır mı?**
+  - **Cevap:** `generateUniqueSlug` yardımcımız başlığı `slugify(..., { lower: true, strict: true, locale: 'tr' })` ile Türkçe karakterleri dönüştürerek (`Öğrenci evinde bulaşık ve çöp...` → `ogrenci-evinde-bulasik-ve-cop...`) temiz bir URL'ye çevirir. Aynı slug veritabanında varsa sonuna `-2`, `-3` ekler. Ayrıca `reservedSlugs: ['sor', 'yeni']` verdiğimiz için bir kullanıcı başlığı `"Sor"` yapsa bile üretilen slug otomatik olarak `sor-2` olur; üstelik `questionRoutes.js` içinde `/sorular/sor` rotası `/sorular/:slug` rotasından önce tanımlanmıştır.
+- **Soru: Soru ve cevap kartlarında kullanıcıların hangi bilgileri görünüyor, XSS'e karşı nasıl korunuyor?**
+  - **Cevap:** Gizlilik kuralımız (G7, `SECURITY.md` §15) gereği `User` tablosundan yalnızca `id`, `firstName` ve `lastName` sütunları çekilir; `email` alanı sorguya bile dahil edilmez. Arayüzde sadece ad-soyad ve baş harf yuvarlağı (`.sb-avatar`) gösterilir. Soru ve cevap metinleri düz metin olarak saklanır, EJS'de yalnızca otomatik HTML escape yapan `<%= %>` ile basılır ve satır sonları CSS `white-space: pre-line` (`.sb-prewrap`) ile korunur.
 
 ## Gün 8 — Admin paneli
 _Henüz yapılmadı._

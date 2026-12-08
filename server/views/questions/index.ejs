@@ -1,0 +1,114 @@
+<%- include('../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../partials/topbar') %>
+    <%- include('../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <span class="sb-chip sb-chip--turquoise mb-2">
+              <i class="bi bi-chat-left-quote-fill" aria-hidden="true"></i>
+              <span><%= total %> soru</span>
+            </span>
+            <h1 class="h2 mb-1">Soru-Cevap</h1>
+            <p class="sb-text-muted mb-0">Ortak yaşam, grup çalışmaları ve adil görev paylaşımı hakkında sorular sor, deneyimlerini paylaş.</p>
+          </div>
+
+          <% if (currentUser) { %>
+            <a href="/sorular/sor" class="sb-btn-primary">
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+              <span>Soru Sor</span>
+            </a>
+          <% } %>
+        </div>
+
+        <% if (!questions || questions.length === 0) { %>
+          <div class="sb-empty">
+            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+            <p class="sb-empty__text">Henüz soru sorulmamış. Topluluğa ilk soruyu sorarak tartışmayı başlatabilirsin.</p>
+            <% if (currentUser) { %>
+              <a href="/sorular/sor" class="sb-btn-primary mt-1">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                <span>İlk Soruyu Sen Sor</span>
+              </a>
+            <% } else { %>
+              <a href="/giris?url=%2Fsorular%2Fsor" class="sb-btn-ghost mt-1">
+                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                <span>Soru sormak için giriş yap</span>
+              </a>
+            <% } %>
+          </div>
+        <% } else { %>
+          <div class="row g-3 g-lg-4">
+            <% questions.forEach(function(item) { %>
+              <div class="col-12 col-lg-6">
+                <article class="sb-card sb-qa-card h-100 p-4 d-flex flex-column">
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                      <span
+                        class="sb-avatar sb-avatar--sm sb-member-<%= item.author.colorIndex %>"
+                        aria-hidden="true"
+                      ><%= item.author.initials %></span>
+                      <div class="d-flex flex-wrap align-items-center gap-1 small min-w-0">
+                        <strong class="sb-qa-card__author"><%= item.author.name %></strong>
+                        <span class="sb-text-muted" aria-hidden="true">·</span>
+                        <time class="sb-text-muted"><%= item.dateFormatted %></time>
+                      </div>
+                    </div>
+
+                    <span class="sb-chip <%= item.answerCount > 0 ? 'sb-chip--turquoise' : '' %>">
+                      <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                      <span><%= item.answerCount %> cevap</span>
+                    </span>
+                  </div>
+
+                  <h2 class="h5 sb-qa-card__title mb-2">
+                    <a href="/sorular/<%= item.slug %>"><%= item.title %></a>
+                  </h2>
+
+                  <p class="sb-qa-card__excerpt flex-grow-1 mb-3"><%= item.excerpt %></p>
+
+                  <a href="/sorular/<%= item.slug %>" class="sb-section-link align-self-start">
+                    <span>Soruyu ve cevapları gör</span>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                  </a>
+                </article>
+              </div>
+            <% }); %>
+          </div>
+
+          <% if (totalPages > 1) { %>
+            <nav class="d-flex flex-wrap align-items-center justify-content-center gap-2 mt-4" aria-label="Soru sayfaları">
+              <% if (page > 1) { %>
+                <a href="/sorular?sayfa=<%= page - 1 %>" class="sb-filter-chip" rel="prev">
+                  <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                  <span>Önceki</span>
+                </a>
+              <% } %>
+              <% for (let p = 1; p <= totalPages; p += 1) { %>
+                <a
+                  href="/sorular?sayfa=<%= p %>"
+                  class="sb-filter-chip <%= p === page ? 'sb-filter-chip--active' : '' %>"
+                  <%= p === page ? 'aria-current="page"' : '' %>
+                ><span><%= p %></span></a>
+              <% } %>
+              <% if (page < totalPages) { %>
+                <a href="/sorular?sayfa=<%= page + 1 %>" class="sb-filter-chip" rel="next">
+                  <span>Sonraki</span>
+                  <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </a>
+              <% } %>
+            </nav>
+          <% } %>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

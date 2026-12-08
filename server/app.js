@@ -23,6 +23,7 @@ const homeRoutes = require('./routes/homeRoutes');
 const workspaceRoutes = require('./routes/workspaceRoutes');
 const myTasksRoutes = require('./routes/myTasksRoutes');
 const publicContentRoutes = require('./routes/publicContentRoutes');
+const questionRoutes = require('./routes/questionRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 
 // 2) Zorunlu ortam değişkenleri kontrolü (SECURITY.md §3, §12).
@@ -143,7 +144,16 @@ app.use(visitorTracker);
 // ÖNCE korumalı alan öneklerinin güvenlik duvarı bağlanır (çift katmanlı savunma).
 // Yeni korumalı rotalar her zaman bu bloktan SONRA bağlanır ve kendi router'ında da isAuth / isAdmin kullanır.
 app.use(
-  ['/profil', '/ayarlar', '/calisma-alanlari', '/gorevlerim', '/gorev-havuzu', '/takvim'],
+  [
+    '/profil',
+    '/ayarlar',
+    '/calisma-alanlari',
+    '/gorevlerim',
+    '/gorev-havuzu',
+    '/takvim',
+    '/sorular/sor',
+    '/cevaplar',
+  ],
   isAuth
 );
 app.use('/admin', isAuth, isAdmin);
@@ -153,6 +163,7 @@ app.use('/', homeRoutes);
 app.use('/calisma-alanlari', workspaceRoutes);
 app.use('/gorevlerim', myTasksRoutes);
 app.use('/', publicContentRoutes); // /duyurular, /duyurular/:slug, /sss (herkese açık)
+app.use('/', questionRoutes); // /sorular, /sorular/sor, /sorular/:slug, cevap ve silme rotaları
 app.use('/admin', adminRoutes); // isAuth + isAdmin router içinde de tekrarlanır
 
 // 10) Eşleşmeyen adresler (404) ve merkezi hata yakalayıcı (403 / 500)
