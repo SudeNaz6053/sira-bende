@@ -14,14 +14,18 @@
 ## Renk Sistemi, Kategoriler ve Hazır Sınıflar
 
 ### Tema yüzeyleri ve vurgu renkleri
-| Alan | Koyu tema (varsayılan) | Açık tema (`[data-theme="light"]`) |
+| Alan | Koyu tema (varsayılan) | Açık tema (`[data-theme="light"]` — yumuşak lavanta) |
 |---|---|---|
-| Sayfa zemini (`--sb-bg`) | `#232742` | `#eef0f7` |
-| Yan menü (`--sb-sidebar-bg`) | `#1b1e35` | `#ffffff` |
-| Cam kart (`--sb-card-bg`) | `rgba(255, 255, 255, 0.07)` + `blur(14px)` | `rgba(255, 255, 255, 0.75)` + `blur(14px)` |
-| Kart kenarlığı (`--sb-card-border`) | `rgba(255, 255, 255, 0.12)` | `rgba(35, 39, 66, 0.10)` |
-| Ana metin (`--sb-text`) | `#eef0fa` | `#232742` |
-| İkincil metin (`--sb-text-muted`) | `#aab0cc` | `#545a78` |
+| Sayfa zemini (`--sb-bg`) | `#2e3150` | `#e7e3f4` + hafif mor/şeftali `radial-gradient` (`fixed`) |
+| Yan menü (`--sb-sidebar-bg`) | `#262944` | `#efecf8` (saf beyaz değil) |
+| Cam kart (`--sb-card-bg`) | `rgba(255, 255, 255, 0.09)` + `blur(16px)` | `rgba(246, 243, 253, 0.72)` + `blur(14px)` + yumuşak mor gölge |
+| Kart kenarlığı (`--sb-card-border`) | `rgba(255, 255, 255, 0.12)` | `rgba(110, 90, 200, 0.16)` |
+| Kart içi kutular (`--sb-subcard-bg`) | `rgba(255, 255, 255, 0.07)` | `#f1edfa` + kenarlık `rgba(110, 90, 200, 0.12)` |
+| Input / Ghost buton (`--sb-input-bg`, `--sb-ghost-bg`) | `rgba(255, 255, 255, 0.10–0.11)` | `#f4f1fb` + kenarlık `rgba(110, 90, 200, 0.18)` |
+| Ana metin (`--sb-text`) | `#f2f4fc` | `#2a2d4a` |
+| İkincil metin (`--sb-text-muted`) | `#c0c5e2` | `#525675` |
+
+- **Tema parlama kuralı:** Koyu temada kart üzerine gelince hafif yükselme ile birlikte kategori/vurgu tonunda ince ışıma kullanılır; açık temada yapboz ve kart parlamaları bulanık görünmemesi için kapatılır/azaltılır. **Motivasyon sözü kartı (`.sb-quote-card`)** her iki temada da koyu mor-gece gradyanını ve açık renk metnini korur. Her iki temada tüm metinlerde en az **4.5:1 kontrast** korunur.
 
 - **Vurgu renkleri:** Mercan `#ff7a59`, Turkuaz `#2ec4b6`, Mor `#8b7cf6` (birincil buton kontrast tonu `#6351e8`), Sarı `#ffb547`, Mavi `#5b8def`, Yeşil `#4cc38a`.
 - **Köşe yuvarlaklığı ve gölge:** Kartlar `18px`, butonlar ve girdiler `12px`; gölgeler yumuşaktır.
@@ -41,10 +45,17 @@
 - `.sb-card`: Cam görünümlü kart (`18px` köşe, yarı saydam zemin, kenarlık, `backdrop-filter: blur(14px)`). Kesik çizgili ekleme kartları için `.sb-card--dashed`.
 - `.sb-btn-primary`: Mor ana aksiyon butonu (`12px` köşe, yüksek kontrastlı beyaz metin).
 - `.sb-btn-ghost`: Yarı saydam, kenarlıklı ikincil buton.
-- `.sb-progress`: İnce, yuvarlak ilerleme çubuğu (`<progress>` veya kapsayıcı olarak).
+- `.sb-progress`: Renkli, yuvarlak, hafif parlak ilerleme çubuğu (`<progress>`; kapsayıcı üzerindeki `--sb-cat-1` ve `--sb-cat-2` kategori renk çiftiyle gradyan üretir, satır içi `style=""` kullanmaz).
 - `.sb-chip`: Küçük yuvarlak etiket (vurgu rengi değiştiricileri: `.sb-chip--coral`, `--turquoise`, `--purple`, `--yellow`, `--blue`, `--green`).
-- `.sb-avatar`: Baş harfli veya profil fotoğraflı yuvarlak (renk `--sb-avatar-color` değişkeninden ve `.sb-member-1..8` sınıflarından gelir).
+- `.sb-avatar` ve `.sb-avatar-stack`: Baş harfli veya profil fotoğraflı yuvarlak (renk `--sb-avatar-color` değişkeninden ve `.sb-member-1..8` sınıflarından gelir). Çalışma alanı kartlarının altında en fazla 3 üye yuvarlağı + varsa `+N` rozeti üst üste binen (`.sb-avatar-stack`) dizilimle gösterilir.
 - `.sb-empty`: Boş liste mesajı — soluk yapboz ikonu (`bi-puzzle`) + kısa açıklama + varsa yönlendiren buton (hoca kriteri 10).
+
+### Yapboz Kapak Yardımcısı (`server/utils/puzzle.js`) ve Parçalı İlerleme Çubuğu Kuralları
+- **Amaç ve yerleşim:** Her çalışma alanı kartının üstünde (`variant: 'card'`) ve çalışma alanı detay başlığının sağ tarafında (`variant: 'hero'`, en fazla `420px` genişlikte; dar ekranda başlığın altında) üye sayısına göre bölünen, birbirine geçen yuvarlak kulakçıklı (kenarın ~%26–30'u) 3B SVG yapboz kapak üretir. SVG her zaman `preserveAspectRatio="xMidYMid meet"` ile kendi en-boy oranını korur, parçalar esnetilmez.
+- **Kategori renk çifti ve 3B görünüm:** Parçalar üye imza rengiyle değil, çalışma alanının **kategori renk çiftiyle** dama tahtası gibi iki renk dönüşümlü boyanır; böylece iki kategori rengi baskın ve bütünlüklü kalır. Parçalarda üstten açığa 3B iç gradyan, ince açık kenar çizgisi ve yumuşak dış ışıma bulunur. Üye kimliği parçanın `<title>` / `aria-label` bilgisinde ve kart altındaki baş harf yuvarlaklarında (`.sb-avatar-stack`) yer alır.
+- **Bölünme dizilişi ve doluluk (en fazla 8 parça):** `1 → iki kenetli yarı (tek üyenin oranıyla birlikte dolar)`, `2 → 1x2`, `3 → 1x3`, `4 → 2x2`, `5–6 → 2x3`, `7–8 → 2x4` (8'den fazlaysa `+N` rozeti). Her parça ilgili üyenin `tamamlanan / atanan` görev oranına göre aşağıdan yukarıya dolar; dolmamış kısım ve boş hücreler renkten bağımsız da tek bakışta ayırt edilmesi için pastel kategori tonu + benzersiz `id`'li 45° çapraz tarama deseni (`<pattern>`) + kesik kenar çizgisi (`stroke-dasharray`) ile çizilir; dolmuş kısım tam doygun 3B kategori gradyanı + düz açık kenar alır, kısmi dolulukta dolu/boş sınırında ince açık çizgi ve `%100` tamamlanan parçanın sağ-üst köşesinde küçük beyaz tik rozeti yer alır.
+- **İlerleme çubuğu (`.sb-progress`) ve kompakt kartlar:** Çalışma alanı ilerleme çubuğu hem kartlarda hem detay başlığında kapsayıcısının tam genişliğini kaplayan (`width: 100%`, sola hizalı, yüksekliği `10px ≥ 8px`), yuvarlak ve kategori renk çiftiyle gradyanlı `<progress class="sb-progress">` çubuğudur. Kart açıklamaları tek satırla (`...`) sınırlandırılır ve geniş ekranda (`xl`) 3 çalışma alanı kartı + *"Yeni Çalışma Alanı Oluştur"* kartı tek satıra sığar.
+- **Güvenlik, CSP ve erişilebilirlik:** Her SVG örneğine benzersiz `uid` verilir; satır içi `style=""` üretilmez; tüm değerler `<%= %>` ile yazılır ve `<svg>` üzerinde `role="img"` ile Türkçe `aria-label` (örn. *"Ayşe %50, Mehmet %100 tamamladı"*) yer alır.
 
 ### Animasyon kuralları
 - Kartlar üzerine gelince hafifçe yükselir; yapboz parçaları hafif parlar; büyük yapbozdaki çıkmış parça yavaşça yukarı-aşağı süzülür.
@@ -105,7 +116,7 @@
 | devam_ediyor | Devam Ediyor | primary |
 | tamamlandi | Tamamlandı | success |
 | (hesaplanan) gecikti | Gecikti | danger |
-| kolay / orta / zor / cok_zor | Kolay / Orta / Zor / Çok Zor (5 / 10 / 20 / 30 puan) | success / info / warning / danger |
+| kolay / orta / zor / cok_zor | Kolay / Orta / Zor / Çok Zor (5 / 10 / 20 / 30 puan) | `.sb-chip--green` (yeşil) / `.sb-chip--yellow` (sarı) / `.sb-chip--coral` (mercan) / `.sb-chip--purple` (mor) |
 | kurucu / yonetici / uye | Kurucu / Yönetici / Üye | dark / primary / secondary |
 
 ## LocalStorage anahtarları

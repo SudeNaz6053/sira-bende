@@ -38,6 +38,7 @@ const {
   getCategoryMeta,
   getWorkspaceRoleMeta,
 } = require('../utils/workspaceCategories');
+const { buildPuzzleCover } = require('../utils/puzzle');
 
 // /calisma-alanlari/yeni rotasıyla çakışmaması için ayrılmış slug listesi
 const RESERVED_WORKSPACE_SLUGS = ['yeni'];
@@ -105,12 +106,13 @@ function extractWorkspaceFormFields(body) {
 }
 
 /**
- * GET /calisma-alanlari
- * Kullanıcının üye olduğu çalışma alanlarını kart ızgarası olarak listeler.
+ * Kullanıcının üye olduğu çalışma alanlarını yapboz kapak ve üye yuvarlaklarıyla birlikte
+ * kart görünüm modeline dönüştürür (hem /calisma-alanlari hem Dashboard için yeniden kullanılır).
+ * Güvenlik kuralı G7: Üyelerin e-posta adresi sorgulanmaz ve şablona taşınmaz.
  */
-async function listWorkspaces(req, res) {
-  const userMemberships = await WorkspaceMember.findAll({
-    where: { userId: req.session.userId },
+async function getUserWorkspaceCards(userId, options = {}) {
+  const queryOptions = {
+    where: { userId },
     include: [
       {
         model: Workspace,
@@ -119,48 +121,120 @@ async function listWorkspaces(req, res) {
       },
     ],
     order: [['createdAt', 'DESC']],
-  });
+  };
 
+  if (Number.isInteger(options.limit) && options.limit > 0) {
+    queryOptions.limit = options.limit;
+  }
+
+  const userMemberships = await WorkspaceMember.findAll(queryOptions);
   const workspaceIds = userMemberships.map((m) => m.workspace.id);
-  const memberCountsMap = new Map();
+
+  const membersByWorkspace = new Map();
   const taskStatsMap = new Map();
+  // Anahtar: `${workspaceId}:${memberUserId}` -> { assigned: number, completed: number }
+  const memberTaskCounters = new Map();
 
   if (workspaceIds.length > 0) {
     const [allMemberships, allTasks] = await Promise.all([
       WorkspaceMember.findAll({
         where: { workspaceId: workspaceIds },
-        attributes: ['workspaceId'],
+        include: [
+          {
+            model: User,
+            as: 'user',
+            attributes: ['id', 'firstName', 'lastName'],
+            required: true,
+          },
+        ],
+        order: [['createdAt', 'ASC']],
       }),
       Task.findAll({
         where: { workspaceId: workspaceIds },
-        attributes: ['workspaceId', 'status'],
+        attributes: ['workspaceId', 'assignedTo', 'status'],
       }),
     ]);
 
-    for (const memberRow of allMemberships) {
-      const wsId = memberRow.workspaceId;
-      memberCountsMap.set(wsId, (memberCountsMap.get(wsId) || 0) + 1);
-    }
-
     for (const taskRow of allTasks) {
-      const wsId = taskRow.workspaceId;
+      const wsId = Number(taskRow.workspaceId);
       const current = taskStatsMap.get(wsId) || { total: 0, completed: 0 };
       current.total += 1;
       if (taskRow.status === 'tamamlandi') {
         current.completed += 1;
       }
       taskStatsMap.set(wsId, current);
+
+      if (taskRow.assignedTo !== null && typeof taskRow.assignedTo !== 'undefined') {
+        const key = `${wsId}:${Number(taskRow.assignedTo)}`;
+        const mStat = memberTaskCounters.get(key) || { assigned: 0, completed: 0 };
+        mStat.assigned += 1;
+        if (taskRow.status === 'tamamlandi') {
+          mStat.completed += 1;
+        }
+        memberTaskCounters.set(key, mStat);
+      }
+    }
+
+    for (const memberRow of allMemberships) {
+      const wsId = Number(memberRow.workspaceId);
+      const memberUserId = Number(memberRow.user.id);
+      const fullName = formatUserFullName(memberRow.user);
+      const firstName =
+        (typeof memberRow.user.firstName === 'string' &&
+          memberRow.user.firstName.trim()) ||
+        fullName.split(/\s+/)[0];
+      const mStat = memberTaskCounters.get(`${wsId}:${memberUserId}`) || {
+        assigned: 0,
+        completed: 0,
+      };
+
+      const list = membersByWorkspace.get(wsId) || [];
+      list.push({
+        userId: memberUserId,
+        firstName,
+        fullName,
+        initials: buildInitials(fullName),
+        colorIndex: pickMemberColorIndex(memberUserId),
+        role: memberRow.role,
+        assignedTaskCount: mStat.assigned,
+        completedTaskCount: mStat.completed,
+      });
+      membersByWorkspace.set(wsId, list);
+    }
+
+    for (const [wsId, list] of membersByWorkspace.entries()) {
+      list.sort((a, b) => {
+        const roleDiff =
+          (ROLE_SORT_PRIORITY[a.role] || 99) - (ROLE_SORT_PRIORITY[b.role] || 99);
+        if (roleDiff !== 0) {
+          return roleDiff;
+        }
+        return a.fullName.localeCompare(b.fullName, 'tr-TR');
+      });
+      membersByWorkspace.set(wsId, list);
     }
   }
 
-  const workspaceCards = userMemberships.map((membership) => {
+  const uidPrefix = typeof options.uidPrefix === 'string' ? options.uidPrefix : 'ws';
+
+  return userMemberships.map((membership) => {
     const ws = membership.workspace;
-    const memberCount = memberCountsMap.get(ws.id) || 1;
+    const wsMembers = membersByWorkspace.get(ws.id) || [];
+    const memberCount = wsMembers.length || 1;
     const taskStats = taskStatsMap.get(ws.id) || { total: 0, completed: 0 };
     const progressPercent =
       taskStats.total > 0
         ? Math.round((taskStats.completed / taskStats.total) * 100)
         : 0;
+
+    const puzzle = buildPuzzleCover({
+      workspaceId: ws.id,
+      workspaceName: ws.name,
+      category: ws.category,
+      variant: 'card',
+      uid: `${uidPrefix}-${ws.id}`,
+      members: wsMembers,
+    });
 
     return {
       id: ws.id,
@@ -173,7 +247,20 @@ async function listWorkspaces(req, res) {
       totalTasks: taskStats.total,
       completedTasks: taskStats.completed,
       progressPercent,
+      puzzle,
+      avatarMembers: wsMembers.slice(0, 3),
+      extraAvatarCount: Math.max(0, wsMembers.length - 3),
     };
+  });
+}
+
+/**
+ * GET /calisma-alanlari
+ * Kullanıcının üye olduğu çalışma alanlarını kart ızgarası olarak listeler.
+ */
+async function listWorkspaces(req, res) {
+  const workspaceCards = await getUserWorkspaceCards(req.session.userId, {
+    uidPrefix: 'list',
   });
 
   return res.render('workspaces/index', {
@@ -297,11 +384,15 @@ async function getWorkspaceDetail(req, res) {
   ]);
 
   const pointsByUser = calculatePointsByUser(tasks);
+  const assignedCountByUser = new Map();
   const completedCountByUser = new Map();
   for (const t of tasks) {
-    if (t.status === 'tamamlandi' && t.assignedTo !== null && typeof t.assignedTo !== 'undefined') {
+    if (t.assignedTo !== null && typeof t.assignedTo !== 'undefined') {
       const uid = Number(t.assignedTo);
-      completedCountByUser.set(uid, (completedCountByUser.get(uid) || 0) + 1);
+      assignedCountByUser.set(uid, (assignedCountByUser.get(uid) || 0) + 1);
+      if (t.status === 'tamamlandi') {
+        completedCountByUser.set(uid, (completedCountByUser.get(uid) || 0) + 1);
+      }
     }
   }
 
@@ -309,6 +400,9 @@ async function getWorkspaceDetail(req, res) {
     .map((row) => {
       const memberUserId = Number(row.user.id);
       const fullName = formatUserFullName(row.user);
+      const firstName =
+        (typeof row.user.firstName === 'string' && row.user.firstName.trim()) ||
+        fullName.split(/\s+/)[0];
       const isSelf = memberUserId === currentUserId;
       const earnedPoints = pointsByUser.get(memberUserId) || 0;
 
@@ -326,6 +420,7 @@ async function getWorkspaceDetail(req, res) {
 
       return {
         userId: memberUserId,
+        firstName,
         fullName,
         initials: buildInitials(fullName),
         colorIndex: pickMemberColorIndex(memberUserId),
@@ -333,6 +428,7 @@ async function getWorkspaceDetail(req, res) {
         roleMeta: getWorkspaceRoleMeta(row.role),
         points: earnedPoints,
         level: calculateLevel(earnedPoints),
+        assignedTaskCount: assignedCountByUser.get(memberUserId) || 0,
         completedTaskCount: completedCountByUser.get(memberUserId) || 0,
         isSelf,
         canToggleRole,
@@ -463,12 +559,22 @@ async function getWorkspaceDetail(req, res) {
   const canCreateTask =
     membership.role === 'kurucu' || membership.role === 'yonetici';
 
+  const heroPuzzle = buildPuzzleCover({
+    workspaceId: workspace.id,
+    workspaceName: workspace.name,
+    category: workspace.category,
+    variant: 'hero',
+    uid: `hero-${workspace.id}`,
+    members,
+  });
+
   return res.render('workspaces/detay', {
     pageTitle: workspace.name,
     workspace,
     membership,
     categoryMeta: getCategoryMeta(workspace.category),
     myRoleMeta: getWorkspaceRoleMeta(membership.role),
+    heroPuzzle,
     members,
     leaderboard,
     memberOptions,
@@ -808,6 +914,7 @@ async function postLeaveWorkspace(req, res) {
 }
 
 module.exports = {
+  getUserWorkspaceCards,
   listWorkspaces,
   getNewWorkspacePage,
   postCreateWorkspace,

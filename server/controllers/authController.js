@@ -9,6 +9,7 @@ const {
   SESSION_COOKIE_NAME,
   SESSION_COOKIE_CLEAR_OPTIONS,
 } = require('../middleware/auth');
+const { removeOnlineSession } = require('../middleware/visitorTracker');
 
 const REGISTER_SALT_ROUNDS = 12;
 const INVALID_CREDENTIALS_MESSAGE = 'E-posta veya şifre hatalı.';
@@ -254,6 +255,8 @@ async function postLogin(req, res) {
  * POST /cikis (CSRF korumalı; GET ile çıkış yoktur — SECURITY.md §1, §3, §4)
  */
 async function postLogout(req, res, next) {
+  await removeOnlineSession(req);
+
   if (!req.session) {
     res.clearCookie(SESSION_COOKIE_NAME, SESSION_COOKIE_CLEAR_OPTIONS);
     return res.redirect('/?cikis=1');

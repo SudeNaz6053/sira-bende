@@ -99,11 +99,19 @@
   </nav>
 
   <% if (currentUser) { %>
+    <%
+      const sbTasks =
+        typeof sidebarTasks === 'object' && sidebarTasks
+          ? sidebarTasks
+          : { todayCount: 0, overdueCount: 0 };
+    %>
     <div class="sb-sidebar__cta sb-card">
       <div class="sb-sidebar__cta-icon" aria-hidden="true">
         <i class="bi bi-rocket-takeoff"></i>
       </div>
-      <p class="sb-sidebar__cta-title">Bugün 0 görevin var</p>
+      <p class="sb-sidebar__cta-title">
+        Bugün <%= sbTasks.todayCount %> görevin var<% if (sbTasks.overdueCount > 0) { %> <span class="sb-sidebar__cta-overdue">ve <%= sbTasks.overdueCount %> gecikmiş</span><% } %>
+      </p>
       <p class="sb-sidebar__cta-sub">Planını kontrol et, parçanı tamamla.</p>
       <a href="/gorevlerim" class="sb-btn-primary w-100 btn-sm">Görevlerime git</a>
     </div>

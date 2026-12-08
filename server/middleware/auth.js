@@ -2,6 +2,7 @@
 
 const { User } = require('../models');
 const AppError = require('../utils/AppError');
+const { removeOnlineSession } = require('./visitorTracker');
 
 const SESSION_COOKIE_NAME = 'sb.sid';
 const SESSION_COOKIE_CLEAR_OPTIONS = {
@@ -31,6 +32,7 @@ async function isAuth(req, res, next) {
   });
 
   if (!activeUser || !activeUser.isActive) {
+    await removeOnlineSession(req);
     return req.session.destroy(() => {
       res.clearCookie(SESSION_COOKIE_NAME, SESSION_COOKIE_CLEAR_OPTIONS);
       if (req.method === 'GET') {

@@ -174,10 +174,11 @@
     </defs>
 
     <!-- Yumuşak arka ortam ışıması -->
-    <circle cx="180" cy="195" r="158" fill="url(#sbAmbientGlow)" />
+    <circle class="sb-puzzle-hero__ambient" cx="180" cy="195" r="158" fill="url(#sbAmbientGlow)" />
 
     <!-- Cam görünümlü 3x3 yapboz tablası çerçevesi -->
     <rect
+      class="sb-puzzle-hero__board"
       x="50"
       y="74"
       width="260"
@@ -198,7 +199,7 @@
     />
 
     <!-- Yerleşik 8 yapboz parçası -->
-    <g filter="url(#sbOuterGlow)">
+    <g class="sb-puzzle-hero__group" filter="url(#sbOuterGlow)">
       <% fixedPieces.forEach(function(p) { %>
         <path
           class="sb-puzzle-piece <%= p.delayClass %>"

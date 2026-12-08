@@ -15,6 +15,7 @@ const session = require('express-session');
 
 const { csrfProtection } = require('./middleware/csrf');
 const localsMiddleware = require('./middleware/locals');
+const { visitorTracker } = require('./middleware/visitorTracker');
 const { isAuth, isAdmin, SESSION_COOKIE_NAME } = require('./middleware/auth');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
@@ -130,8 +131,11 @@ app.use(
 // Session tabanlı CSRF koruması (cookie: false)
 app.use(csrfProtection);
 
-// Ortak şablon değişkenleri (res.locals.currentUser, csrfToken, flash, stats)
+// Ortak şablon değişkenleri (res.locals.currentUser, csrfToken, flash, sidebarTasks)
 app.use(localsMiddleware);
+
+// Ziyaretçi sayacı (sb_visited çerezi) ve çevrimiçi kullanıcı takibi (user_sessions)
+app.use(visitorTracker);
 
 // 9) Rotalar
 // ÖNCE korumalı alan öneklerinin güvenlik duvarı bağlanır (çift katmanlı savunma).

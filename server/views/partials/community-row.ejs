@@ -1,0 +1,122 @@
+<%
+  const comm = (typeof community === 'object' && community)
+    ? community
+    : { announcements: [], galleryImages: [], questions: [] };
+%>
+<section class="sb-community-section mt-4 pt-2" aria-labelledby="communitySectionHeading">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h2 id="communitySectionHeading" class="h5 mb-0 d-flex align-items-center gap-2">
+      <i class="bi bi-stars sb-section-icon sb-section-icon--turquoise" aria-hidden="true"></i>
+      <span>Topluluk</span>
+    </h2>
+    <span class="small sb-text-muted">Platform duyuruları, galeri ve soru-cevap</span>
+  </div>
+
+  <div class="row g-3">
+    <!-- 1) Son Duyurular (son 3) -->
+    <div class="col-12 col-lg-4">
+      <article class="sb-card sb-community-card h-100 p-3 p-sm-4">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+          <h3 class="h6 fw-bold mb-0 d-flex align-items-center gap-2">
+            <i class="bi bi-megaphone sb-section-icon sb-section-icon--coral" aria-hidden="true"></i>
+            <span>Son Duyurular</span>
+          </h3>
+          <a href="/duyurular" class="sb-section-link">
+            <span>Tümü</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <% if (!comm.announcements || comm.announcements.length === 0) { %>
+          <div class="sb-empty sb-empty--compact">
+            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+            <p class="sb-empty__text">Henüz duyuru yok.</p>
+          </div>
+        <% } else { %>
+          <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+            <% comm.announcements.forEach(function(item) { %>
+              <li class="sb-inner-row p-2 px-3">
+                <a href="/duyurular/<%= item.slug %>" class="sb-community-item-link">
+                  <span class="sb-community-item-link__title"><%= item.title %></span>
+                  <span class="sb-community-item-link__meta"><%= item.dateFormatted %></span>
+                </a>
+              </li>
+            <% }); %>
+          </ul>
+        <% } %>
+      </article>
+    </div>
+
+    <!-- 2) Galeriden (son 4 küçük resim) -->
+    <div class="col-12 col-lg-4">
+      <article class="sb-card sb-community-card h-100 p-3 p-sm-4">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+          <h3 class="h6 fw-bold mb-0 d-flex align-items-center gap-2">
+            <i class="bi bi-images sb-section-icon sb-section-icon--purple" aria-hidden="true"></i>
+            <span>Galeriden</span>
+          </h3>
+          <a href="/galeri" class="sb-section-link">
+            <span>Galeri</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <% if (!comm.galleryImages || comm.galleryImages.length === 0) { %>
+          <div class="sb-empty sb-empty--compact">
+            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+            <p class="sb-empty__text">Henüz galeri görseli yok.</p>
+          </div>
+        <% } else { %>
+          <div class="sb-gallery-mini-grid">
+            <% comm.galleryImages.forEach(function(img) { %>
+              <a href="/galeri" class="sb-gallery-mini-item" title="<%= img.title %>">
+                <img
+                  src="<%= img.imagePath %>"
+                  alt="<%= img.title %>"
+                  class="sb-gallery-mini-item__img"
+                  loading="lazy"
+                >
+              </a>
+            <% }); %>
+          </div>
+        <% } %>
+      </article>
+    </div>
+
+    <!-- 3) Son Sorular (son 3) -->
+    <div class="col-12 col-lg-4">
+      <article class="sb-card sb-community-card h-100 p-3 p-sm-4">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+          <h3 class="h6 fw-bold mb-0 d-flex align-items-center gap-2">
+            <i class="bi bi-chat-left-quote sb-section-icon sb-section-icon--turquoise" aria-hidden="true"></i>
+            <span>Son Sorular</span>
+          </h3>
+          <a href="/sorular" class="sb-section-link">
+            <span>Tümü</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <% if (!comm.questions || comm.questions.length === 0) { %>
+          <div class="sb-empty sb-empty--compact">
+            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+            <p class="sb-empty__text">Henüz soru sorulmamış.</p>
+          </div>
+        <% } else { %>
+          <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+            <% comm.questions.forEach(function(q) { %>
+              <li class="sb-inner-row p-2 px-3">
+                <a href="/sorular/<%= q.slug %>" class="sb-community-item-link">
+                  <span class="sb-community-item-link__title"><%= q.title %></span>
+                  <span class="sb-community-item-link__meta">
+                    <%= q.authorName %> · <%= q.dateFormatted %>
+                  </span>
+                </a>
+              </li>
+            <% }); %>
+          </ul>
+        <% } %>
+      </article>
+    </div>
+  </div>
+</section>

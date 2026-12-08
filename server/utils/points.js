@@ -14,9 +14,9 @@ const DIFFICULTY_POINTS = Object.freeze({
 
 const DIFFICULTY_META = Object.freeze({
   kolay: { key: 'kolay', label: 'Kolay', points: 5, chipClass: 'sb-chip--green' },
-  orta: { key: 'orta', label: 'Orta', points: 10, chipClass: 'sb-chip--turquoise' },
-  zor: { key: 'zor', label: 'Zor', points: 20, chipClass: 'sb-chip--yellow' },
-  cok_zor: { key: 'cok_zor', label: 'Çok Zor', points: 30, chipClass: 'sb-chip--coral' },
+  orta: { key: 'orta', label: 'Orta', points: 10, chipClass: 'sb-chip--yellow' },
+  zor: { key: 'zor', label: 'Zor', points: 20, chipClass: 'sb-chip--coral' },
+  cok_zor: { key: 'cok_zor', label: 'Çok Zor', points: 30, chipClass: 'sb-chip--purple' },
 });
 
 const LEVEL_STEP = 300;

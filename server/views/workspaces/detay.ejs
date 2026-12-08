@@ -16,102 +16,117 @@
           </a>
         </div>
 
-        <!-- Başlık Kartı -->
-        <section class="sb-card sb-ws-hero mb-4" aria-labelledby="workspaceDetailHeading">
-          <div class="sb-ws-hero__strip <%= categoryMeta.cssClass %>" aria-hidden="true"></div>
+        <!-- Başlık Kartı (Sağda orantılı yapboz kapak, dar ekranda başlığın altında — Gün 4 A2) -->
+        <section class="sb-card sb-ws-hero <%= categoryMeta.cssClass %> mb-4" aria-labelledby="workspaceDetailHeading">
+          <div class="sb-ws-hero__strip" aria-hidden="true"></div>
 
           <div class="sb-ws-hero__body">
-            <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
-              <div class="d-flex flex-wrap align-items-center gap-3">
-                <span class="sb-ws-icon-badge sb-ws-icon-badge--lg" aria-hidden="true">
-                  <i class="bi <%= categoryMeta.icon %>"></i>
-                </span>
+            <div class="row align-items-center g-4">
+              <div class="col-12 col-lg-7">
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                  <span class="sb-ws-icon-badge sb-ws-icon-badge--lg" aria-hidden="true">
+                    <i class="bi <%= categoryMeta.icon %>"></i>
+                  </span>
 
-                <div>
-                  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="sb-chip <%= categoryMeta.chipClass %>">
-                      <i class="bi <%= categoryMeta.icon %>" aria-hidden="true"></i>
-                      <span><%= categoryMeta.label %></span>
-                    </span>
-                    <span class="sb-chip <%= myRoleMeta.chipClass %>">
-                      <i class="bi <%= myRoleMeta.icon %>" aria-hidden="true"></i>
-                      <span>Rolüm: <%= myRoleMeta.label %></span>
-                    </span>
-                    <span class="sb-chip">
-                      <i class="bi bi-people" aria-hidden="true"></i>
-                      <span><%= memberCount %> üye</span>
-                    </span>
+                  <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                      <span class="sb-chip <%= categoryMeta.chipClass %>">
+                        <i class="bi <%= categoryMeta.icon %>" aria-hidden="true"></i>
+                        <span><%= categoryMeta.label %></span>
+                      </span>
+                      <span class="sb-chip <%= myRoleMeta.chipClass %>">
+                        <i class="bi <%= myRoleMeta.icon %>" aria-hidden="true"></i>
+                        <span>Rolüm: <%= myRoleMeta.label %></span>
+                      </span>
+                      <span class="sb-chip">
+                        <i class="bi bi-people" aria-hidden="true"></i>
+                        <span><%= memberCount %> üye</span>
+                      </span>
+                    </div>
+
+                    <h1 id="workspaceDetailHeading" class="h2 mb-0"><%= workspace.name %></h1>
                   </div>
+                </div>
 
-                  <h1 id="workspaceDetailHeading" class="h2 mb-0"><%= workspace.name %></h1>
+                <% if (workspace.description) { %>
+                  <p class="sb-pre-line sb-ws-hero__desc mb-3"><%= workspace.description %></p>
+                <% } else { %>
+                  <p class="sb-text-muted small mb-3">Bu çalışma alanı için henüz bir açıklama girilmemiş.</p>
+                <% } %>
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                  <% if (canCreateTask) { %>
+                    <button
+                      type="button"
+                      class="sb-btn-primary"
+                      data-bs-toggle="modal"
+                      data-bs-target="#createTaskModal"
+                    >
+                      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                      <span>Yeni Görev</span>
+                    </button>
+                  <% } %>
+
+                  <% if (canEditWorkspace) { %>
+                    <a href="/calisma-alanlari/<%= workspace.slug %>/duzenle" class="sb-btn-ghost">
+                      <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                      <span>Düzenle</span>
+                    </a>
+                  <% } %>
+
+                  <% if (canLeaveWorkspace) { %>
+                    <button
+                      type="button"
+                      class="sb-btn-danger-ghost"
+                      data-bs-toggle="modal"
+                      data-bs-target="#leaveWorkspaceModal"
+                    >
+                      <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                      <span>Alandan Ayrıl</span>
+                    </button>
+                  <% } %>
+
+                  <% if (canDeleteWorkspace) { %>
+                    <button
+                      type="button"
+                      class="sb-btn-danger-ghost"
+                      data-bs-toggle="modal"
+                      data-bs-target="#deleteWorkspaceModal"
+                    >
+                      <i class="bi bi-trash3" aria-hidden="true"></i>
+                      <span>Çalışma Alanını Sil</span>
+                    </button>
+                  <% } %>
+                </div>
+
+                <div class="sb-ws-hero__progress">
+                  <div class="d-flex flex-wrap align-items-center justify-content-between small mb-2 gap-2">
+                    <span class="sb-text-muted">
+                      Genel görev ilerlemesi: <strong><%= completedTasks %></strong> / <strong><%= totalTasks %></strong> görev tamamlandı
+                    </span>
+                    <strong>%<%= progressPercent %></strong>
+                  </div>
+                  <div class="sb-ws-hero__progress-bar">
+                    <progress
+                      class="sb-progress"
+                      value="<%= progressPercent %>"
+                      max="100"
+                      aria-label="Çalışma alanı tamamlanma oranı yüzde <%= progressPercent %>"
+                    ><%= progressPercent %>%</progress>
+                  </div>
                 </div>
               </div>
 
-              <div class="d-flex flex-wrap align-items-center gap-2">
-                <% if (canCreateTask) { %>
-                  <button
-                    type="button"
-                    class="sb-btn-primary"
-                    data-bs-toggle="modal"
-                    data-bs-target="#createTaskModal"
-                  >
-                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                    <span>Yeni Görev</span>
-                  </button>
-                <% } %>
-
-                <% if (canEditWorkspace) { %>
-                  <a href="/calisma-alanlari/<%= workspace.slug %>/duzenle" class="sb-btn-ghost">
-                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                    <span>Düzenle</span>
-                  </a>
-                <% } %>
-
-                <% if (canLeaveWorkspace) { %>
-                  <button
-                    type="button"
-                    class="sb-btn-danger-ghost"
-                    data-bs-toggle="modal"
-                    data-bs-target="#leaveWorkspaceModal"
-                  >
-                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-                    <span>Alandan Ayrıl</span>
-                  </button>
-                <% } %>
-
-                <% if (canDeleteWorkspace) { %>
-                  <button
-                    type="button"
-                    class="sb-btn-danger-ghost"
-                    data-bs-toggle="modal"
-                    data-bs-target="#deleteWorkspaceModal"
-                  >
-                    <i class="bi bi-trash3" aria-hidden="true"></i>
-                    <span>Çalışma Alanını Sil</span>
-                  </button>
-                <% } %>
+              <div class="col-12 col-lg-5 d-flex justify-content-center justify-content-lg-end">
+                <div class="sb-ws-hero__puzzle-box">
+                  <%- include('../partials/puzzle-cover', { puzzle: heroPuzzle }) %>
+                  <% if (heroPuzzle && heroPuzzle.extraMemberCount > 0) { %>
+                    <span class="sb-ws-cover__extra" title="<%= heroPuzzle.extraMemberCount %> üye daha">
+                      +<%= heroPuzzle.extraMemberCount %>
+                    </span>
+                  <% } %>
+                </div>
               </div>
-            </div>
-
-            <% if (workspace.description) { %>
-              <p class="sb-pre-line sb-ws-hero__desc mt-3 mb-3"><%= workspace.description %></p>
-            <% } else { %>
-              <p class="sb-text-muted small mt-3 mb-3">Bu çalışma alanı için henüz bir açıklama girilmemiş.</p>
-            <% } %>
-
-            <div class="sb-ws-hero__progress">
-              <div class="d-flex flex-wrap align-items-center justify-content-between small mb-1 gap-2">
-                <span class="sb-text-muted">
-                  Genel görev ilerlemesi: <strong><%= completedTasks %></strong> / <strong><%= totalTasks %></strong> görev tamamlandı
-                </span>
-                <strong>%<%= progressPercent %></strong>
-              </div>
-              <progress
-                class="sb-progress"
-                value="<%= progressPercent %>"
-                max="100"
-                aria-label="Çalışma alanı tamamlanma oranı yüzde <%= progressPercent %>"
-              ><%= progressPercent %>%</progress>
             </div>
           </div>
         </section>
@@ -318,7 +333,7 @@
               <% } else { %>
                 <ol class="list-unstyled d-flex flex-column gap-2 mb-0">
                   <% leaderboard.forEach(function(entry) { %>
-                    <li class="d-flex align-items-center justify-content-between gap-2 p-2 rounded-3 border">
+                    <li class="sb-inner-row d-flex align-items-center justify-content-between gap-2 p-2">
                       <div class="d-flex align-items-center gap-2 min-w-0">
                         <span class="sb-rank-badge <%= entry.rank === 1 ? 'sb-rank-badge--first' : '' %>">
                           <%= entry.rank %>
@@ -393,7 +408,7 @@
               <% } else { %>
                 <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
                   <% members.forEach(function(member) { %>
-                    <li class="p-3 rounded-3 border">
+                    <li class="sb-inner-row p-3">
                       <div class="d-flex align-items-center justify-content-between gap-2">
                         <div class="d-flex align-items-center gap-2 min-w-0">
                           <span class="sb-avatar sb-member-<%= member.colorIndex %>">

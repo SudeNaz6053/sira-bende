@@ -1,0 +1,4 @@
+{
+  "watch": ["server", "public"],
+  "ext": "js,json,ejs,css"
+}

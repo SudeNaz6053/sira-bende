@@ -7,22 +7,336 @@
     <%- include('partials/topbar') %>
     <%- include('partials/toast') %>
 
-    <main class="sb-content d-flex align-items-center">
+    <main class="sb-content">
       <div class="container-fluid px-0">
-        <section class="sb-welcome-hero">
-          <div class="row align-items-center g-4 g-xl-5">
-            <div class="col-12 col-lg-6">
-              <% if (currentUser) { %>
-                <span class="sb-chip sb-chip--purple mb-3">
-                  <i class="bi bi-puzzle-fill" aria-hidden="true"></i>
-                  <span>Ortak Sorumluluk Alanın</span>
-                </span>
-                <h1 class="display-5 mb-2">Merhaba <%= currentUser.name %>!</h1>
-                <p class="sb-welcome-hero__lead mb-3">
-                  Bugün harika işler başarabilirsin.
-                </p>
-                <p class="sb-slogan mb-0">Planla. Paylaş. Başar!</p>
-              <% } else { %>
+        <% if (isDashboard && currentUser && dashboard) { %>
+          <!-- ============================================================
+               GİRİŞ YAPMIŞ KULLANICI DASHBOARD (Gün 4 B1, B2, B4)
+               ============================================================ -->
+
+          <!-- 1. SATIR: Karşılama + Toplam Puan/Seviye Halkası | Puzzle Hero | "Unutma!" Yapışkan Not -->
+          <section class="mb-4" aria-label="Genel bakış ve puan özeti">
+            <div class="row g-4 align-items-center">
+              <!-- Orta Üst Sol: Merhaba + Slogan + Toplam Puan & Seviye Halkası -->
+              <div class="col-12 col-lg-6 col-xl-5">
+                <div class="mb-3">
+                  <h1 class="h2 mb-1">Merhaba <%= greetingName %>!</h1>
+                  <p class="sb-text-muted mb-1">Bugün harika işler başarabilirsin.</p>
+                  <p class="sb-slogan mb-0">Planla. Paylaş. Başar!</p>
+                </div>
+
+                <!-- Toplam Puan ve Seviye Halkası Kartı -->
+                <div class="sb-card sb-score-card p-3 p-sm-4">
+                  <div class="sb-score-card__main">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                      <i class="bi bi-star-fill sb-section-icon sb-section-icon--yellow" aria-hidden="true"></i>
+                      <span class="fw-bold small">Toplam Puanın</span>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-baseline gap-2 mb-2">
+                      <span class="sb-score-card__points"><%= dashboard.score.totalPointsFormatted %></span>
+                      <span class="sb-chip sb-chip--xs sb-chip--green">
+                        bu hafta +<%= dashboard.score.weeklyPointsFormatted %>
+                      </span>
+                    </div>
+
+                    <progress
+                      class="sb-progress mb-1"
+                      value="<%= dashboard.score.levelProgressPercent %>"
+                      max="100"
+                      aria-label="Seviye ilerlemesi yüzde <%= dashboard.score.levelProgressPercent %>"
+                    ><%= dashboard.score.levelProgressPercent %>%</progress>
+
+                    <span class="sb-score-card__sub">
+                      Sonraki seviyeye <strong><%= dashboard.score.pointsToNextLevel %></strong> puan
+                    </span>
+                  </div>
+
+                  <!-- Sağda SVG Seviye Halkası (satır içi style="" kullanılmaz, CSP uyumlu) -->
+                  <div class="sb-level-ring" aria-label="Seviye <%= dashboard.score.level %>, <%= dashboard.score.levelPoints %> bölü <%= dashboard.score.levelStep %> puan">
+                    <div class="sb-level-ring__visual">
+                      <svg
+                        class="sb-level-ring__svg"
+                        viewBox="0 0 104 104"
+                        role="img"
+                        aria-label="Seviye <%= dashboard.score.level %> ilerleme halkası"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <defs>
+                          <linearGradient id="sbLevelRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ff7a59" />
+                            <stop offset="52%" stop-color="#ffb547" />
+                            <stop offset="100%" stop-color="#2ec4b6" />
+                          </linearGradient>
+                        </defs>
+                        <circle
+                          cx="52"
+                          cy="52"
+                          r="<%= dashboard.score.ringRadius %>"
+                          fill="none"
+                          class="sb-level-ring__track"
+                        />
+                        <circle
+                          cx="52"
+                          cy="52"
+                          r="<%= dashboard.score.ringRadius %>"
+                          fill="none"
+                          stroke="url(#sbLevelRingGrad)"
+                          stroke-dasharray="<%= dashboard.score.ringCircumference %>"
+                          stroke-dashoffset="<%= dashboard.score.ringDashOffset %>"
+                          transform="rotate(-90 52 52)"
+                          class="sb-level-ring__progress"
+                        />
+                      </svg>
+                      <div class="sb-level-ring__center" aria-hidden="true">
+                        <span class="sb-level-ring__label">Seviye</span>
+                        <strong class="sb-level-ring__num"><%= dashboard.score.level %></strong>
+                      </div>
+                    </div>
+                    <span class="sb-level-ring__xp">
+                      <%= dashboard.score.levelPoints %> / <%= dashboard.score.levelStep %> Puan
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Orta Üst: Büyük SVG Yapboz -->
+              <div class="col-12 col-lg-6 col-xl-4">
+                <%- include('partials/puzzle-hero') %>
+              </div>
+
+              <!-- Sağ Üst: "Unutma!" Yapışkan Not Kartı -->
+              <div class="col-12 col-xl-3">
+                <aside class="sb-card sb-sticky-note p-3 p-sm-4" aria-labelledby="reminderNoteHeading">
+                  <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <h2 id="reminderNoteHeading" class="h6 fw-bold mb-0 d-flex align-items-center gap-2">
+                      <span class="sb-sticky-note__pin" aria-hidden="true">
+                        <i class="bi bi-pin-angle-fill"></i>
+                      </span>
+                      <span>Unutma!</span>
+                    </h2>
+                    <% if (dashboard.reminderTask && dashboard.reminderTask.isOverdue) { %>
+                      <span class="sb-chip sb-chip--xs sb-chip--coral">Gecikti</span>
+                    <% } else if (dashboard.reminderTask && dashboard.reminderTask.isToday) { %>
+                      <span class="sb-chip sb-chip--xs sb-chip--yellow">Bugün</span>
+                    <% } %>
+                  </div>
+
+                  <% if (dashboard.reminderTask) { %>
+                    <p class="sb-sticky-note__title mb-2"><%= dashboard.reminderTask.title %></p>
+                    <div class="d-flex flex-column gap-1 small">
+                      <a
+                        href="/calisma-alanlari/<%= dashboard.reminderTask.workspaceSlug %>"
+                        class="sb-sticky-note__ws"
+                      >
+                        <i class="bi bi-grid me-1" aria-hidden="true"></i>
+                        <span><%= dashboard.reminderTask.workspaceName %></span>
+                      </a>
+                      <span class="sb-text-muted">
+                        <i class="bi bi-clock me-1" aria-hidden="true"></i>
+                        <span>Son tarih: <strong><%= dashboard.reminderTask.dueDateFormatted %></strong></span>
+                      </span>
+                    </div>
+                  <% } else { %>
+                    <p class="sb-text-muted small mb-2">Yaklaşan görevin yok.</p>
+                    <a href="/gorevlerim" class="sb-section-link">
+                      <span>Görevlerime göz at</span>
+                      <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                  <% } %>
+                </aside>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. SATIR: Çalışma Alanların (En fazla 3 yapboz kapaklı kart + Yeni Oluştur kartı) -->
+          <section class="mb-4" aria-labelledby="dashboardWorkspacesHeading">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <h2 id="dashboardWorkspacesHeading" class="h5 mb-0 d-flex align-items-center gap-2">
+                <i class="bi bi-star-fill sb-section-icon sb-section-icon--yellow" aria-hidden="true"></i>
+                <span>Çalışma Alanların</span>
+              </h2>
+              <a href="/calisma-alanlari" class="sb-section-link">
+                <span>Tümünü Gör<% if (dashboard.totalWorkspaceCount > 0) { %> (<%= dashboard.totalWorkspaceCount %>)<% } %></span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              </a>
+            </div>
+
+            <% if (!dashboard.workspaces || dashboard.workspaces.length === 0) { %>
+              <div class="row g-3">
+                <div class="col-12 col-lg-8">
+                  <div class="sb-empty h-100">
+                    <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+                    <p class="sb-empty__text">
+                      Henüz bir çalışma alanına üye değilsin. İlk çalışma alanını oluşturarak görevleri ekibinle paylaşabilirsin.
+                    </p>
+                  </div>
+                </div>
+                <div class="col-12 col-lg-4">
+                  <a href="/calisma-alanlari/yeni" class="sb-card sb-card--dashed sb-ws-new-card h-100">
+                    <span class="sb-ws-new-card__icon" aria-hidden="true">
+                      <i class="bi bi-plus-lg"></i>
+                    </span>
+                    <span class="sb-ws-new-card__title">Yeni Çalışma Alanı Oluştur</span>
+                    <span class="sb-ws-new-card__sub">
+                      Ev, proje grubu, ders veya kulüp için ortak alan başlat.
+                    </span>
+                  </a>
+                </div>
+              </div>
+            <% } else { %>
+              <div class="row g-3">
+                <% dashboard.workspaces.forEach(function(ws) { %>
+                  <div class="col-12 col-sm-6 col-xl-3">
+                    <%- include('partials/workspace-card', { ws: ws, headingTag: 'h3' }) %>
+                  </div>
+                <% }); %>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                  <a href="/calisma-alanlari/yeni" class="sb-card sb-card--dashed sb-ws-new-card h-100">
+                    <span class="sb-ws-new-card__icon" aria-hidden="true">
+                      <i class="bi bi-plus-lg"></i>
+                    </span>
+                    <span class="sb-ws-new-card__title">Yeni Çalışma Alanı Oluştur</span>
+                    <span class="sb-ws-new-card__sub">
+                      Ev, proje grubu, ders veya kulüp için yeni bir ortak alan başlat.
+                    </span>
+                  </a>
+                </div>
+              </div>
+            <% } %>
+          </section>
+
+          <!-- 3. SATIR: Son Etkinlikler (Sol) + Maskot & Günlük Motivasyon Sözü (Sağ) -->
+          <section class="mb-4" aria-label="Son etkinlikler ve günün motivasyonu">
+            <div class="row g-4 align-items-start">
+              <!-- Sol: Son Etkinlikler (son 5 olay) -->
+              <div class="col-12 col-lg-7 col-xl-8">
+                <article class="sb-card h-100 p-3 p-sm-4" aria-labelledby="recentActivitiesHeading">
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <h2 id="recentActivitiesHeading" class="h5 mb-0 d-flex align-items-center gap-2">
+                      <i class="bi bi-lightning-charge-fill sb-section-icon sb-section-icon--yellow" aria-hidden="true"></i>
+                      <span>Son Etkinlikler</span>
+                    </h2>
+                    <a href="/gorevlerim" class="sb-section-link">
+                      <span>Görevlerime Git</span>
+                      <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                  </div>
+
+                  <% if (!dashboard.recentActivities || dashboard.recentActivities.length === 0) { %>
+                    <div class="sb-empty">
+                      <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+                      <p class="sb-empty__text">
+                        Üyesi olduğun çalışma alanlarında henüz görev etkinliği bulunmuyor.
+                      </p>
+                    </div>
+                  <% } else { %>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                      <% dashboard.recentActivities.forEach(function(act) { %>
+                        <li class="sb-inner-row sb-activity-item p-2 px-3">
+                          <span class="sb-avatar sb-avatar--sm sb-member-<%= act.colorIndex %>" aria-hidden="true">
+                            <span><%= act.initials %></span>
+                          </span>
+
+                          <div class="sb-activity-item__body">
+                            <div class="sb-activity-item__headline">
+                              <strong><%= act.actorShortName %></strong>
+                              <span><%= act.actionText %></span>
+                            </div>
+                            <div class="sb-activity-item__sub">
+                              <span class="sb-activity-item__dot <%= act.type === 'completed' ? 'sb-activity-item__dot--done' : 'sb-activity-item__dot--new' %>" aria-hidden="true"></span>
+                              <span class="sb-activity-item__task">"<%= act.taskTitle %>"</span>
+                              <span class="sb-text-muted" aria-hidden="true">·</span>
+                              <a href="/calisma-alanlari/<%= act.workspaceSlug %>" class="sb-activity-item__ws">
+                                <%= act.workspaceName %>
+                              </a>
+                            </div>
+                          </div>
+
+                          <div class="sb-activity-item__right">
+                            <span class="sb-activity-item__time"><%= act.relativeTime %></span>
+                            <% if (act.type === 'completed') { %>
+                              <i class="bi bi-check-circle-fill sb-activity-item__icon sb-activity-item__icon--done" aria-hidden="true"></i>
+                            <% } else { %>
+                              <i class="bi bi-plus-circle sb-activity-item__icon sb-activity-item__icon--new" aria-hidden="true"></i>
+                            <% } %>
+                          </div>
+                        </li>
+                      <% }); %>
+                    </ul>
+                  <% } %>
+                </article>
+              </div>
+
+              <!-- Sağ: Maskot (varsa) + Mor-Gece Dağ Silüetli Günlük Motivasyon Sözü -->
+              <div class="col-12 col-lg-5 col-xl-4 d-flex flex-column gap-3">
+                <% if (dashboard.mascot && dashboard.mascot.exists) { %>
+                  <div class="sb-card sb-mascot-card">
+                    <div class="sb-mascot-card__bubble">
+                      <p class="sb-mascot-card__msg mb-1"><%= dashboard.mascot.message %></p>
+                      <span class="sb-mascot-card__hearts" aria-hidden="true">🧡 💙 💛</span>
+                    </div>
+                    <img
+                      src="<%= dashboard.mascot.src %>"
+                      alt="<%= dashboard.mascot.alt %>"
+                      class="sb-mascot-card__img"
+                    >
+                  </div>
+                <% } %>
+
+                <aside class="sb-card sb-quote-card" aria-label="Günün motivasyon sözü">
+                  <div class="sb-quote-card__content">
+                    <span class="sb-quote-card__tag">
+                      <i class="bi bi-moon-stars" aria-hidden="true"></i>
+                      <span>Günün Sözü</span>
+                    </span>
+                    <blockquote class="sb-quote-card__text mb-0">
+                      “<%= dashboard.dailyQuote %>”
+                    </blockquote>
+                  </div>
+
+                  <!-- Basit mor-gece dağ silüeti SVG (satır içi style="" yok, CSP uyumlu) -->
+                  <svg
+                    class="sb-quote-card__mountains"
+                    viewBox="0 0 360 74"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    focusable="false"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <circle cx="294" cy="20" r="9" fill="#ffd98a" fill-opacity="0.72" />
+                    <circle cx="64" cy="18" r="1.4" fill="#ffffff" fill-opacity="0.55" />
+                    <circle cx="138" cy="13" r="1.2" fill="#ffffff" fill-opacity="0.45" />
+                    <circle cx="218" cy="22" r="1.5" fill="#ffffff" fill-opacity="0.50" />
+                    <path
+                      d="M0 74 L0 48 L58 24 L118 50 L186 18 L254 46 L312 28 L360 44 L360 74 Z"
+                      fill="#3b2d78"
+                      fill-opacity="0.58"
+                    />
+                    <path
+                      d="M0 74 L0 56 L42 42 L98 58 L156 34 L224 58 L286 38 L360 56 L360 74 Z"
+                      fill="#120f29"
+                      fill-opacity="0.88"
+                    />
+                  </svg>
+                </aside>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. SATIR (EN ALT — ZORUNLU HOCA KRİTERİ): Topluluk Satırı -->
+          <%- include('partials/community-row', { community: community }) %>
+
+        <% } else { %>
+          <!-- ============================================================
+               ZİYARETÇİ AÇILIŞ SAYFASI (Giriş Yapmamış "/" — Gün 4 B2, B3, B4)
+               ============================================================ -->
+
+          <!-- 1) Tanıtım + Giriş/Kayıt + Büyük Yapboz (puzzle-hero) -->
+          <section class="sb-welcome-hero mb-4">
+            <div class="row align-items-center g-4 g-xl-5">
+              <div class="col-12 col-lg-6">
                 <span class="sb-chip sb-chip--turquoise mb-3">
                   <i class="bi bi-puzzle-fill" aria-hidden="true"></i>
                   <span>Ortak Görev ve Sorumluluk Platformu</span>
@@ -42,19 +356,61 @@
                     <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
                     <span>Giriş Yap</span>
                   </a>
-                  <a href="/sorular" class="sb-btn-ghost">
-                    <i class="bi bi-chat-left-quote" aria-hidden="true"></i>
-                    <span>Soru-Cevap</span>
-                  </a>
                 </div>
-              <% } %>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <%- include('partials/puzzle-hero') %>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2) Nasıl Çalışır? (3 Adım) -->
+          <section class="mb-4 pt-2" aria-labelledby="howItWorksHeading">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <h2 id="howItWorksHeading" class="h5 mb-0 d-flex align-items-center gap-2">
+                <i class="bi bi-puzzle sb-section-icon sb-section-icon--purple" aria-hidden="true"></i>
+                <span>Nasıl Çalışır?</span>
+              </h2>
+              <span class="small sb-text-muted">3 adımda dengeli görev paylaşımı</span>
             </div>
 
-            <div class="col-12 col-lg-6">
-              <%- include('partials/puzzle-hero') %>
+            <div class="row g-3">
+              <div class="col-12 col-md-4">
+                <article class="sb-card sb-step-card h-100 p-4">
+                  <span class="sb-step-card__num sb-chip--coral" aria-hidden="true">1</span>
+                  <h3 class="h6 fw-bold mb-2">Çalışma Alanını Oluştur</h3>
+                  <p class="sb-text-muted small mb-0">
+                    Ev, proje ekibi, ders grubu veya kulübün için kategorini seçip alanı başlat; arkadaşlarını e-posta ile davet et.
+                  </p>
+                </article>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <article class="sb-card sb-step-card h-100 p-4">
+                  <span class="sb-step-card__num sb-chip--turquoise" aria-hidden="true">2</span>
+                  <h3 class="h6 fw-bold mb-2">Görevleri Dengeli Dağıt</h3>
+                  <p class="sb-text-muted small mb-0">
+                    Görevleri Kolay (+5) ile Çok Zor (+30) arasında puanla, son tarih belirleyip üyelere ata veya görev havuzuna bırak.
+                  </p>
+                </article>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <article class="sb-card sb-step-card h-100 p-4">
+                  <span class="sb-step-card__num sb-chip--purple" aria-hidden="true">3</span>
+                  <h3 class="h6 fw-bold mb-2">Yapbozu Birlikte Tamamla</h3>
+                  <p class="sb-text-muted small mb-0">
+                    Her üye görevini bitirdikçe kendi yapboz parçasını doldurur; alan içi katkı sıralaması ve seviyen şeffaf biçimde güncellenir.
+                  </p>
+                </article>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+
+          <!-- 3) Zorunlu Topluluk Satırı (Son Duyurular, Galeriden, Son Sorular) -->
+          <%- include('partials/community-row', { community: community }) %>
+        <% } %>
       </div>
     </main>
   </div>

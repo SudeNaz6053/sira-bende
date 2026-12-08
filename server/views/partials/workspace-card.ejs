@@ -1,0 +1,77 @@
+<%
+  const titleTag = (typeof headingTag === 'string' && headingTag === 'h3') ? 'h3' : 'h2';
+%>
+<article class="sb-card sb-ws-card <%= ws.categoryMeta.cssClass %> h-100">
+  <div class="sb-ws-cover">
+    <%- include('./puzzle-cover', { puzzle: ws.puzzle }) %>
+    <% if (ws.puzzle && ws.puzzle.extraMemberCount > 0) { %>
+      <span class="sb-ws-cover__extra" title="<%= ws.puzzle.extraMemberCount %> üye daha">
+        +<%= ws.puzzle.extraMemberCount %>
+      </span>
+    <% } %>
+  </div>
+
+  <div class="sb-ws-card__body">
+    <div class="sb-ws-card__top">
+      <span class="sb-ws-icon-badge sb-ws-icon-badge--card" aria-hidden="true">
+        <i class="bi <%= ws.categoryMeta.icon %>"></i>
+      </span>
+
+      <span class="sb-chip sb-chip--xs <%= ws.roleMeta.chipClass %>">
+        <%= ws.roleMeta.label %>
+      </span>
+    </div>
+
+    <<%= titleTag %> class="sb-ws-card__title mb-1">
+      <a href="/calisma-alanlari/<%= ws.slug %>" class="sb-ws-card__link stretched-link">
+        <%= ws.name %>
+      </a>
+    </<%= titleTag %>>
+
+    <p class="sb-ws-card__meta mb-1">
+      <span><%= ws.memberCount %> üye</span>
+      <span aria-hidden="true">•</span>
+      <span><%= ws.totalTasks %> görev</span>
+    </p>
+
+    <% if (ws.description) { %>
+      <p class="sb-ws-card__desc mb-2" title="<%= ws.description %>"><%= ws.description %></p>
+    <% } %>
+
+    <div class="mt-auto pt-2">
+      <div class="sb-ws-card__progress-row">
+        <progress
+          class="sb-progress"
+          value="<%= ws.progressPercent %>"
+          max="100"
+          aria-label="<%= ws.name %> görev tamamlanma oranı yüzde <%= ws.progressPercent %>"
+        ><%= ws.progressPercent %>%</progress>
+        <strong class="sb-ws-card__percent">%<%= ws.progressPercent %></strong>
+      </div>
+
+      <div class="sb-ws-card__footer">
+        <div class="sb-avatar-stack" aria-label="Çalışma alanı üyeleri">
+          <% if (ws.avatarMembers && ws.avatarMembers.length > 0) { %>
+            <% ws.avatarMembers.forEach(function(member) { %>
+              <span
+                class="sb-avatar sb-avatar--xs sb-member-<%= member.colorIndex %>"
+                title="<%= member.fullName %>"
+              >
+                <span><%= member.initials %></span>
+              </span>
+            <% }); %>
+          <% } %>
+          <% if (ws.extraAvatarCount > 0) { %>
+            <span class="sb-avatar-stack__more" title="<%= ws.extraAvatarCount %> üye daha">
+              +<%= ws.extraAvatarCount %>
+            </span>
+          <% } %>
+        </div>
+
+        <span class="sb-ws-card__count">
+          <%= ws.completedTasks %>/<%= ws.totalTasks %>
+        </span>
+      </div>
+    </div>
+  </div>
+</article>

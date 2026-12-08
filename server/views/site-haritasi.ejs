@@ -1,0 +1,193 @@
+<%- include('partials/head') %>
+
+<div class="sb-layout">
+  <%- include('partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('partials/topbar') %>
+    <%- include('partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <!-- Üst Başlık Kartı -->
+        <section class="sb-card p-3 p-sm-4 mb-4" aria-labelledby="sitemapPageHeading">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="sb-chip sb-chip--turquoise">
+                  <i class="bi bi-diagram-3-fill" aria-hidden="true"></i>
+                  <span>Herkese Açık Dizin</span>
+                </span>
+                <span class="sb-chip sb-chip--purple">
+                  <span><%= totalPublicUrlCount %> Açık Adres</span>
+                </span>
+              </div>
+              <h1 id="sitemapPageHeading" class="h3 mb-1">Site Haritası</h1>
+              <p class="sb-text-muted small mb-0">
+                Sıra Bende platformundaki herkese açık sayfaların, yayınlanmış duyuruların ve topluluk sorularının güncel haritası.
+                Özel çalışma alanları ve üye görevleri gizlilik gereği bu dizinde yer almaz.
+              </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <a href="/sitemap.xml" class="sb-btn-ghost">
+                <i class="bi bi-filetype-xml" aria-hidden="true"></i>
+                <span>XML Site Haritası (/sitemap.xml)</span>
+              </a>
+              <a href="/" class="sb-btn-primary">
+                <i class="bi bi-house-door" aria-hidden="true"></i>
+                <span>Ana Sayfa</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1. Satır: Genel Platform Sayfaları + Hesap Erişim Sayfaları -->
+        <div class="row g-4 mb-4">
+          <div class="col-12 col-lg-8">
+            <section class="sb-card h-100 p-3 p-sm-4" aria-labelledby="sitemapGeneralHeading">
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <h2 id="sitemapGeneralHeading" class="h5 mb-0 d-flex align-items-center gap-2">
+                  <i class="bi bi-compass sb-section-icon sb-section-icon--turquoise" aria-hidden="true"></i>
+                  <span>Genel Platform Sayfaları</span>
+                </h2>
+                <span class="small sb-text-muted"><%= generalPages.length %> sayfa</span>
+              </div>
+
+              <div class="row g-2">
+                <% generalPages.forEach(function(page) { %>
+                  <div class="col-12 col-md-6">
+                    <a href="<%= page.path %>" class="sb-inner-row sb-sitemap-link p-3 h-100">
+                      <span class="sb-sitemap-link__icon" aria-hidden="true">
+                        <i class="bi <%= page.icon %>"></i>
+                      </span>
+                      <span class="sb-sitemap-link__body">
+                        <span class="sb-sitemap-link__title"><%= page.label %></span>
+                        <span class="sb-sitemap-link__desc"><%= page.description %></span>
+                        <code class="sb-sitemap-link__path"><%= page.path %></code>
+                      </span>
+                    </a>
+                  </div>
+                <% }); %>
+              </div>
+            </section>
+          </div>
+
+          <div class="col-12 col-lg-4">
+            <section class="sb-card h-100 p-3 p-sm-4" aria-labelledby="sitemapAccountHeading">
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <h2 id="sitemapAccountHeading" class="h5 mb-0 d-flex align-items-center gap-2">
+                  <i class="bi bi-person-check sb-section-icon sb-section-icon--purple" aria-hidden="true"></i>
+                  <span>Hesap ve Teknik Erişim</span>
+                </h2>
+              </div>
+
+              <div class="d-flex flex-column gap-2">
+                <% accountPages.forEach(function(page) { %>
+                  <a href="<%= page.path %>" class="sb-inner-row sb-sitemap-link p-3">
+                    <span class="sb-sitemap-link__icon" aria-hidden="true">
+                      <i class="bi <%= page.icon %>"></i>
+                    </span>
+                    <span class="sb-sitemap-link__body">
+                      <span class="sb-sitemap-link__title"><%= page.label %></span>
+                      <span class="sb-sitemap-link__desc"><%= page.description %></span>
+                      <code class="sb-sitemap-link__path"><%= page.path %></code>
+                    </span>
+                  </a>
+                <% }); %>
+
+                <a href="/sitemap.xml" class="sb-inner-row sb-sitemap-link p-3">
+                  <span class="sb-sitemap-link__icon" aria-hidden="true">
+                    <i class="bi bi-code-slash"></i>
+                  </span>
+                  <span class="sb-sitemap-link__body">
+                    <span class="sb-sitemap-link__title">Arama Motoru XML Haritası</span>
+                    <span class="sb-sitemap-link__desc">sitemaps.org 0.9 şemasına uygun dinamik XML çıktısı</span>
+                    <code class="sb-sitemap-link__path">/sitemap.xml</code>
+                  </span>
+                </a>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- 2. Satır: Dinamik İçerikler (Yayınlanmış Duyurular ve Topluluk Soruları) -->
+        <div class="row g-4">
+          <!-- Yayınlanmış Duyurular -->
+          <div class="col-12 col-lg-6">
+            <section class="sb-card h-100 p-3 p-sm-4" aria-labelledby="sitemapAnnouncementsHeading">
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <h2 id="sitemapAnnouncementsHeading" class="h5 mb-0 d-flex align-items-center gap-2">
+                  <i class="bi bi-megaphone sb-section-icon sb-section-icon--coral" aria-hidden="true"></i>
+                  <span>Yayınlanmış Duyurular</span>
+                </h2>
+                <a href="/duyurular" class="sb-section-link">
+                  <span>Duyurulara Git</span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+              </div>
+
+              <% if (!announcements || announcements.length === 0) { %>
+                <div class="sb-empty sb-empty--compact">
+                  <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+                  <p class="sb-empty__text">Henüz yayınlanmış duyuru bulunmuyor.</p>
+                </div>
+              <% } else { %>
+                <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                  <% announcements.forEach(function(item) { %>
+                    <li class="sb-inner-row p-2 px-3">
+                      <a href="/duyurular/<%= item.slug %>" class="sb-community-item-link">
+                        <span class="sb-community-item-link__title"><%= item.title %></span>
+                        <span class="sb-community-item-link__meta">
+                          <code>/duyurular/<%= item.slug %></code> · <%= item.dateFormatted %>
+                        </span>
+                      </a>
+                    </li>
+                  <% }); %>
+                </ul>
+              <% } %>
+            </section>
+          </div>
+
+          <!-- Topluluk Soruları -->
+          <div class="col-12 col-lg-6">
+            <section class="sb-card h-100 p-3 p-sm-4" aria-labelledby="sitemapQuestionsHeading">
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <h2 id="sitemapQuestionsHeading" class="h5 mb-0 d-flex align-items-center gap-2">
+                  <i class="bi bi-chat-left-quote sb-section-icon sb-section-icon--yellow" aria-hidden="true"></i>
+                  <span>Soru-Cevap Başlıkları</span>
+                </h2>
+                <a href="/sorular" class="sb-section-link">
+                  <span>Sorulara Git</span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+              </div>
+
+              <% if (!questions || questions.length === 0) { %>
+                <div class="sb-empty sb-empty--compact">
+                  <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+                  <p class="sb-empty__text">Henüz yayınlanmış soru bulunmuyor.</p>
+                </div>
+              <% } else { %>
+                <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                  <% questions.forEach(function(q) { %>
+                    <li class="sb-inner-row p-2 px-3">
+                      <a href="/sorular/<%= q.slug %>" class="sb-community-item-link">
+                        <span class="sb-community-item-link__title"><%= q.title %></span>
+                        <span class="sb-community-item-link__meta">
+                          <code>/sorular/<%= q.slug %></code> · <%= q.dateFormatted %>
+                        </span>
+                      </a>
+                    </li>
+                  <% }); %>
+                </ul>
+              <% } %>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

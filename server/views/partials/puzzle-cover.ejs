@@ -1,0 +1,122 @@
+<svg
+  class="sb-puzzle-cover sb-puzzle-cover--<%= puzzle.variant %>"
+  viewBox="<%= puzzle.viewBox %>"
+  preserveAspectRatio="xMidYMid meet"
+  role="img"
+  aria-label="<%= puzzle.ariaLabel %>"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <defs>
+    <% puzzle.gradients.forEach(function(g) { %>
+      <linearGradient id="<%= g.id %>" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="<%= g.topColor %>" />
+        <stop offset="50%" stop-color="<%= g.mainColor %>" />
+        <stop offset="100%" stop-color="<%= g.bottomColor %>" />
+      </linearGradient>
+    <% }); %>
+
+    <!-- 3B cam parlama katmanı (üstten açığa yumuşak beyaz ışıltı) -->
+    <linearGradient id="<%= puzzle.sheenGradId %>" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32" />
+      <stop offset="38%" stop-color="#ffffff" stop-opacity="0.07" />
+      <stop offset="70%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Dolmamış kısımlar için benzersiz id'li 45° ince çapraz tarama deseni -->
+    <pattern
+      id="<%= puzzle.hatchPatternId %>"
+      width="7"
+      height="7"
+      patternUnits="userSpaceOnUse"
+      patternTransform="rotate(45)"
+    >
+      <line x1="0" y1="0" x2="0" y2="7" class="sb-puzzle-cover__hatch-line" />
+      <line x1="1.3" y1="0" x2="1.3" y2="7" class="sb-puzzle-cover__hatch-sub" />
+    </pattern>
+
+    <!-- Yumuşak 3B dış ışıma / gölge -->
+    <filter id="<%= puzzle.glowFilterId %>" x="-12%" y="-16%" width="124%" height="136%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#0f1228" flood-opacity="0.30" />
+    </filter>
+
+    <% puzzle.pieces.forEach(function(p) { %>
+      <% if (p.isPartial && p.unfilledClipId && p.filledClipId && p.shapeClipId) { %>
+        <clipPath id="<%= p.shapeClipId %>">
+          <path d="<%= p.d %>" />
+        </clipPath>
+        <clipPath id="<%= p.unfilledClipId %>">
+          <rect
+            x="<%= p.unfilledRect.x %>"
+            y="<%= p.unfilledRect.y %>"
+            width="<%= p.unfilledRect.width %>"
+            height="<%= p.unfilledRect.height %>"
+          />
+        </clipPath>
+        <clipPath id="<%= p.filledClipId %>">
+          <rect
+            x="<%= p.filledRect.x %>"
+            y="<%= p.filledRect.y %>"
+            width="<%= p.filledRect.width %>"
+            height="<%= p.filledRect.height %>"
+          />
+        </clipPath>
+      <% } %>
+    <% }); %>
+  </defs>
+
+  <g class="sb-puzzle-cover__group" filter="url(#<%= puzzle.glowFilterId %>)">
+    <% puzzle.pieces.forEach(function(p) { %>
+      <g class="<%= p.cssClass %>">
+        <title><%= p.tooltip %></title>
+
+        <% if (p.isFull) { %>
+          <!-- %100 dolu parça: tam doygun kategori gradyanı + parlama + düz açık kenar + küçük beyaz tik -->
+          <path d="<%= p.d %>" fill="url(#<%= p.gradId %>)" />
+          <path d="<%= p.d %>" fill="url(#<%= puzzle.sheenGradId %>)" />
+          <path d="<%= p.d %>" fill="none" class="sb-puzzle-cover__stroke sb-puzzle-cover__stroke--filled" />
+          <% if (p.checkBadge) { %>
+            <g class="sb-puzzle-cover__check" aria-hidden="true">
+              <circle
+                cx="<%= p.checkBadge.cx %>"
+                cy="<%= p.checkBadge.cy %>"
+                r="<%= p.checkBadge.r %>"
+                class="sb-puzzle-cover__check-bg"
+              />
+              <path d="<%= p.checkBadge.checkPath %>" fill="none" class="sb-puzzle-cover__check-icon" />
+            </g>
+          <% } %>
+        <% } else if (p.isPartial && p.unfilledClipId && p.filledClipId && p.shapeClipId) { %>
+          <!-- Kısmi dolu parça: üst yarı pastel + 45° tarama + kesik kenar; alt yarı tam doygun renk + düz kenar; ortada açık sınır çizgisi -->
+          <g clip-path="url(#<%= p.unfilledClipId %>)">
+            <path d="<%= p.d %>" fill="#ffffff" fill-opacity="0.34" class="sb-puzzle-cover__underlay" />
+            <path d="<%= p.d %>" fill="<%= p.mainColor %>" fill-opacity="0.44" class="sb-puzzle-cover__unfilled" />
+            <path d="<%= p.d %>" fill="url(#<%= puzzle.hatchPatternId %>)" />
+            <path d="<%= p.d %>" fill="none" class="sb-puzzle-cover__stroke sb-puzzle-cover__stroke--pale" />
+          </g>
+          <g clip-path="url(#<%= p.filledClipId %>)">
+            <path d="<%= p.d %>" fill="url(#<%= p.gradId %>)" />
+            <path d="<%= p.d %>" fill="url(#<%= puzzle.sheenGradId %>)" />
+            <path d="<%= p.d %>" fill="none" class="sb-puzzle-cover__stroke sb-puzzle-cover__stroke--filled" />
+          </g>
+          <% if (p.meniscus) { %>
+            <g clip-path="url(#<%= p.shapeClipId %>)">
+              <line
+                x1="<%= p.meniscus.x1 %>"
+                y1="<%= p.meniscus.y %>"
+                x2="<%= p.meniscus.x2 %>"
+                y2="<%= p.meniscus.y %>"
+                class="sb-puzzle-cover__divider"
+              />
+            </g>
+          <% } %>
+        <% } else { %>
+          <!-- %0 veya boş hücre: pastel kategori tonu + 45° çapraz tarama + kesik kenar çizgisi -->
+          <path d="<%= p.d %>" fill="#ffffff" fill-opacity="0.34" class="sb-puzzle-cover__underlay" />
+          <path d="<%= p.d %>" fill="<%= p.mainColor %>" fill-opacity="0.44" class="sb-puzzle-cover__unfilled" />
+          <path d="<%= p.d %>" fill="url(#<%= puzzle.hatchPatternId %>)" />
+          <path d="<%= p.d %>" fill="none" class="sb-puzzle-cover__stroke sb-puzzle-cover__stroke--pale" />
+        <% } %>
+      </g>
+    <% }); %>
+  </g>
+</svg>

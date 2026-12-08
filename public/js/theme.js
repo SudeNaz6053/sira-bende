@@ -4,6 +4,7 @@
 // Varsayılan tema KOYU ('dark') olarak başlar; açık tema [data-theme="light"] ile uygulanır.
 // Satır içi <script> ve onclick= kullanılmaz (Helmet CSP uyumu).
 // LocalStorage ('sb_theme') erişimi gizli sekme veya tarayıcı kısıtlarına karşı try/catch içindedir.
+// Geri/İleri önbelleği (bfcache -> pageshow) ve sekmeler arası değişim (storage) olaylarında da senkronize edilir.
 (function initTheme() {
   const STORAGE_KEY = 'sb_theme';
 
@@ -42,12 +43,11 @@
     }
 
     const isDark = theme === 'dark';
+    const actionLabel = isDark ? 'Açık temaya geç' : 'Koyu temaya geç';
     icon.className = isDark ? 'bi bi-sun' : 'bi bi-moon-stars';
     button.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-    button.setAttribute(
-      'title',
-      isDark ? 'Açık temaya geç' : 'Koyu temaya geç'
-    );
+    button.setAttribute('aria-label', actionLabel);
+    button.setAttribute('title', actionLabel);
   }
 
   function applyTheme(theme) {
@@ -58,12 +58,28 @@
     updateToggleButton(normalized);
   }
 
-  // 1) Sayfa çizilmeden hemen önce kayıtlı (yoksa koyu) temayı <html> etiketine uygula
-  applyTheme(getSavedTheme());
+  function syncThemeFromStorage() {
+    applyTheme(getSavedTheme());
+  }
 
-  // 2) DOM hazır olduğunda tema butonunu bağla ve ikonu güncelle
+  // 1) İlk yüklemede sayfa çizilmeden hemen önce kayıtlı temayı uygula
+  syncThemeFromStorage();
+
+  // 2) Tarayıcı Geri/İleri tuşuyla bfcache'ten (event.persisted) döndüğünde güncel temayı yeniden uygula
+  window.addEventListener('pageshow', () => {
+    syncThemeFromStorage();
+  });
+
+  // 3) Başka bir açık sekmede tema değiştirilirse bu sekmeyi de anında güncelle
+  window.addEventListener('storage', (event) => {
+    if (!event.key || event.key === STORAGE_KEY) {
+      syncThemeFromStorage();
+    }
+  });
+
+  // 4) DOM hazır olduğunda tema butonunu bağla ve ikon/aria-label durumunu doğrula
   document.addEventListener('DOMContentLoaded', () => {
-    updateToggleButton(getActiveTheme());
+    syncThemeFromStorage();
 
     const toggleBtn = document.getElementById('themeToggleBtn');
     if (!toggleBtn) {
@@ -72,8 +88,8 @@
 
     toggleBtn.addEventListener('click', () => {
       const nextTheme = getActiveTheme() === 'dark' ? 'light' : 'dark';
-      applyTheme(nextTheme);
       saveTheme(nextTheme);
+      applyTheme(nextTheme);
     });
   });
 })();

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Sıra Bende — "Yapboz" Tasarım Sistemi (UI_GUIDELINES.md, V52-V54)
-   - Varsayılan tema: Koyu (#232742). Açık tema: [data-theme="light"] (#eef0f7).
+   Sıra Bende — "Yapboz" Tasarım Sistemi (UI_GUIDELINES.md, V52-V54, Gün 4 A1-A3)
+   - Varsayılan tema: Koyu (#2e3150). Açık tema: [data-theme="light"] (#ece9f6 — yumuşak lavanta).
    - Arka planda görsel yoktur; cam görünümlü (glassmorphism) kartlar kullanılır.
    - Satır içi style="" kullanılmaz (Helmet sıkı CSP uyumu).
    - Metin, link ve buton kontrastları her iki temada en az 4.5:1'dir.
@@ -13,35 +13,41 @@
   --sb-font-slogan: 'Caveat', cursive;
 
   /* Ana yüzey ve metin renkleri (Koyu tema — varsayılan) */
-  --sb-bg: #232742;
-  --sb-sidebar-bg: #1b1e35;
+  --sb-bg: #2e3150;
+  --sb-sidebar-bg: #262944;
   --sb-sidebar-width: 260px;
-  --sb-card-bg: rgba(255, 255, 255, 0.07);
-  --sb-card-bg-hover: rgba(255, 255, 255, 0.11);
+  --sb-card-bg: rgba(255, 255, 255, 0.09);
+  --sb-card-bg-hover: rgba(255, 255, 255, 0.13);
   --sb-card-border: rgba(255, 255, 255, 0.12);
-  --sb-card-blur: 14px;
-  --sb-surface-subtle: rgba(255, 255, 255, 0.05);
-  --sb-input-bg: rgba(255, 255, 255, 0.08);
-  --sb-input-border: rgba(255, 255, 255, 0.22);
+  --sb-card-border-hover: rgba(174, 163, 255, 0.36);
+  --sb-card-inner-shine: rgba(255, 255, 255, 0.14);
+  --sb-card-glow: rgba(139, 124, 246, 0.20);
+  --sb-card-blur: 16px;
+  --sb-surface-subtle: rgba(255, 255, 255, 0.06);
+  --sb-subcard-bg: rgba(255, 255, 255, 0.07);
+  --sb-subcard-border: rgba(255, 255, 255, 0.12);
+  --sb-kanban-bg: rgba(255, 255, 255, 0.05);
+  --sb-input-bg: rgba(255, 255, 255, 0.10);
+  --sb-input-border: rgba(255, 255, 255, 0.24);
 
-  /* Kontrast: #eef0fa / #232742 = ~12.4:1, #aab0cc / #232742 = ~6.3:1 (>= 4.5:1) */
-  --sb-text: #eef0fa;
-  --sb-text-muted: #aab0cc;
-  --sb-link: #c9c2ff;
+  /* Kontrast: #f2f4fc / #2e3150 = ~11.4:1, #c0c5e2 / kart yüzeyi = ~5.57:1 (>= 4.5:1) */
+  --sb-text: #f2f4fc;
+  --sb-text-muted: #c0c5e2;
+  --sb-link: #d2ccff;
   --sb-link-hover: #ffffff;
   --sb-focus-ring: #2ec4b6;
 
-  /* Hayalet buton ve footer yüksek kontrast değişkenleri (>= 8:1) */
-  --sb-ghost-bg: rgba(255, 255, 255, 0.10);
-  --sb-ghost-bg-hover: rgba(255, 255, 255, 0.18);
+  /* Hayalet buton ve footer yüksek kontrast değişkenleri (>= 7:1) */
+  --sb-ghost-bg: rgba(255, 255, 255, 0.11);
+  --sb-ghost-bg-hover: rgba(255, 255, 255, 0.19);
   --sb-ghost-border: rgba(255, 255, 255, 0.34);
-  --sb-footer-bg: rgba(24, 27, 48, 0.82);
-  --sb-footer-text: #cfd4ec;
-  --sb-footer-link: #c9c2ff;
+  --sb-footer-bg: rgba(30, 33, 56, 0.84);
+  --sb-footer-text: #d7dcf2;
+  --sb-footer-link: #d2ccff;
   --sb-footer-link-hover: #ffffff;
 
   /* Toast yüzeyleri */
-  --sb-toast-bg: rgba(24, 27, 48, 0.94);
+  --sb-toast-bg: rgba(32, 35, 58, 0.95);
 
   /* Vurgu renkleri */
   --sb-coral: #ff7a59;
@@ -57,7 +63,11 @@
   --sb-btn-primary-text: #ffffff;
   --sb-on-accent-dark: #16192e;
 
-  /* Kategori renk çiftleri */
+  /* Varsayılan kategori renk çifti (özel .sb-cat-* sınıfı yoksa diger = mor + mavi) */
+  --sb-cat-1: var(--sb-purple);
+  --sb-cat-2: var(--sb-blue);
+
+  /* Kategori renk çiftleri (UI_GUIDELINES.md) */
   --sb-cat-ev-1: var(--sb-coral);
   --sb-cat-ev-2: var(--sb-turquoise);
   --sb-cat-proje-1: var(--sb-blue);
@@ -85,10 +95,12 @@
   --sb-radius-card: 18px;
   --sb-radius-btn: 12px;
   --sb-radius-pill: 999px;
-  --sb-shadow-card: 0 12px 30px rgba(11, 13, 28, 0.28);
-  --sb-shadow-card-hover: 0 16px 36px rgba(11, 13, 28, 0.38);
-  --sb-shadow-soft: 0 6px 18px rgba(11, 13, 28, 0.20);
-  --sb-progress-track: rgba(255, 255, 255, 0.14);
+  --sb-shadow-card: 0 12px 30px rgba(13, 15, 32, 0.30);
+  --sb-shadow-card-hover: 0 18px 38px rgba(13, 15, 32, 0.40);
+  --sb-shadow-soft: 0 6px 18px rgba(13, 15, 32, 0.22);
+  --sb-progress-track: rgba(255, 255, 255, 0.15);
+  --sb-progress-glow: 0 0 10px rgba(255, 255, 255, 0.16);
+  --sb-avatar-ring: #383b5c;
 
   /* Bootstrap 5.3 değişken eşlemeleri */
   --bs-body-font-family: var(--sb-font-sans);
@@ -102,39 +114,53 @@
   --bs-link-hover-color: var(--sb-link-hover);
 }
 
-/* Açık tema ([data-theme="light"]) */
+/* Açık tema ([data-theme="light"] — yumuşak lavanta, büyük yüzeylerde saf beyaz yok) */
 [data-theme="light"] {
-  --sb-bg: #eef0f7;
-  --sb-sidebar-bg: #ffffff;
-  --sb-card-bg: rgba(255, 255, 255, 0.75);
-  --sb-card-bg-hover: rgba(255, 255, 255, 0.92);
-  --sb-card-border: rgba(35, 39, 66, 0.10);
-  --sb-surface-subtle: rgba(35, 39, 66, 0.04);
-  --sb-input-bg: rgba(255, 255, 255, 0.92);
-  --sb-input-border: rgba(35, 39, 66, 0.22);
+  --sb-bg: #e7e3f4;
+  --sb-sidebar-bg: #efecf8;
+  --sb-card-bg: rgba(246, 243, 253, 0.72);
+  --sb-card-bg-hover: rgba(242, 238, 252, 0.85);
+  --sb-card-border: rgba(110, 90, 200, 0.16);
+  --sb-card-border-hover: rgba(110, 90, 200, 0.30);
+  --sb-card-inner-shine: rgba(246, 243, 253, 0.48);
+  --sb-card-glow: rgba(110, 90, 200, 0.05);
+  --sb-card-blur: 14px;
 
-  /* Kontrast: #232742 / #eef0f7 = ~11.8:1, #545a78 / #eef0f7 = ~5.6:1 (>= 4.5:1) */
-  --sb-text: #232742;
-  --sb-text-muted: #545a78;
+  /* Kart içi kutular (görev kartları, üye/puan satırları, pano sütunları, sidebar CTA) */
+  --sb-surface-subtle: #f1edfa;
+  --sb-subcard-bg: #f1edfa;
+  --sb-subcard-border: rgba(110, 90, 200, 0.12);
+  --sb-kanban-bg: #ebe6f7;
+
+  /* Input, arama kutusu, tema/zil butonları ve ghost butonlar */
+  --sb-input-bg: #f4f1fb;
+  --sb-input-border: rgba(110, 90, 200, 0.18);
+
+  /* Kontrast: #2a2d4a / #e7e3f4 = ~10.9:1, #525675 / mor leke üstü dahil >= 5.07:1 (>= 4.5:1) */
+  --sb-text: #2a2d4a;
+  --sb-text-muted: #525675;
   --sb-link: #4834d4;
-  --sb-link-hover: #3421b5;
+  --sb-link-hover: #311fa8;
   --sb-focus-ring: #4834d4;
 
-  /* Hayalet buton ve footer yüksek kontrast değişkenleri (>= 7:1) */
-  --sb-ghost-bg: rgba(255, 255, 255, 0.88);
-  --sb-ghost-bg-hover: #ffffff;
-  --sb-ghost-border: rgba(35, 39, 66, 0.28);
-  --sb-footer-bg: rgba(255, 255, 255, 0.86);
-  --sb-footer-text: #3e4463;
+  /* Hayalet buton, footer ve açılır menü/modal lavanta yüzeyleri */
+  --sb-ghost-bg: #f4f1fb;
+  --sb-ghost-bg-hover: #ebe6f8;
+  --sb-ghost-border: rgba(110, 90, 200, 0.18);
+  --sb-footer-bg: rgba(239, 236, 248, 0.88);
+  --sb-footer-text: #3b3f63;
   --sb-footer-link: #4834d4;
   --sb-footer-link-hover: #2d1b96;
 
-  --sb-toast-bg: rgba(255, 255, 255, 0.96);
+  --sb-toast-bg: rgba(241, 237, 250, 0.95);
 
-  --sb-shadow-card: 0 10px 26px rgba(35, 39, 66, 0.08);
-  --sb-shadow-card-hover: 0 14px 32px rgba(35, 39, 66, 0.13);
-  --sb-shadow-soft: 0 4px 14px rgba(35, 39, 66, 0.06);
-  --sb-progress-track: rgba(35, 39, 66, 0.12);
+  /* Çok yumuşak mor gölge, bulanık parlama yok */
+  --sb-shadow-card: 0 8px 24px rgba(88, 70, 170, 0.08);
+  --sb-shadow-card-hover: 0 12px 28px rgba(88, 70, 170, 0.12);
+  --sb-shadow-soft: 0 4px 12px rgba(88, 70, 170, 0.06);
+  --sb-progress-track: rgba(110, 90, 200, 0.15);
+  --sb-progress-glow: none;
+  --sb-avatar-ring: #efeaf9;
 
   --bs-body-bg: var(--sb-bg);
   --bs-body-color: var(--sb-text);
@@ -155,6 +181,15 @@ body {
   font-family: var(--sb-font-sans);
   background-color: var(--sb-bg);
   color: var(--sb-text);
+}
+
+/* Açık temada hafif dekoratif arka plan lekeleri (sol üst mor, sağ alt şeftali) */
+[data-theme="light"] body {
+  background-color: var(--sb-bg);
+  background-image:
+    radial-gradient(circle at 10% 12%, rgba(139, 124, 246, 0.18) 0%, transparent 46%),
+    radial-gradient(circle at 90% 88%, rgba(255, 180, 140, 0.16) 0%, transparent 48%);
+  background-attachment: fixed;
 }
 
 h1,
@@ -400,6 +435,12 @@ h3,
   text-align: center;
 }
 
+[data-theme="light"] .sb-sidebar__cta {
+  background: var(--sb-subcard-bg);
+  border-color: var(--sb-subcard-border);
+  box-shadow: none;
+}
+
 .sb-sidebar__cta-icon {
   width: 2.35rem;
   height: 2.35rem;
@@ -573,27 +614,37 @@ h3,
    Hazır Bileşen Sınıfları (A2) ve Animasyonlar (B4)
    ========================================================================== */
 
-/* 1) Cam kart (.sb-card) — üzerine gelince hafif yükselir */
+/* 1) Cam kart (.sb-card) — belirgin buzlu cam, üzerine gelince hafif yükselme + ince renkli ışıma */
 .sb-card {
   background: var(--sb-card-bg);
   border: 1px solid var(--sb-card-border);
   border-radius: var(--sb-radius-card);
   backdrop-filter: blur(var(--sb-card-blur));
   -webkit-backdrop-filter: blur(var(--sb-card-blur));
-  box-shadow: var(--sb-shadow-card);
+  box-shadow: var(--sb-shadow-card), inset 0 1px 0 var(--sb-card-inner-shine);
   color: var(--sb-text);
-  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease, background-color 0.24s ease;
 }
 
 .sb-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--sb-shadow-card-hover);
+  transform: translateY(-4px);
+  border-color: var(--sb-card-border-hover);
+  box-shadow: var(--sb-shadow-card-hover), 0 0 20px var(--sb-card-glow), inset 0 1px 0 var(--sb-card-inner-shine);
+}
+
+[data-theme="light"] .sb-card:hover {
+  box-shadow: var(--sb-shadow-card-hover), inset 0 1px 0 var(--sb-card-inner-shine);
 }
 
 .sb-card--dashed {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.03);
   border: 2px dashed var(--sb-card-border);
   box-shadow: none;
+}
+
+[data-theme="light"] .sb-card--dashed {
+  background: rgba(241, 237, 250, 0.58);
+  border-color: rgba(110, 90, 200, 0.24);
 }
 
 /* 2) Birincil mor buton (.sb-btn-primary) ve yüksek kontrastlı hayalet buton (.sb-btn-ghost) */
@@ -661,16 +712,20 @@ h3,
   --bs-btn-active-border-color: var(--sb-btn-primary-hover);
 }
 
-/* 3) İnce, yuvarlak ilerleme çubuğu (.sb-progress) */
+/* 3) Sade, yuvarlak, tam genişlikli ilerleme çubuğu (.sb-progress — kategori renk çiftiyle gradyan, >= 8px) */
 .sb-progress {
+  display: block;
+  flex: 1 1 auto;
   width: 100%;
-  height: 0.5rem;
+  min-width: 0;
+  height: 0.625rem;
   border-radius: var(--sb-radius-pill);
   background-color: var(--sb-progress-track);
   overflow: hidden;
   border: 0;
   appearance: none;
   -webkit-appearance: none;
+  box-shadow: inset 0 1px 2px rgba(10, 12, 26, 0.14);
 }
 
 .sb-progress::-webkit-progress-bar {
@@ -679,19 +734,34 @@ h3,
 }
 
 .sb-progress::-webkit-progress-value {
-  background: linear-gradient(90deg, var(--sb-purple), var(--sb-turquoise));
+  background: linear-gradient(
+    90deg,
+    var(--sb-cat-1, var(--sb-purple)),
+    var(--sb-cat-2, var(--sb-turquoise))
+  );
   border-radius: var(--sb-radius-pill);
+  box-shadow: var(--sb-progress-glow);
 }
 
 .sb-progress::-moz-progress-bar {
-  background: linear-gradient(90deg, var(--sb-purple), var(--sb-turquoise));
+  background: linear-gradient(
+    90deg,
+    var(--sb-cat-1, var(--sb-purple)),
+    var(--sb-cat-2, var(--sb-turquoise))
+  );
   border-radius: var(--sb-radius-pill);
+  box-shadow: var(--sb-progress-glow);
 }
 
 .sb-progress__bar {
   height: 100%;
   border-radius: var(--sb-radius-pill);
-  background: linear-gradient(90deg, var(--sb-purple), var(--sb-turquoise));
+  background: linear-gradient(
+    90deg,
+    var(--sb-cat-1, var(--sb-purple)),
+    var(--sb-cat-2, var(--sb-turquoise))
+  );
+  box-shadow: var(--sb-progress-glow);
 }
 
 /* 4) Küçük etiket (.sb-chip) */
@@ -707,6 +777,11 @@ h3,
   background: var(--sb-surface-subtle);
   border: 1px solid var(--sb-card-border);
   color: var(--sb-text);
+}
+
+.sb-chip--xs {
+  padding: 0.18rem 0.56rem;
+  font-size: 0.71rem;
 }
 
 .sb-chip--coral {
@@ -769,6 +844,13 @@ h3,
   color: var(--sb-on-accent-dark);
 }
 
+.sb-avatar--xs {
+  width: 1.85rem;
+  height: 1.85rem;
+  font-size: 0.69rem;
+  letter-spacing: -0.02em;
+}
+
 .sb-avatar--sm {
   width: 1.85rem;
   height: 1.85rem;
@@ -798,12 +880,86 @@ h3,
 .sb-member-8 { --sb-avatar-color: var(--sb-member-8); }
 
 /* Kategori renk çifti yardımcı sınıfları */
-.sb-cat-ev { --sb-cat-1: var(--sb-cat-ev-1); --sb-cat-2: var(--sb-cat-ev-2); }
-.sb-cat-proje { --sb-cat-1: var(--sb-cat-proje-1); --sb-cat-2: var(--sb-cat-proje-2); }
-.sb-cat-ders { --sb-cat-1: var(--sb-cat-ders-1); --sb-cat-2: var(--sb-cat-ders-2); }
-.sb-cat-seyahat { --sb-cat-1: var(--sb-cat-seyahat-1); --sb-cat-2: var(--sb-cat-seyahat-2); }
-.sb-cat-spor { --sb-cat-1: var(--sb-cat-spor-1); --sb-cat-2: var(--sb-cat-spor-2); }
-.sb-cat-diger { --sb-cat-1: var(--sb-cat-diger-1); --sb-cat-2: var(--sb-cat-diger-2); }
+/* Kategori renk çifti yardımcı sınıfları (UI_GUIDELINES.md, Gün 4 A1) */
+.sb-cat-ev {
+  --sb-cat-1: var(--sb-cat-ev-1);
+  --sb-cat-2: var(--sb-cat-ev-2);
+  --sb-card-glow: rgba(255, 122, 89, 0.22);
+  --sb-card-border-hover: rgba(255, 122, 89, 0.42);
+}
+
+.sb-cat-proje {
+  --sb-cat-1: var(--sb-cat-proje-1);
+  --sb-cat-2: var(--sb-cat-proje-2);
+  --sb-card-glow: rgba(91, 141, 239, 0.24);
+  --sb-card-border-hover: rgba(91, 141, 239, 0.44);
+}
+
+.sb-cat-ders {
+  --sb-cat-1: var(--sb-cat-ders-1);
+  --sb-cat-2: var(--sb-cat-ders-2);
+  --sb-card-glow: rgba(255, 181, 71, 0.22);
+  --sb-card-border-hover: rgba(139, 124, 246, 0.44);
+}
+
+.sb-cat-seyahat {
+  --sb-cat-1: var(--sb-cat-seyahat-1);
+  --sb-cat-2: var(--sb-cat-seyahat-2);
+  --sb-card-glow: rgba(46, 196, 182, 0.24);
+  --sb-card-border-hover: rgba(46, 196, 182, 0.44);
+}
+
+.sb-cat-spor {
+  --sb-cat-1: var(--sb-cat-spor-1);
+  --sb-cat-2: var(--sb-cat-spor-2);
+  --sb-card-glow: rgba(76, 195, 138, 0.24);
+  --sb-card-border-hover: rgba(76, 195, 138, 0.44);
+}
+
+.sb-cat-diger {
+  --sb-cat-1: var(--sb-cat-diger-1);
+  --sb-cat-2: var(--sb-cat-diger-2);
+  --sb-card-glow: rgba(139, 124, 246, 0.22);
+  --sb-card-border-hover: rgba(139, 124, 246, 0.42);
+}
+
+/* Üst üste binen üye baş harf yuvarlakları (.sb-avatar-stack — ~%22 binme, harfler kesilmez) */
+.sb-avatar-stack {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.sb-avatar-stack .sb-avatar {
+  border: 1.75px solid var(--sb-avatar-ring);
+  box-shadow: 0 2px 5px rgba(12, 14, 28, 0.18);
+}
+
+.sb-avatar-stack > * + * {
+  margin-left: -0.38rem;
+}
+
+.sb-avatar-stack__more {
+  height: 1.85rem;
+  min-width: 1.85rem;
+  padding: 0 0.42rem;
+  border-radius: var(--sb-radius-pill);
+  background: var(--sb-ghost-bg);
+  border: 1.75px solid var(--sb-avatar-ring);
+  color: var(--sb-text);
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 5px rgba(12, 14, 28, 0.16);
+}
+
+[data-theme="light"] .sb-avatar-stack .sb-avatar,
+[data-theme="light"] .sb-avatar-stack__more {
+  box-shadow: 0 2px 5px rgba(72, 58, 140, 0.12);
+}
 
 /* 6) Boş liste mesajı (.sb-empty) */
 .sb-empty {
@@ -991,6 +1147,24 @@ h3,
 
 .sb-puzzle-piece {
   animation: sbPuzzleGlow 4.6s ease-in-out infinite;
+}
+
+/* Açık temada yapboz parlamaları azaltılır (bulanık görünmez — Gün 4 A3) */
+[data-theme="light"] .sb-puzzle-piece {
+  animation: none;
+}
+
+[data-theme="light"] .sb-puzzle-hero__ambient {
+  opacity: 0.30;
+}
+
+[data-theme="light"] .sb-puzzle-hero__board {
+  fill: rgba(241, 237, 250, 0.68);
+  stroke: rgba(110, 90, 200, 0.22);
+}
+
+[data-theme="light"] .sb-puzzle-hero__group {
+  filter: drop-shadow(0 5px 10px rgba(72, 58, 140, 0.14));
 }
 
 .sb-puzzle-piece--d1 {
@@ -1298,13 +1472,19 @@ h3,
   font-size: 1.05rem;
 }
 
+.sb-ws-icon-badge--card {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.12rem;
+}
+
 .sb-ws-icon-badge--lg {
   width: 3.6rem;
   height: 3.6rem;
   font-size: 1.55rem;
 }
 
-/* Çalışma alanı liste kartı */
+/* Çalışma alanı liste kartı (kompakt, 3 kart + Yeni Oluştur tek satıra sığar) */
 .sb-ws-card {
   position: relative;
   display: flex;
@@ -1312,41 +1492,183 @@ h3,
   overflow: hidden;
 }
 
-/* Üstte kategori renk çifti ile iki tonlu şerit */
-.sb-ws-card__strip {
-  --sb-cat-1: var(--sb-purple);
-  --sb-cat-2: var(--sb-blue);
-  height: 3.35rem;
+/* Yapboz SVG Kapak Alanı (çapraz arka plan gradyanı yoktur; parçalar kendi kategori renkleriyle boyanır) */
+.sb-ws-cover {
+  position: relative;
   width: 100%;
-  background: linear-gradient(
-    115deg,
-    var(--sb-cat-1) 0%,
-    var(--sb-cat-1) 50%,
-    var(--sb-cat-2) 50.4%,
-    var(--sb-cat-2) 100%
-  );
-  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 0.32rem 0.32rem 0;
+  background: transparent;
+}
+
+.sb-puzzle-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Soluk parçaların alt katmanı ve 45° tarama deseni:
+   - Dolmamış kısım: pastel ton + 45° açık renk çapraz tarama (~%35) + kesik kenar (stroke-dasharray).
+   - Dolmuş kısım: tam doygun 3B kategori gradyanı + düz açık kenar + %100'de köşede küçük beyaz tik. */
+.sb-puzzle-cover__underlay {
+  fill: #ffffff;
+  fill-opacity: 0.34;
+}
+
+[data-theme="light"] .sb-puzzle-cover__underlay {
+  fill: #f4f1fb;
+  fill-opacity: 0.90;
+}
+
+.sb-puzzle-cover__unfilled {
+  fill-opacity: 0.44;
+}
+
+[data-theme="light"] .sb-puzzle-cover__unfilled {
+  fill-opacity: 0.28;
+}
+
+.sb-puzzle-cover__hatch-line {
+  stroke: #ffffff;
+  stroke-opacity: 0.38;
+  stroke-width: 1.45;
+}
+
+.sb-puzzle-cover__hatch-sub {
+  stroke: transparent;
+  stroke-width: 0;
+}
+
+[data-theme="light"] .sb-puzzle-cover__hatch-line {
+  stroke: #ffffff;
+  stroke-opacity: 0.68;
+  stroke-width: 1.65;
+}
+
+[data-theme="light"] .sb-puzzle-cover__hatch-sub {
+  stroke: rgba(84, 68, 156, 0.20);
+  stroke-width: 1.1;
+}
+
+.sb-puzzle-cover__divider {
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 1.9;
+  vector-effect: non-scaling-stroke;
+}
+
+[data-theme="light"] .sb-puzzle-cover__divider {
+  stroke: rgba(255, 255, 255, 0.96);
+  stroke-width: 2;
+}
+
+.sb-puzzle-cover__check-bg {
+  fill: rgba(22, 25, 46, 0.28);
+  stroke: rgba(255, 255, 255, 0.88);
+  stroke-width: 1.25;
+}
+
+.sb-puzzle-cover__check-icon {
+  stroke: #ffffff;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sb-puzzle-cover__stroke {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.sb-puzzle-cover__stroke--filled {
+  stroke: rgba(255, 255, 255, 0.78);
+  stroke-width: 1.7;
+}
+
+[data-theme="light"] .sb-puzzle-cover__stroke--filled {
+  stroke: rgba(246, 243, 253, 0.88);
+  stroke-width: 1.7;
+}
+
+.sb-puzzle-cover__stroke--pale {
+  stroke: rgba(255, 255, 255, 0.56);
+  stroke-width: 1.45;
+  stroke-dasharray: 5 3.5;
+}
+
+[data-theme="light"] .sb-puzzle-cover__stroke--pale {
+  stroke: rgba(96, 78, 178, 0.42);
+  stroke-width: 1.45;
+  stroke-dasharray: 5 3.5;
+}
+
+.sb-puzzle-cover__piece--full {
+  filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.18));
+}
+
+[data-theme="light"] .sb-puzzle-cover__piece--full {
+  filter: none;
+}
+
+[data-theme="light"] .sb-puzzle-cover__group {
+  filter: drop-shadow(0 3px 7px rgba(72, 58, 140, 0.12));
+}
+
+.sb-ws-cover__extra {
+  position: absolute;
+  top: 0.62rem;
+  right: 0.72rem;
+  z-index: 2;
+  padding: 0.14rem 0.52rem;
+  border-radius: var(--sb-radius-pill);
+  background: rgba(22, 25, 46, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .sb-ws-card__body {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
-  padding: 0 1.35rem 1.35rem;
+  padding: 0 0.95rem 0.9rem;
 }
 
 .sb-ws-card__top {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 0.65rem;
-  margin-top: -1.5rem;
-  margin-bottom: 0.85rem;
+  gap: 0.5rem;
+  margin-top: -1.32rem;
+  margin-bottom: 0.45rem;
+  padding-left: 0.2rem;
+}
+
+.sb-ws-card__progress-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sb-ws-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.52rem;
 }
 
 .sb-ws-card__title {
+  font-size: 1.02rem;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.28;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sb-ws-card__link {
@@ -1362,42 +1684,45 @@ h3,
 .sb-ws-card__meta {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  font-size: 0.85rem;
+  gap: 0.38rem;
+  font-size: 0.79rem;
   font-weight: 600;
   color: var(--sb-text-muted);
 }
 
+/* Kart açıklaması: en fazla 1 satır, taşarsa ... */
 .sb-ws-card__desc {
-  font-size: 0.88rem;
+  font-size: 0.8rem;
   color: var(--sb-text-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
-  line-height: 1.45;
-}
-
-.sb-ws-card__desc--empty {
-  font-style: italic;
-  opacity: 0.85;
+  text-overflow: ellipsis;
+  line-height: 1.35;
 }
 
 .sb-ws-card__percent {
   color: var(--sb-text);
-  font-weight: 700;
+  font-size: 0.79rem;
+  font-weight: 800;
+  flex-shrink: 0;
 }
 
-/* Kesik çizgili "Yeni Çalışma Alanı" ekleme kartı */
+.sb-ws-card__count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--sb-text-muted);
+}
+
+/* Kesik çizgili kompakt "Yeni Çalışma Alanı Oluştur" kartı */
 .sb-ws-new-card {
-  min-height: 230px;
-  padding: 1.75rem 1.35rem;
+  min-height: 190px;
+  padding: 1.2rem 1rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 0.55rem;
+  gap: 0.42rem;
   text-decoration: none;
   color: var(--sb-text);
 }
@@ -1410,8 +1735,8 @@ h3,
 }
 
 .sb-ws-new-card__icon {
-  width: 3.1rem;
-  height: 3.1rem;
+  width: 2.65rem;
+  height: 2.65rem;
   border-radius: 50%;
   background: rgba(139, 124, 246, 0.18);
   border: 1.5px solid rgba(139, 124, 246, 0.45);
@@ -1419,20 +1744,21 @@ h3,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.35rem;
-  margin-bottom: 0.25rem;
+  font-size: 1.2rem;
+  margin-bottom: 0.15rem;
 }
 
 .sb-ws-new-card__title {
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 0.96rem;
   color: var(--sb-text);
 }
 
 .sb-ws-new-card__sub {
-  font-size: 0.86rem;
+  font-size: 0.79rem;
   color: var(--sb-text-muted);
-  max-width: 28ch;
+  max-width: 26ch;
+  line-height: 1.35;
 }
 
 /* Oluşturma / düzenleme formu kapsayıcısı ve 6 kategori seçim kartı */
@@ -1467,21 +1793,19 @@ h3,
 }
 
 .sb-cat-card {
-  --sb-cat-1: var(--sb-purple);
-  --sb-cat-2: var(--sb-blue);
   display: flex;
   flex-direction: column;
   height: 100%;
   border-radius: 14px;
-  border: 1.5px solid var(--sb-card-border);
-  background: var(--sb-surface-subtle);
+  border: 1.5px solid var(--sb-subcard-border);
+  background: var(--sb-subcard-bg);
   overflow: hidden;
   cursor: pointer;
   transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .sb-cat-card:hover {
-  background: var(--sb-card-bg-hover);
+  background: var(--sb-ghost-bg-hover);
   border-color: var(--sb-ghost-border);
 }
 
@@ -1490,10 +1814,10 @@ h3,
   width: 100%;
   background: linear-gradient(
     90deg,
-    var(--sb-cat-1) 0%,
-    var(--sb-cat-1) 50%,
-    var(--sb-cat-2) 50.5%,
-    var(--sb-cat-2) 100%
+    var(--sb-cat-1, var(--sb-purple)) 0%,
+    var(--sb-cat-1, var(--sb-purple)) 50%,
+    var(--sb-cat-2, var(--sb-blue)) 50.5%,
+    var(--sb-cat-2, var(--sb-blue)) 100%
   );
 }
 
@@ -1562,17 +1886,42 @@ h3,
 }
 
 .sb-ws-hero__strip {
-  --sb-cat-1: var(--sb-purple);
-  --sb-cat-2: var(--sb-blue);
-  height: 0.95rem;
+  height: 0.42rem;
   width: 100%;
   background: linear-gradient(
     95deg,
-    var(--sb-cat-1) 0%,
-    var(--sb-cat-1) 50%,
-    var(--sb-cat-2) 50.3%,
-    var(--sb-cat-2) 100%
+    var(--sb-cat-1, var(--sb-purple)) 0%,
+    var(--sb-cat-1, var(--sb-purple)) 50%,
+    var(--sb-cat-2, var(--sb-blue)) 50.3%,
+    var(--sb-cat-2, var(--sb-blue)) 100%
   );
+}
+
+/* Detay başlığı sağ sütunundaki orantılı yapboz kutusu (en fazla 420px, dar ekranda başlığın altında) */
+.sb-ws-hero__puzzle-box {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+}
+
+.sb-ws-hero__progress-bar {
+  width: 100%;
+}
+
+/* Motivasyon sözü kartı: iki temada da koyu mor-gece gradyanı kalır (Gün 4 A3 & B1) */
+.sb-quote-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #272052 0%, #191638 58%, #2f235c 100%);
+  border: 1px solid rgba(174, 163, 255, 0.24);
+  color: #f4f2ff;
+  box-shadow: 0 12px 28px rgba(18, 15, 42, 0.32);
+}
+
+[data-theme="light"] .sb-quote-card {
+  background: linear-gradient(155deg, #272052 0%, #191638 58%, #2f235c 100%);
+  border-color: rgba(110, 90, 200, 0.32);
+  color: #f4f2ff;
 }
 
 .sb-ws-hero__body {
@@ -1689,8 +2038,8 @@ h3,
 .sb-kanban-col {
   padding: 0.95rem;
   border-radius: 16px;
-  border: 1px solid var(--sb-card-border);
-  background: var(--sb-surface-subtle);
+  border: 1px solid var(--sb-subcard-border);
+  background: var(--sb-kanban-bg);
 }
 
 .sb-task-card {
@@ -1698,8 +2047,14 @@ h3,
   flex-direction: column;
   padding: 0.95rem 1rem;
   border-radius: 14px;
-  border: 1px solid var(--sb-card-border);
-  background: var(--sb-card-bg);
+  border: 1px solid var(--sb-subcard-border);
+  background: var(--sb-subcard-bg);
+}
+
+.sb-inner-row {
+  border-radius: 12px;
+  border: 1px solid var(--sb-subcard-border);
+  background: var(--sb-subcard-bg);
 }
 
 .sb-task-card--overdue {
@@ -1794,4 +2149,612 @@ h3,
 
 [data-theme="light"] .sb-filter-chip:not(.sb-filter-chip--active) .sb-filter-chip__count {
   background: rgba(35, 39, 66, 0.10);
+}
+
+/* ==========================================================================
+   Gün 4 (B Aşaması) — Dashboard, Seviye Halkası, Unutma! Notu, Son Etkinlikler,
+   Maskot, Motivasyon Sözü Dağ Silüeti, Ziyaretçi Adımları ve Topluluk Satırı
+   ========================================================================== */
+
+/* Yan menü altındaki gecikmiş görev vurgusu (>= 4.5:1 kontrast) */
+.sb-sidebar__cta-overdue {
+  display: inline-block;
+  color: #ffb4a2;
+  font-weight: 700;
+}
+
+[data-theme="light"] .sb-sidebar__cta-overdue {
+  color: #b42318;
+}
+
+/* Bölüm başlığı ikonları ve "Tümünü Gör" linki */
+.sb-section-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.sb-section-icon--yellow {
+  color: var(--sb-yellow);
+}
+
+[data-theme="light"] .sb-section-icon--yellow {
+  color: #c2780e;
+}
+
+.sb-section-icon--coral {
+  color: var(--sb-coral);
+}
+
+[data-theme="light"] .sb-section-icon--coral {
+  color: #b83b1d;
+}
+
+.sb-section-icon--turquoise {
+  color: var(--sb-turquoise);
+}
+
+[data-theme="light"] .sb-section-icon--turquoise {
+  color: #167c72;
+}
+
+.sb-section-icon--purple {
+  color: var(--sb-purple);
+}
+
+[data-theme="light"] .sb-section-icon--purple {
+  color: #4834d4;
+}
+
+.sb-section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--sb-link);
+  text-decoration: none;
+}
+
+.sb-section-link:hover,
+.sb-section-link:focus-visible {
+  color: var(--sb-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 1) Toplam Puan ve Seviye Halkası Kartı (.sb-score-card) */
+.sb-score-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.1rem;
+}
+
+@media (max-width: 420px) {
+  .sb-score-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.sb-score-card__main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sb-score-card__points {
+  font-size: 2.15rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--sb-text);
+}
+
+.sb-score-card__sub {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--sb-text-muted);
+}
+
+.sb-level-ring {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.25rem;
+}
+
+.sb-level-ring__visual {
+  position: relative;
+  width: 5.5rem;
+  height: 5.5rem;
+}
+
+.sb-level-ring__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sb-level-ring__track {
+  stroke: var(--sb-progress-track);
+  stroke-width: 8;
+}
+
+.sb-level-ring__progress {
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.4s ease;
+}
+
+.sb-level-ring__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.sb-level-ring__label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--sb-text-muted);
+}
+
+.sb-level-ring__num {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--sb-text);
+}
+
+.sb-level-ring__xp {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--sb-text-muted);
+  white-space: nowrap;
+}
+
+/* 2) "Unutma!" Yapışkan Not Kartı (.sb-sticky-note) */
+.sb-sticky-note {
+  position: relative;
+  border-color: rgba(255, 181, 71, 0.28);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 181, 71, 0.11) 0%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+}
+
+[data-theme="light"] .sb-sticky-note {
+  border-color: rgba(110, 90, 200, 0.20);
+  background: linear-gradient(
+    145deg,
+    rgba(241, 237, 250, 0.92) 0%,
+    rgba(235, 230, 248, 0.84) 100%
+  );
+}
+
+@media (min-width: 1200px) {
+  .sb-sticky-note {
+    transform: rotate(-1.3deg);
+  }
+
+  .sb-sticky-note:hover {
+    transform: rotate(0deg) translateY(-3px);
+  }
+}
+
+.sb-sticky-note__pin {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: rgba(255, 122, 89, 0.22);
+  color: var(--sb-coral);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .sb-sticky-note__pin {
+  color: #b83b1d;
+}
+
+.sb-sticky-note__title {
+  font-weight: 700;
+  font-size: 0.94rem;
+  line-height: 1.38;
+  color: var(--sb-text);
+  word-break: break-word;
+}
+
+.sb-sticky-note__ws {
+  font-weight: 700;
+  color: var(--sb-link);
+  text-decoration: none;
+}
+
+.sb-sticky-note__ws:hover,
+.sb-sticky-note__ws:focus-visible {
+  color: var(--sb-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* 3) Son Etkinlikler Satırları (.sb-activity-item) */
+.sb-activity-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+@media (max-width: 575.98px) {
+  .sb-activity-item {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+.sb-activity-item__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sb-activity-item__headline {
+  font-size: 0.88rem;
+  color: var(--sb-text);
+  line-height: 1.35;
+}
+
+.sb-activity-item__sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  margin-top: 0.12rem;
+}
+
+.sb-activity-item__dot {
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.sb-activity-item__dot--done {
+  background-color: var(--sb-green);
+}
+
+.sb-activity-item__dot--new {
+  background-color: var(--sb-purple);
+}
+
+.sb-activity-item__task {
+  color: var(--sb-text-muted);
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.sb-activity-item__ws {
+  color: var(--sb-link);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sb-activity-item__ws:hover,
+.sb-activity-item__ws:focus-visible {
+  color: var(--sb-link-hover);
+  text-decoration: underline;
+}
+
+.sb-activity-item__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.sb-activity-item__time {
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--sb-text-muted);
+  white-space: nowrap;
+}
+
+.sb-activity-item__icon {
+  font-size: 0.95rem;
+}
+
+.sb-activity-item__icon--done {
+  color: var(--sb-green);
+}
+
+[data-theme="light"] .sb-activity-item__icon--done {
+  color: #1f8a58;
+}
+
+.sb-activity-item__icon--new {
+  color: var(--sb-purple);
+}
+
+[data-theme="light"] .sb-activity-item__icon--new {
+  color: #4834d4;
+}
+
+/* 4) Maskot ve Konuşma Balonu (.sb-mascot-card — ~165px yüksekliğinde büyük maskot, boşluksuz yerleşim) */
+.sb-mascot-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+}
+
+.sb-mascot-card__bubble {
+  position: relative;
+  align-self: flex-start;
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.95rem;
+  border-radius: 16px 16px 4px 16px;
+  background: var(--sb-subcard-bg);
+  border: 1.5px solid var(--sb-subcard-border);
+  box-shadow: var(--sb-shadow-soft);
+}
+
+.sb-mascot-card__msg {
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--sb-text);
+  line-height: 1.3;
+}
+
+.sb-mascot-card__hearts {
+  font-size: 0.82rem;
+}
+
+.sb-mascot-card__img {
+  height: 168px;
+  width: auto;
+  max-width: 54%;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 8px 16px rgba(15, 18, 38, 0.28));
+  animation: sbPuzzleFloat 4.2s ease-in-out infinite;
+}
+
+@media (max-width: 480px) {
+  .sb-mascot-card__img {
+    height: 132px;
+    max-width: 48%;
+  }
+}
+
+[data-theme="light"] .sb-mascot-card__img {
+  filter: drop-shadow(0 6px 12px rgba(88, 70, 170, 0.18));
+}
+
+/* 5) Motivasyon Sözü Kartı İçeriği ve İnce Mor-Gece Dağ Silüeti (.sb-quote-card — ~175-190px, dikey ortalı) */
+.sb-quote-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 176px;
+}
+
+.sb-quote-card__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.15rem 1.3rem 2.45rem;
+}
+
+.sb-quote-card__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #d6cfff;
+  margin-bottom: 0.4rem;
+}
+
+.sb-quote-card__text {
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.46;
+  color: #f4f2ff;
+}
+
+.sb-quote-card__mountains {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2.25rem;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 6) Ziyaretçi "Nasıl Çalışır?" Adım Kartları ve Topluluk Satırı */
+.sb-step-card__num {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+  margin-bottom: 0.75rem;
+}
+
+.sb-empty--compact {
+  padding: 1.35rem 1rem;
+}
+
+.sb-empty--compact .sb-empty__icon {
+  font-size: 1.65rem;
+}
+
+.sb-community-item-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  text-decoration: none;
+  color: var(--sb-text);
+}
+
+.sb-community-item-link:hover .sb-community-item-link__title,
+.sb-community-item-link:focus-visible .sb-community-item-link__title {
+  color: var(--sb-link-hover);
+  text-decoration: underline;
+}
+
+.sb-community-item-link__title {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--sb-text);
+  line-height: 1.35;
+}
+
+.sb-community-item-link__meta {
+  font-size: 0.76rem;
+  color: var(--sb-text-muted);
+}
+
+.sb-gallery-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.sb-gallery-mini-item {
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--sb-subcard-border);
+  background: var(--sb-subcard-bg);
+}
+
+.sb-gallery-mini-item__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.22s ease;
+}
+
+.sb-gallery-mini-item:hover .sb-gallery-mini-item__img {
+  transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-mascot-card__img {
+    animation: none !important;
+  }
+
+  .sb-sticky-note,
+  .sb-sticky-note:hover,
+  .sb-gallery-mini-item:hover .sb-gallery-mini-item__img {
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   Gün 4 (C Aşaması) — Footer Çevrimiçi Üye/Misafir Detayı ve HTML Site Haritası
+   ========================================================================== */
+
+.sb-footer__detail {
+  color: var(--sb-text-muted);
+  font-size: 0.81rem;
+  font-weight: 600;
+  margin-left: 0.15rem;
+}
+
+.sb-sitemap-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  text-decoration: none;
+  color: var(--sb-text);
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.sb-sitemap-link:hover,
+.sb-sitemap-link:focus-visible {
+  border-color: var(--sb-purple);
+  background: var(--sb-ghost-bg-hover);
+  color: var(--sb-text);
+  transform: translateY(-2px);
+}
+
+.sb-sitemap-link__icon {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 12px;
+  background: rgba(139, 124, 246, 0.18);
+  border: 1px solid rgba(139, 124, 246, 0.36);
+  color: var(--sb-link);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.sb-sitemap-link__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.sb-sitemap-link__title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--sb-text);
+  line-height: 1.3;
+}
+
+.sb-sitemap-link:hover .sb-sitemap-link__title,
+.sb-sitemap-link:focus-visible .sb-sitemap-link__title {
+  color: var(--sb-link-hover);
+}
+
+.sb-sitemap-link__desc {
+  font-size: 0.79rem;
+  color: var(--sb-text-muted);
+  line-height: 1.38;
+}
+
+.sb-sitemap-link__path {
+  align-self: flex-start;
+  margin-top: 0.2rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 6px;
+  background: var(--sb-surface-subtle);
+  color: var(--sb-link);
+  font-size: 0.75rem;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-sitemap-link,
+  .sb-sitemap-link:hover {
+    transform: none !important;
+  }
 }

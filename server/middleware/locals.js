@@ -84,21 +84,45 @@ function populateTemplateLocals(req, res) {
     }
   }
 
-  // Footer sayaçları için güvenli başlangıç değerleri (Gün 4'te veritabanından dolacak)
-  res.locals.stats = res.locals.stats || {
-    todayVisitors: 0,
-    totalVisitors: 0,
-    onlineTotal: 0,
-    onlineMembers: 0,
-    onlineGuests: 0,
+  // Yan menü "Bugün X görevin var" kartı için varsayılan güvenli değerler
+  res.locals.sidebarTasks = res.locals.sidebarTasks || {
+    todayCount: 0,
+    overdueCount: 0,
   };
+
+  // Footer sayaçları için önbellekteki son değer veya güvenli sıfır başlangıç değeri
+  if (!res.locals.stats) {
+    try {
+      const { getLastCachedStatsSnapshot } = require('./visitorTracker');
+      res.locals.stats = getLastCachedStatsSnapshot();
+    } catch (_err) {
+      res.locals.stats = {
+        todayVisitors: 0,
+        totalVisitors: 0,
+        onlineTotal: 0,
+        onlineMembers: 0,
+        onlineGuests: 0,
+      };
+    }
+  }
 }
 
 /**
  * Her EJS şablonuna ortak değişkenleri hazırlar (ARCHITECTURE.md §7, UI_GUIDELINES.md).
+ * Giriş yapmış kullanıcının GET sayfa isteklerinde yan menü görev özetini doldurur.
  */
-function localsMiddleware(req, res, next) {
+async function localsMiddleware(req, res, next) {
   populateTemplateLocals(req, res);
+
+  if (req && req.method === 'GET' && req.session && req.session.userId) {
+    try {
+      const { getSidebarTaskSummary } = require('../services/dashboardService');
+      res.locals.sidebarTasks = await getSidebarTaskSummary(req.session.userId);
+    } catch (_err) {
+      // Yan menü özet sorgusu hata üretirse sayfanın kendisini engelleme
+    }
+  }
+
   return next();
 }
 
