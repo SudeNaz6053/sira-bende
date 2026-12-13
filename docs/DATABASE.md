@@ -21,7 +21,7 @@
 Kısaltmalar: PK birincil anahtar, FK yabancı anahtar, UK benzersiz, N boş olabilir.
 
 ### users
-id PK · first_name (1-50) · last_name (1-50) · email UK (küçük harf, geçerli e-posta) · password_hash · role ENUM(`user`,`admin`) varsayılan `user` · is_active BOOL varsayılan true · created_at · updated_at
+id PK · first_name (1-50) · last_name (1-50) · email UK (küçük harf, geçerli e-posta) · password_hash · role ENUM(`user`,`admin`) varsayılan `user` · avatar VARCHAR(255) N (dosya adı) · is_active BOOL varsayılan true · created_at · updated_at
 
 ### workspaces
 id PK · name (2-100) · slug UK · description TEXT N · category ENUM(`ev`,`proje`,`ders`,`seyahat`,`spor`,`diger`) varsayılan `diger` · created_at · updated_at
@@ -39,7 +39,7 @@ id PK · workspace_id FK→workspaces · created_by FK→users N · assigned_to 
 id PK · user_id FK→users (yazan admin) · title (2-150) · slug UK · content TEXT · image N · is_published BOOL varsayılan true · created_at · updated_at
 
 ### gallery_images
-id PK · user_id FK→users (yükleyen admin) · title (en fazla 100) N · image_path · created_at · updated_at
+id PK · user_id FK→users (yükleyen admin) · title (en fazla 100) N · description (en fazla 300) N · image_path (`/uploads/gallery/<uuid>.ext`) · created_at · updated_at
 
 ### faqs
 id PK · question (2-255) · answer TEXT · sort_order INT varsayılan 0 · is_active BOOL varsayılan true · created_at · updated_at
@@ -102,7 +102,7 @@ Zorluk puanları ve seviye kuralı tek bir merkezde (`server/utils/points.js`) t
 
 Aşağıdaki şema eklemesi ve hesaplama kuralları ilgili günlerde uygulanacaktır:
 
-- **`users.avatar` (Gün 6):** `VARCHAR`, `null` olabilir. Kullanıcının yüklediği profil fotoğrafı dosya yolunu tutar; boşsa arayüzde `.sb-avatar` ile baş harfler ve üye imza rengi gösterilir.
+- **`users.avatar` (Gün 6 — eklendi):** `VARCHAR(255)`, `NULL` olabilir. Profil fotoğrafının **yalnızca dosya adını** tutar (`<uuid>.jpg|png|webp`, dosya `uploads/public/avatars/` altında); boşsa arayüzde `.sb-avatar` ile baş harfler ve üye imza rengi gösterilir.
 - **Görev Havuzu (tablo yok, Gün 9):** `tasks` tablosunda `assigned_to` alanı `NULL` olan görevlerdir. **"Sıra bende"** (havuzdan görevi üstlenme) işlemi yarış durumunu (race condition) engellemek için **yalnızca `assigned_to` hâlâ `NULL` ise** güncellemeli (`WHERE id = :taskId AND assigned_to IS NULL`); böylece aynı anda iki kişi aynı görevi alamaz.
 - **Üye imza rengi (tabloda tutulmaz):** 8 renklik sabit paletten (`#ff7a59`, `#2ec4b6`, `#8b7cf6`, `#ffb547`, `#5b8def`, `#4cc38a`, `#f06aa6`, `#9bd14b`) `user.id`'ye göre deterministik olarak seçilir.
 - **Rozetler (tabloda tutulmaz, hesaplanır — Gün 9):**

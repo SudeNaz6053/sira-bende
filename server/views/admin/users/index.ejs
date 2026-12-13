@@ -1,0 +1,291 @@
+<%- include('../../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../../partials/topbar') %>
+    <%- include('../../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+          <div>
+            <span class="sb-chip sb-chip--purple mb-2">
+              <i class="bi bi-people-fill" aria-hidden="true"></i>
+              <span><%= total %> kullanıcı</span>
+            </span>
+            <h1 class="h2 mb-1">Kullanıcıları Yönet</h1>
+            <p class="sb-text-muted mb-0">Hesapları aktif/pasif yapabilir veya platform rollerini değiştirebilirsin. Veri bütünlüğü için kullanıcı silme uygulanmaz.</p>
+          </div>
+        </div>
+
+        <%- include('../partials/subnav') %>
+
+        <!-- Arama formu (GET /admin/kullanicilar?q=...) -->
+        <section class="sb-card p-3 p-sm-4 mb-4" aria-label="Kullanıcı arama">
+          <form action="/admin/kullanicilar" method="GET" class="row g-2 align-items-end">
+            <div class="col-12 col-md-8 col-lg-7">
+              <label for="adminUserSearch" class="form-label sb-form-label">Ad, Soyad veya E-posta Ara</label>
+              <input
+                type="search"
+                id="adminUserSearch"
+                name="q"
+                class="form-control"
+                value="<%= searchQuery %>"
+                placeholder="Örn: Ayşe veya @sirabende.test"
+                maxlength="100"
+              >
+            </div>
+            <div class="col-12 col-md-4 col-lg-5 d-flex flex-wrap gap-2">
+              <button type="submit" class="sb-btn-primary">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <span>Ara</span>
+              </button>
+              <% if (searchQuery) { %>
+                <a href="/admin/kullanicilar" class="sb-btn-ghost">
+                  <i class="bi bi-x-circle" aria-hidden="true"></i>
+                  <span>Temizle</span>
+                </a>
+              <% } %>
+            </div>
+          </form>
+        </section>
+
+        <% if (!users || users.length === 0) { %>
+          <div class="sb-empty">
+            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+            <% if (searchQuery) { %>
+              <p class="sb-empty__text">"<%= searchQuery %>" aramasıyla eşleşen kullanıcı bulunamadı.</p>
+              <a href="/admin/kullanicilar" class="sb-btn-ghost mt-1">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                <span>Tüm Kullanıcıları Göster</span>
+              </a>
+            <% } else { %>
+              <p class="sb-empty__text">Henüz kayıtlı kullanıcı bulunmuyor.</p>
+            <% } %>
+          </div>
+        <% } else { %>
+          <section class="sb-card p-3 p-sm-4" aria-label="Kullanıcı listesi">
+            <div class="table-responsive">
+              <table class="table sb-table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col">Ad Soyad</th>
+                    <th scope="col">E-posta</th>
+                    <th scope="col">Platform Rolü</th>
+                    <th scope="col">Durum</th>
+                    <th scope="col">Kayıt Tarihi</th>
+                    <th scope="col">Alan Sayısı</th>
+                    <th scope="col" class="text-end">İşlemler</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% users.forEach(function(u) { %>
+                    <tr>
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+                          <%- include('../../partials/avatar', { person: u.avatarPerson, size: 'sm', title: '', decorative: true }) %>
+                          <div class="d-flex flex-wrap align-items-center gap-1">
+                            <strong><%= u.fullName %></strong>
+                            <% if (u.isSelf) { %>
+                              <span class="sb-chip sb-chip--blue"><span>Sen</span></span>
+                            <% } %>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="sb-table__email"><%= u.email %></td>
+                      <td>
+                        <% if (u.role === 'admin') { %>
+                          <span class="sb-chip sb-chip--purple">
+                            <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+                            <span>Yönetici</span>
+                          </span>
+                        <% } else { %>
+                          <span class="sb-chip">
+                            <i class="bi bi-person" aria-hidden="true"></i>
+                            <span>Kullanıcı</span>
+                          </span>
+                        <% } %>
+                      </td>
+                      <td>
+                        <% if (u.isActive) { %>
+                          <span class="sb-chip sb-chip--green">
+                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                            <span>Aktif</span>
+                          </span>
+                        <% } else { %>
+                          <span class="sb-chip sb-chip--coral">
+                            <i class="bi bi-slash-circle" aria-hidden="true"></i>
+                            <span>Pasif</span>
+                          </span>
+                        <% } %>
+                      </td>
+                      <td class="text-nowrap"><%= u.createdFormatted %></td>
+                      <td class="text-nowrap"><%= u.workspaceCount %> alan</td>
+                      <td>
+                        <div class="d-flex flex-wrap justify-content-end align-items-center gap-2">
+                          <% if (u.isSelf) { %>
+                            <span class="sb-text-muted small">Kendi hesabın</span>
+                          <% } else { %>
+                            <button
+                              type="button"
+                              class="sb-btn-ghost btn-sm"
+                              data-bs-toggle="modal"
+                              data-bs-target="#userRoleModal-<%= u.id %>"
+                              aria-label="<%= u.fullName %> kullanıcısının rolünü değiştir"
+                            >
+                              <i class="bi <%= u.role === 'admin' ? 'bi-person-down' : 'bi-shield-plus' %>" aria-hidden="true"></i>
+                              <span><%= u.role === 'admin' ? 'Kullanıcı Yap' : 'Yönetici Yap' %></span>
+                            </button>
+
+                            <button
+                              type="button"
+                              class="<%= u.isActive ? 'sb-btn-danger-ghost' : 'sb-btn-ghost' %> btn-sm"
+                              data-bs-toggle="modal"
+                              data-bs-target="#userStatusModal-<%= u.id %>"
+                              aria-label="<%= u.fullName %> hesabını <%= u.isActive ? 'pasife al' : 'aktif et' %>"
+                            >
+                              <i class="bi <%= u.isActive ? 'bi-pause-circle' : 'bi-play-circle' %>" aria-hidden="true"></i>
+                              <span><%= u.isActive ? 'Pasife Al' : 'Aktif Et' %></span>
+                            </button>
+                          <% } %>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <%
+            function buildPageUrl(targetPage) {
+              const parts = ['sayfa=' + targetPage];
+              if (searchQuery) {
+                parts.push('q=' + encodeURIComponent(searchQuery));
+              }
+              return '/admin/kullanicilar?' + parts.join('&');
+            }
+          %>
+          <% if (totalPages > 1) { %>
+            <nav class="d-flex flex-wrap align-items-center justify-content-center gap-2 mt-4" aria-label="Kullanıcı sayfaları">
+              <% if (page > 1) { %>
+                <a href="<%= buildPageUrl(page - 1) %>" class="sb-filter-chip" rel="prev">
+                  <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                  <span>Önceki</span>
+                </a>
+              <% } %>
+              <% for (let p = 1; p <= totalPages; p += 1) { %>
+                <a
+                  href="<%= buildPageUrl(p) %>"
+                  class="sb-filter-chip <%= p === page ? 'sb-filter-chip--active' : '' %>"
+                  <%= p === page ? 'aria-current="page"' : '' %>
+                ><span><%= p %></span></a>
+              <% } %>
+              <% if (page < totalPages) { %>
+                <a href="<%= buildPageUrl(page + 1) %>" class="sb-filter-chip" rel="next">
+                  <span>Sonraki</span>
+                  <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </a>
+              <% } %>
+            </nav>
+          <% } %>
+
+          <!-- Onay Modal'ları (Durum ve Rol Değiştirme) -->
+          <% users.forEach(function(u) { %>
+            <% if (!u.isSelf) { %>
+              <!-- Durum Modal'ı -->
+              <div
+                class="modal fade"
+                id="userStatusModal-<%= u.id %>"
+                tabindex="-1"
+                aria-labelledby="userStatusModalLabel-<%= u.id %>"
+                aria-hidden="true"
+              >
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content sb-modal">
+                    <div class="modal-header sb-modal__header">
+                      <h2 class="modal-title h5 mb-0" id="userStatusModalLabel-<%= u.id %>">
+                        <i class="bi <%= u.isActive ? 'bi-pause-circle-fill text-warning' : 'bi-check-circle-fill text-success' %> me-2" aria-hidden="true"></i>
+                        <span><%= u.isActive ? 'Hesabı Pasife Al' : 'Hesabı Aktif Et' %></span>
+                      </h2>
+                      <button type="button" class="btn-close sb-toast__close" data-bs-dismiss="modal" aria-label="Pencereyi kapat"></button>
+                    </div>
+                    <div class="modal-body">
+                      <% if (u.isActive) { %>
+                        <p class="mb-2"><strong><%= u.fullName %></strong> (<%= u.email %>) hesabını pasife almak istediğine emin misin?</p>
+                        <p class="sb-text-muted small mb-0">Kullanıcının geçmiş görev ve içerikleri silinmez; ancak açık oturumu ilk korumalı istekte düşürülür ve yeniden giriş yapamaz.</p>
+                      <% } else { %>
+                        <p class="mb-2"><strong><%= u.fullName %></strong> (<%= u.email %>) hesabını yeniden aktif etmek istediğine emin misin?</p>
+                        <p class="sb-text-muted small mb-0">Kullanıcı yeniden giriş yapabilir ve çalışma alanlarına erişebilir.</p>
+                      <% } %>
+                    </div>
+                    <div class="modal-footer sb-modal__footer">
+                      <button type="button" class="sb-btn-ghost" data-bs-dismiss="modal">Vazgeç</button>
+                      <form action="/admin/kullanicilar/<%= u.id %>/durum" method="POST" class="m-0">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <input type="hidden" name="status" value="<%= u.isActive ? 'pasif' : 'aktif' %>">
+                        <input type="hidden" name="q" value="<%= searchQuery %>">
+                        <input type="hidden" name="page" value="<%= page %>">
+                        <button type="submit" class="<%= u.isActive ? 'sb-btn-danger' : 'sb-btn-primary' %>">
+                          <i class="bi <%= u.isActive ? 'bi-pause-circle' : 'bi-check2-circle' %>" aria-hidden="true"></i>
+                          <span><%= u.isActive ? 'Evet, Pasife Al' : 'Evet, Aktif Et' %></span>
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rol Modal'ı -->
+              <div
+                class="modal fade"
+                id="userRoleModal-<%= u.id %>"
+                tabindex="-1"
+                aria-labelledby="userRoleModalLabel-<%= u.id %>"
+                aria-hidden="true"
+              >
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content sb-modal">
+                    <div class="modal-header sb-modal__header">
+                      <h2 class="modal-title h5 mb-0" id="userRoleModalLabel-<%= u.id %>">
+                        <i class="bi bi-shield-lock-fill me-2" aria-hidden="true"></i>
+                        <span><%= u.role === 'admin' ? 'Yönetici Yetkisini Kaldır' : 'Sistem Yöneticisi Yap' %></span>
+                      </h2>
+                      <button type="button" class="btn-close sb-toast__close" data-bs-dismiss="modal" aria-label="Pencereyi kapat"></button>
+                    </div>
+                    <div class="modal-body">
+                      <% if (u.role === 'admin') { %>
+                        <p class="mb-2"><strong><%= u.fullName %></strong> kullanıcısının sistem yöneticisi yetkisini kaldırıp standart <strong>Kullanıcı</strong> yapmak istediğine emin misin?</p>
+                        <p class="sb-text-muted small mb-0">Bu kişi artık Admin Paneli sayfalarına erişemeyecek.</p>
+                      <% } else { %>
+                        <p class="mb-2"><strong><%= u.fullName %></strong> kullanıcısına <strong>Sistem Yöneticisi (Admin)</strong> yetkisi vermek istediğine emin misin?</p>
+                        <p class="sb-text-muted small mb-0">Bu kişi Admin Paneli üzerinden kullanıcıları ve herkese açık platform içeriklerini yönetebilecek.</p>
+                      <% } %>
+                    </div>
+                    <div class="modal-footer sb-modal__footer">
+                      <button type="button" class="sb-btn-ghost" data-bs-dismiss="modal">Vazgeç</button>
+                      <form action="/admin/kullanicilar/<%= u.id %>/rol" method="POST" class="m-0">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <input type="hidden" name="role" value="<%= u.role === 'admin' ? 'user' : 'admin' %>">
+                        <input type="hidden" name="q" value="<%= searchQuery %>">
+                        <input type="hidden" name="page" value="<%= page %>">
+                        <button type="submit" class="sb-btn-primary">
+                          <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                          <span><%= u.role === 'admin' ? 'Evet, Kullanıcı Yap' : 'Evet, Yönetici Yap' %></span>
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% } %>
+          <% }); %>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

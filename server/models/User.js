@@ -60,6 +60,12 @@ const User = sequelize.define(
         },
       },
     },
+    // Profil fotoğrafı: yalnızca diskteki dosya adı (uuid.jpg/png/webp); yoksa NULL (baş harf yuvarlağı gösterilir)
+    avatar: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+      defaultValue: null,
+    },
     isActive: {
       type: DataTypes.BOOLEAN,
       allowNull: false,

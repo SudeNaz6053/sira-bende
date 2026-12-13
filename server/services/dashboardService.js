@@ -23,6 +23,7 @@ const {
   isTaskOverdue,
 } = require('../utils/taskHelpers');
 const { getDailyQuote } = require('../utils/quotes');
+const { buildPublicUrl } = require('./../middleware/upload');
 const { getUserWorkspaceCards } = require('../controllers/workspaceController');
 const {
   buildInitials,
@@ -299,7 +300,7 @@ async function getUserDashboardData(userId) {
             {
               model: User,
               as: 'creator',
-              attributes: ['id', 'firstName', 'lastName'],
+              attributes: ['id', 'firstName', 'lastName', 'avatar'],
               required: false,
             },
             {
@@ -327,7 +328,7 @@ async function getUserDashboardData(userId) {
             {
               model: User,
               as: 'assignee',
-              attributes: ['id', 'firstName', 'lastName'],
+              attributes: ['id', 'firstName', 'lastName', 'avatar'],
               required: false,
             },
             {
@@ -433,6 +434,7 @@ async function getUserDashboardData(userId) {
       actionText: isSelf ? 'yeni bir görev ekledin' : 'yeni bir görev ekledi',
       initials: actor ? buildInitials(fullName) : '+',
       colorIndex: actorId ? pickMemberColorIndex(actorId) : 3,
+      avatarUrl: actor ? buildPublicUrl('avatar', actor.avatar) : '',
       taskTitle: t.title,
       workspaceName: t.workspace.name,
       workspaceSlug: t.workspace.slug,
@@ -453,6 +455,7 @@ async function getUserDashboardData(userId) {
       actionText: isSelf ? 'bir görevi tamamladın' : 'görev tamamladı',
       initials: actor ? buildInitials(fullName) : '✓',
       colorIndex: actorId ? pickMemberColorIndex(actorId) : 6,
+      avatarUrl: actor ? buildPublicUrl('avatar', actor.avatar) : '',
       taskTitle: t.title,
       workspaceName: t.workspace.name,
       workspaceSlug: t.workspace.slug,

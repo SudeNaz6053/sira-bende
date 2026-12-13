@@ -53,12 +53,7 @@
         <div class="sb-avatar-stack" aria-label="Çalışma alanı üyeleri">
           <% if (ws.avatarMembers && ws.avatarMembers.length > 0) { %>
             <% ws.avatarMembers.forEach(function(member) { %>
-              <span
-                class="sb-avatar sb-avatar--xs sb-member-<%= member.colorIndex %>"
-                title="<%= member.fullName %>"
-              >
-                <span><%= member.initials %></span>
-              </span>
+              <%- include('avatar', { person: member, size: 'xs', title: member.fullName, decorative: false }) %>
             <% }); %>
           <% } %>
           <% if (ws.extraAvatarCount > 0) { %>

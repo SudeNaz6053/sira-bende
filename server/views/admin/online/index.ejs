@@ -1,0 +1,120 @@
+<%- include('../../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../../partials/topbar') %>
+    <%- include('../../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+          <div>
+            <span class="sb-chip sb-chip--green mb-2">
+              <i class="bi bi-broadcast" aria-hidden="true"></i>
+              <span>Son 5 dakika</span>
+            </span>
+            <h1 class="h2 mb-1">Çevrimiçi Kullanıcılar</h1>
+            <p class="sb-text-muted mb-0">Son 5 dakika içinde sayfa görüntüleyen aktif üyeler ve giriş yapmamış misafir oturum sayısı. Gizlilik gereği IP adresi tutulmaz.</p>
+          </div>
+          <a href="/admin/cevrimici" class="sb-btn-ghost">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+            <span>Listeyi Yenile</span>
+          </a>
+        </div>
+
+        <%- include('../partials/subnav') %>
+
+        <!-- Özet kartları -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-sm-4">
+            <div class="sb-card sb-admin-stat h-100 p-3 p-sm-4">
+              <span class="sb-admin-stat__label">Toplam Çevrimiçi</span>
+              <div class="sb-admin-stat__value mt-1"><%= totalOnline %></div>
+              <div class="sb-admin-stat__meta">Alt bilgi çubuğuyla eşzamanlı</div>
+            </div>
+          </div>
+          <div class="col-6 col-sm-4">
+            <div class="sb-card sb-admin-stat h-100 p-3 p-sm-4">
+              <span class="sb-admin-stat__label">Aktif Üye</span>
+              <div class="sb-admin-stat__value mt-1"><%= onlineMembers.length %></div>
+              <div class="sb-admin-stat__meta">Giriş yapmış hesaplar</div>
+            </div>
+          </div>
+          <div class="col-6 col-sm-4">
+            <div class="sb-card sb-admin-stat h-100 p-3 p-sm-4">
+              <span class="sb-admin-stat__label">Misafir Oturumu</span>
+              <div class="sb-admin-stat__value mt-1"><%= guestCount %></div>
+              <div class="sb-admin-stat__meta">Girişsiz ziyaretçiler</div>
+            </div>
+          </div>
+        </div>
+
+        <% if (!onlineMembers || onlineMembers.length === 0) { %>
+          <div class="sb-empty">
+            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+            <p class="sb-empty__text">Son 5 dakikada aktif üye görünmüyor.</p>
+          </div>
+        <% } else { %>
+          <section class="sb-card p-3 p-sm-4" aria-label="Çevrimiçi üyeler">
+            <div class="table-responsive">
+              <table class="table sb-table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col">Ad Soyad</th>
+                    <th scope="col">Platform Rolü</th>
+                    <th scope="col">Son Görülme</th>
+                    <th scope="col" class="text-end">Durum</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% onlineMembers.forEach(function(member) { %>
+                    <tr>
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+                          <%- include('../../partials/avatar', { person: member.avatarPerson, size: 'sm', title: '', decorative: true }) %>
+                          <div class="d-flex flex-wrap align-items-center gap-1">
+                            <strong><%= member.fullName %></strong>
+                            <% if (member.isSelf) { %>
+                              <span class="sb-chip sb-chip--blue"><span>Sen</span></span>
+                            <% } %>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <% if (member.role === 'admin') { %>
+                          <span class="sb-chip sb-chip--purple">
+                            <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+                            <span>Yönetici</span>
+                          </span>
+                        <% } else { %>
+                          <span class="sb-chip">
+                            <i class="bi bi-person" aria-hidden="true"></i>
+                            <span>Kullanıcı</span>
+                          </span>
+                        <% } %>
+                      </td>
+                      <td>
+                        <strong><%= member.lastSeenRelative %></strong>
+                        <span class="sb-text-muted small ms-1">(<%= member.lastSeenDate %> · <%= member.lastSeenClock %>)</span>
+                      </td>
+                      <td class="text-end">
+                        <span class="sb-chip sb-chip--green">
+                          <i class="bi bi-circle-fill sb-online-pulse" aria-hidden="true"></i>
+                          <span>Çevrimiçi</span>
+                        </span>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

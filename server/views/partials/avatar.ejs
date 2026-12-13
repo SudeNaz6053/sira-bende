@@ -1,0 +1,9 @@
+<%#
+  Ortak avatar: fotoğraf varsa <img>, yoksa baş harfler.
+  Parametreler: person {initials, colorIndex, avatarUrl}, size ('' | 'xs' | 'sm' | 'lg'),
+                title (metin veya ''), decorative (true ise ekran okuyuculardan gizlenir)
+%><span
+  class="sb-avatar<%= size ? ' sb-avatar--' + size : '' %> sb-member-<%= person.colorIndex %>"
+  <% if (title) { %>title="<%= title %>"<% } %>
+  <% if (decorative) { %>aria-hidden="true"<% } %>
+><% if (person.avatarUrl) { %><img src="<%= person.avatarUrl %>" alt="" loading="lazy"><% } else { %><span><%= person.initials %></span><% } %></span>

@@ -94,8 +94,30 @@ Bu dosya her günün sonunda güncellenir (V47). Ajan, o gün yazılan kodu dosy
 - **Soru: SSS akordeonu nasıl çalışıyor, sıralama nasıl belirleniyor?**
   - **Cevap:** Bootstrap'in `collapse` bileşeni kullanıldı (`data-bs-toggle`, `data-bs-parent` ile aynı anda tek madde açık); ek JS veya satır içi script gerekmedi. Yalnızca `is_active = true` kayıtlar `sort_order` küçükten büyüğe (eşitlikte `id`) listelenir. Admin sıra numarasını 0–999 tam sayı olarak girer; pasif kayıt `/sss` sayfasında görünmez. Cevaplar da düz metindir.
 
-## Gün 6 — Galeri ve profil fotoğrafı
-_Kota planlaması nedeniyle Gün 7'den sonraya alındı; sıradaki oturumda yapılacak._
+## Gün 6 — Galeri ve profil fotoğrafı (13 Aralık 2026)
+
+**Ne yaptık?** Herkese açık `/galeri` (eşit kare ızgara, sayfa başı 24, tam ekran görüntüleyici: oklar, ←/→, Esc, odak yönetimi), admin `/admin/galeri` (yükle/sil), `/profil` (fotoğraf, ad-soyad, şifre değiştirme, tema), giriş formunda "Beni hatırla". Tüm yükleme güvenliği tek dosyada: `server/middleware/upload.js`.
+
+- **Soru: Yüklenen dosyanın görsel olduğunu nasıl doğruluyorsunuz? Neden magic bytes?**
+  Cevap: Uzantı ve tarayıcının bildirdiği MIME tipi kolayca sahtelenir (`virus.php` → `foto.jpg`). Bu yüzden dosyanın ilk baytlarına bakarız: JPEG `FF D8 FF`, PNG `89 50 4E 47 0D 0A 1A 0A`, WEBP `RIFF....WEBP`. Uzantı, MIME ve baytların türü aynı olmazsa dosya reddedilir. SVG/GIF'e izin yok (SVG içinde script olabilir).
+- **Soru: Dosya adını neden rastgele üretiyorsunuz?**
+  Cevap: Orijinal ad `../../app.js` gibi yol kaçırma (path traversal) denemesi, aynı adla üzerine yazma veya tahmin edilebilir adres riski taşır. Adı `crypto.randomUUID()` + doğrulanmış uzantı yaparız; kullanıcının verdiği ad yolda hiç kullanılmaz.
+- **Soru: `memoryStorage` neden?**
+  Cevap: Dosya önce RAM'de kalır, doğrulama geçerse diske yazılır. Reddedilen (sahte, büyük, yanlış tür) dosya diske hiç dokunmaz. Bellek şişmesin diye boyut (galeri 3 MB, profil 1 MB), tek dosya ve yükleme hız sınırı var. (Dezavantaj: büyük dosyalarda RAM kullanımı; sınırlar bunu kısıtlar.)
+- **Soru: Path traversal'ı nasıl engellediniz?**
+  Cevap: Silerken yol istemciden değil veritabanındaki kayıttan gelir; yine de `path.basename` ile klasör kısmı atılır, ad UUID desenine uymalı ve `path.resolve` sonucu `uploads/public/...` klasörünün içinde olmalıdır. `../../app.js` gibi değerler hiçbir zaman silinmez.
+- **Soru: Multer ile CSRF neden sıra problemi yaratıyor, nasıl çözdünüz?**
+  Cevap: Multipart formda `_csrf` alanı gövdededir ve gövdeyi multer çözmeden kimse okuyamaz. Genel `csurf` yalnızca iki yükleme adresinde (`/admin/galeri`, `/profil/fotograf`) atlanır; bu rotalar kendi zincirinde `multer → csurf` çalıştırır. Token URL'de taşınmaz (`?_csrf=` reddedilir). multer hatası isteği kesmez, CSRF yine çalışır; yani sahte istek her durumda 403 alır. Forma `_csrf` ilk alan olarak konur.
+- **Soru: Şifre değiştirince neden `session.regenerate`?**
+  Cevap: Şifre değişimi hassas bir olaydır; oturum kimliği yenilenirse (aynı girişteki gibi) eski kimlikle ele geçirilmiş bir oturum geçersiz kalır (session fixation/hijack riski azalır). Kullanıcı yeni oturumla girişli kalır. Mevcut şifre `bcrypt.compare` ile doğrulanır; 15 dakikada 5 deneme sınırı vardır.
+- **Soru: "Beni hatırla" nasıl çalışıyor?**
+  Cevap: Giriş sonrası `regenerate`'ten sonra kutucuk değeri tam olarak `on` ise çerez `maxAge` = 7 gün; değilse `expires = false` (tarayıcı kapanınca biter). `httpOnly`, `sameSite: 'lax'`, `secure` aynı kalır.
+- **Soru: Sunucu yeniden başlarsa ne olur?**
+  Cevap: Geliştirmede `MemoryStore` kullanıyoruz; sunucu yeniden başlayınca bütün oturumlar düşer ("Beni hatırla" dahil). Canlıda kalıcı session store (Redis veya MySQL) kullanılır; ek paket gerektirdiği için Aşama 3'e bırakıldı.
+- **Soru: Yüklenen görsellerdeki konum (EXIF) bilgisi ne olacak?**
+  Cevap: Temizlenmiyor; bunun için görsel işleme paketi gerekir ve yeni paket eklenmedi (bilinen risk, `SECURITY.md` §11). Galeriye yalnızca admin yüklediği için risk düşüktür.
+- **Soru: Session'a neden avatar yazdınız?**
+  Cevap: Üst çubukta her sayfada fotoğrafı göstermek için her istekte DB sorgusu atmamak amacıyla. Yalnızca dosya adıdır (hassas değil); `SECURITY.md` §3 güncellendi.
 
 ## Gün 7 — Soru-Cevap (8 Aralık 2026)
 
@@ -110,11 +132,48 @@ _Kota planlaması nedeniyle Gün 7'den sonraya alındı; sıradaki oturumda yap�
 - **Soru: Soru ve cevap kartlarında kullanıcıların hangi bilgileri görünüyor, XSS'e karşı nasıl korunuyor?**
   - **Cevap:** Gizlilik kuralımız (G7, `SECURITY.md` §15) gereği `User` tablosundan yalnızca `id`, `firstName` ve `lastName` sütunları çekilir; `email` alanı sorguya bile dahil edilmez. Arayüzde sadece ad-soyad ve baş harf yuvarlağı (`.sb-avatar`) gösterilir. Soru ve cevap metinleri düz metin olarak saklanır, EJS'de yalnızca otomatik HTML escape yapan `<%= %>` ile basılır ve satır sonları CSS `white-space: pre-line` (`.sb-prewrap`) ile korunur.
 
-## Gün 8 — Admin paneli
-_Henüz yapılmadı._
+## Gün 8 — Admin paneli (13 Aralık 2026)
+
+- **Soru: Admin panelinde yetkilendirmeyi nasıl kurdunuz? Neden "çift katman" kullandınız?**
+  - **Cevap:** İlk katman `server/app.js` içinde rotalardan hemen önce tanımlanan `app.use('/admin', isAuth, isAdmin)` güvenlik duvarıdır. İkinci katman ise `server/routes/adminRoutes.js` dosyasının en başındaki `router.use(isAuth, isAdmin)` satırıdır. İleride bir geliştirici yeni bir admin rotası eklerken veya dosya sırasını değiştirirken katmanlardan birini yanlışlıkla kaldırsa bile diğer katman tüm `/admin/*` sayfalarını korumaya devam eder (**derinlemesine savunma / defense in depth**). Girişsiz kişi `/giris?url=...` sayfasına yönlendirilir; giriş yapmış ama rolü `'admin'` olmayan kişi **403** sayfasına düşer.
+- **Soru: Admin yanlışlıkla kendi hesabını pasife alırsa veya sistemdeki tek admin'in yetkisini düşürürse sistem kilitlenmez mi?**
+  - **Cevap:** Bunu sunucu tarafında iki ayrı kuralla engelledik (`server/controllers/adminController.js`):
+    1. **Kendi kendini kilitleme engeli:** İstek gönderen admin'in `req.session.userId` değeri hedef kullanıcının `id`'sine eşitse, hesabı pasife alma ve rolü `'user'` yapma işlemleri sunucuda reddedilir ve açıklayıcı hata toast'ı döner (arayüzde de kendi satırında işlem butonları gizlenir).
+    2. **Son aktif admin kuralı:** Hedef kullanıcı şu an aktif bir yöneticiyse (`role === 'admin' && isActive === true`), işlem `sequelize.transaction` içinde ve `LOCK.UPDATE` satır kilidiyle çalıştırılır. Aktif admin sayısı `<= 1` ise pasife alma veya rol düşürme işlemi iptal edilir. Satır kilidi sayesinde iki farklı admin aynı saniyede birbirini düşürmeye çalışsa bile yarış durumu (race condition) oluşmaz ve sistemde her zaman en az 1 aktif yönetici kalır.
+- **Soru: Neden kullanıcı silme butonu koymadınız da aktif/pasif yapma kullandınız? Pasif yapılan kullanıcının açık oturumuna ne oluyor?**
+  - **Cevap:** Bir kullanıcı çalışma alanlarında geçmişte görev tamamlamış, duyuru veya topluluk sorusu paylaşmış olabilir. Kullanıcıyı veritabanından tamamen silmek (`DELETE`) ekip geçmişini ve puan dengesini bozar. Bunun yerine `users.is_active = false` yapılır:
+    1. Pasife alındığı anda `user_sessions` tablosundaki çevrimiçi kaydı silinir ve sayaç önbelleği temizlenir.
+    2. Kullanıcının tarayıcısında açık bir `express-session` oturumu varsa bile ilk korumalı sayfa isteğinde `isAuth` (`server/middleware/auth.js`) veritabanından `isActive` sütununu kontrol eder; pasif olduğunu görünce `req.session.destroy()` ve `res.clearCookie('sb.sid')` çağırarak oturumu anında düşürür.
+    3. Yeniden giriş yapmaya çalıştığında ise kullanıcı sızdırmamak için standart `"E-posta veya şifre hatalı."` yanıtını alır.
+- **Soru: Admin panelinde neden çalışma alanlarının isimleri ve görevlerin içerikleri görünmüyor?**
+  - **Cevap:** **En az yetki (least privilege) ve kullanıcı gizliliği** ilkesi gereği (`SECURITY.md` §15). Ev arkadaşlarının veya proje ekiplerinin kendi aralarındaki özel görevler özel veridir; sistem yöneticisinin görevi özel çalışma alanlarını okumak değil, platformun genel işleyişini ve herkese açık topluluk içeriklerini (duyuru, SSS, galeri, soru-cevap) yönetmektir. Bu yüzden admin panelinde çalışma alanları ve görevler için yalnızca `COUNT` sorgularıyla toplam sayılar gösterilir, içerikler çekilmez. Buna karşılık kullanıcı yönetimi için gerekli olan e-posta adresi yalnızca kullanıcının kendi profilinde ve `/admin/kullanicilar` sayfasında görünür (G7).
+- **Soru: Kullanıcı aramasında (`?q=`) SQL Injection veya joker karakter kötüye kullanımını nasıl önlediniz? Son 7 gün grafiğinde neden grafik kütüphanesi veya `style="width:..."` yok?**
+  - **Cevap:** Arama terimi en fazla 100 karakterle sınırlandırılır, içindeki `%`, `_` ve `\` karakterleri `escapeLikeWildcards` ile kaçırılır ve Sequelize `Op.like` üzerinden parametreli sorgu olarak gönderilir. Grafikte ise harici paket eklememek ve Helmet CSP'de `'unsafe-inline'` kapalı olduğu için satır içi `style=""` kullanmamak adına çubukları standart `<svg viewBox="0 0 100 10">` ve `<rect width="<%= day.barWidth %>">` öznitelikleriyle sunucuda ürettik.
 
 ## Gün 9 — Ek özellikler (Görev Havuzu, arama, bildirim zili, rozetler, takvim)
 _Henüz yapılmadı._
+
+## Hoca notları ve projedeki karşılıkları
+
+| Konu / Hoca Notu | Projedeki Uygulama ve Açıklama | İlgili Dosyalar |
+|---|---|---|
+| **`express-session` kurulumu** | Sunucu taraflı oturum yönetimi (`name: 'sb.sid'`, `httpOnly: true`, `sameSite: 'lax'`, `resave: false`, `saveUninitialized: false`). Session'da yalnızca `userId`, `role`, `name` ve `avatar` dosya adı tutulur. | `server/app.js`, `server/middleware/auth.js` |
+| **Session süresi (2 saat / Beni hatırla 7 gün)** | Varsayılan `maxAge` **2 saattir** (kayıt sonrası otomatik girişte geçerli). Giriş formunda **"Beni hatırla"** işaretliyse (`on`) `maxAge = 7 gün` yapılır; işaretli değilse `expires = false` ile tarayıcı kapanınca silinen oturum çerezi kullanılır. | `server/app.js`, `server/controllers/authController.js` |
+| **`bcryptjs` ile `async/await`** | Kayıtta ve şifre değişiminde `await bcrypt.hash(parola, 12)` (seed'de 10), doğrulamada `await bcrypt.compare(girilen, hash)` kullanılır. Olay döngüsünü bloklamamak için `hashSync`/`compareSync` hiç kullanılmaz. | `server/controllers/authController.js`, `server/controllers/profileController.js`, `server/scripts/seed.js` |
+| **`locals` middleware (`res.locals`)** | Her istekte `currentUser`, `csrfToken`, tek kullanımlık `flash` mesajı, `sidebarTasks` ve footer `stats` değişkenlerini tüm EJS şablonlarına hazırlar. | `server/middleware/locals.js`, `server/middleware/visitorTracker.js` |
+| **EJS partial'lar (`include`)** | Tekrarlayan arayüz parçaları (`head`, `sidebar`, `topbar`, `footer`, `toast`, `avatar`, `puzzle-hero`, `puzzle-cover`, `community-row`, admin `subnav`) partial olarak ayrılmıştır. | `server/views/partials/*.ejs`, `server/views/admin/partials/subnav.ejs` |
+| **`?url=` ile giriş sonrası güvenli dönüş** | Girişsiz kullanıcı korumalı sayfaya gelince `/giris?url=<encodeURIComponent(req.originalUrl)>` adresine yönlenir. Giriş sonrası yalnızca `/` ile başlayan (`//`, `/\` ve `:` içermeyen) adreslere izin verilir (Open Redirect engeli). | `server/middleware/auth.js`, `server/utils/safeRedirect.js`, `server/controllers/authController.js` |
+| **`req.params` ve `req.query` doğrulaması** | `req.params.id` pozitif tam sayı (`parsePositiveId`), `req.params.slug` regex deseni, `req.query.sayfa` pozitif tam sayı ve `req.query.q` 100 karakter + `LIKE` joker kaçırma ile doğrulanır. | `server/utils/validation.js`, `server/controllers/adminController.js`, `server/controllers/questionController.js`, `server/controllers/workspaceController.js` |
+| **`isAuth` kontrolü** | Oturum var mı ve veritabanında kullanıcının `is_active` alanı hâlâ `true` mu kontrol eder; pasifse açık oturumu anında düşürür ve rolü DB ile senkronlar. | `server/middleware/auth.js`, `server/app.js` |
+| **Çıkışta `session.destroy`** | Yalnızca CSRF korumalı `POST /cikis` ile çalışır; `req.session.destroy()`, `res.clearCookie('sb.sid')` ve `removeOnlineSession` çağrılır, ardından `/?cikis=1` ile çıkış toast'ı gösterilir. | `server/controllers/authController.js`, `server/routes/authRoutes.js` |
+| **3 platform rolü (ziyaretçi / kullanıcı / admin)** | Platform genelinde girişsiz **ziyaretçi** (`isGuest` / açık sayfalar), girişli **kullanıcı** (`role: 'user'`, `isAuth`) ve **sistem yöneticisi** (`role: 'admin'`, çift katman `isAuth + isAdmin`) vardır; ayrıca çalışma alanı bazında `kurucu`/`yonetici`/`uye` rolleri bulunur. | `server/middleware/auth.js`, `server/middleware/workspaceAccess.js`, `server/models/User.js`, `server/models/WorkspaceMember.js` |
+| **`csurf` sırası ve `_csrf` alanı** | Sıra: `cookie-parser → express-session → csurf({ cookie: false }) → locals → rotalar`. Dosya yükleme rotalarında ise `multer → magic bytes → csurf` sırası çalışır. Her POST formunda gizli `<input type="hidden" name="_csrf">` bulunur. | `server/app.js`, `server/middleware/csrf.js`, `server/middleware/upload.js` |
+| **Toast ve onay Modal'ı** | İşlem bildirimleri `setFlash` ile session'a yazılıp sonraki sayfada Bootstrap Toast olarak açılır. Silme ve kritik yetki işlemlerinde `confirm()` yerine Bootstrap Modal onay penceresi kullanılır. | `server/utils/flash.js`, `server/views/partials/toast.ejs`, `public/js/main.js`, `server/views/admin/users/index.ejs` |
+| **Admin galeri upload (yerel `uploads` klasörü)** | Dış bulut servisi kullanılmaz; görseller `multer` `memoryStorage` + magic bytes kontrolünden geçtikten sonra UUID adla yerel `uploads/public/gallery/` klasörüne yazılır ve `/uploads/gallery/...` üzerinden sunulur. | `server/middleware/upload.js`, `server/controllers/galleryController.js`, `server/app.js` |
+| **`localStorage` (tema tercihi)** | Tarayıcıda yalnızca açık/koyu tema seçimi `sb_theme` (`'dark'` / `'light'`) anahtarıyla `try/catch` içinde saklanır; oturum, token veya kişisel veri kesinlikle konmaz. | `public/js/theme.js` |
+| **`res.cookie` ile manuel çerez örneği** | Günlük tekil ziyaretçi sayacı için `res.cookie('sb_visited', todayStr, { httpOnly: true, sameSite: 'lax', expires: geceYarısı })` ve çevrimiçi takibi için `visitor_id` (rastgele UUID) çerezi elle oluşturulur. | `server/middleware/visitorTracker.js` |
+| **Cookie (çerez) ile Session (oturum) farkı** | **Cookie** tarayıcıda saklanan küçük anahtar-değer verisidir (her istekte sunucuya gider, boyutu sınırlıdır, istemci tarafındadır). **Session** ise asıl oturum verisini (`userId`, `role`) **sunucuda** tutar; tarayıcıdaki `sb.sid` çerezi yalnızca imzalı oturum kimliğini (anahtarını) taşır. | `server/app.js`, `server/middleware/visitorTracker.js`, `server/controllers/authController.js` |
+| **Şifrenin neden çerezde tutulmadığı** | Çerezler istemci cihazda (tarayıcıda) durur, ağ trafiğinde her istekte taşınır, paylaşılan bilgisayarda veya yanlış `httpOnly`/`secure` ayarında çalınabilir. Bu yüzden şifre veritabanında bile düz metin tutulmaz (`bcrypt` hash), çereze veya session'a **asla** yazılmaz. | `server/app.js`, `server/controllers/authController.js`, `docs/SECURITY.md` |
 
 ## Genel sorular (taslak)
 

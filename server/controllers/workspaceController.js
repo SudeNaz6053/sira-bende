@@ -39,6 +39,7 @@ const {
   getWorkspaceRoleMeta,
 } = require('../utils/workspaceCategories');
 const { buildPuzzleCover } = require('../utils/puzzle');
+const { buildPublicUrl } = require('../middleware/upload');
 
 // /calisma-alanlari/yeni rotasıyla çakışmaması için ayrılmış slug listesi
 const RESERVED_WORKSPACE_SLUGS = ['yeni'];
@@ -143,7 +144,7 @@ async function getUserWorkspaceCards(userId, options = {}) {
           {
             model: User,
             as: 'user',
-            attributes: ['id', 'firstName', 'lastName'],
+            attributes: ['id', 'firstName', 'lastName', 'avatar'],
             required: true,
           },
         ],
@@ -195,6 +196,7 @@ async function getUserWorkspaceCards(userId, options = {}) {
         fullName,
         initials: buildInitials(fullName),
         colorIndex: pickMemberColorIndex(memberUserId),
+        avatarUrl: buildPublicUrl('avatar', memberRow.user.avatar),
         role: memberRow.role,
         assignedTaskCount: mStat.assigned,
         completedTaskCount: mStat.completed,
@@ -363,7 +365,7 @@ async function getWorkspaceDetail(req, res) {
         {
           model: User,
           as: 'user',
-          attributes: ['id', 'firstName', 'lastName'],
+          attributes: ['id', 'firstName', 'lastName', 'avatar'],
           required: true,
         },
       ],
@@ -375,7 +377,7 @@ async function getWorkspaceDetail(req, res) {
         {
           model: User,
           as: 'assignee',
-          attributes: ['id', 'firstName', 'lastName'],
+          attributes: ['id', 'firstName', 'lastName', 'avatar'],
           required: false,
         },
       ],
@@ -424,6 +426,7 @@ async function getWorkspaceDetail(req, res) {
         fullName,
         initials: buildInitials(fullName),
         colorIndex: pickMemberColorIndex(memberUserId),
+        avatarUrl: buildPublicUrl('avatar', row.user.avatar),
         role: row.role,
         roleMeta: getWorkspaceRoleMeta(row.role),
         points: earnedPoints,
@@ -495,6 +498,7 @@ async function getWorkspaceDetail(req, res) {
         fullName: assigneeName,
         initials: buildInitials(assigneeName),
         colorIndex: pickMemberColorIndex(assigneeId),
+        avatarUrl: buildPublicUrl('avatar', task.assignee.avatar),
       };
     }
 

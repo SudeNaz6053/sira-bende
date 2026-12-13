@@ -153,7 +153,25 @@ const uploadLimiter = rateLimit({
   },
 });
 
+/**
+ * POST /profil/sifre için kaba kuvvet koruması (Gün 6).
+ * Oturum açmış kullanıcı başına 15 dakikada en fazla 5 deneme (mevcut şifreyi tahmin etmeyi zorlaştırır).
+ */
+const passwordChangeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 dakika
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => `pwd-user-${req.session && req.session.userId ? req.session.userId : 'anon'}`,
+  handler: (req, res, next) => {
+    return next(
+      new AppError('Çok fazla şifre değiştirme denemesi yaptın, 15 dakika sonra tekrar dene.', 429)
+    );
+  },
+});
+
 module.exports = {
+  passwordChangeLimiter,
   uploadLimiter,
   loginLimiter,
   registerLimiter,

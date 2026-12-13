@@ -235,9 +235,7 @@
                     <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
                       <% dashboard.recentActivities.forEach(function(act) { %>
                         <li class="sb-inner-row sb-activity-item p-2 px-3">
-                          <span class="sb-avatar sb-avatar--sm sb-member-<%= act.colorIndex %>" aria-hidden="true">
-                            <span><%= act.initials %></span>
-                          </span>
+                          <%- include('partials/avatar', { person: act, size: 'sm', title: '', decorative: true }) %>
 
                           <div class="sb-activity-item__body">
                             <div class="sb-activity-item__headline">

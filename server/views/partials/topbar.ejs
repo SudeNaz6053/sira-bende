@@ -56,9 +56,7 @@
           aria-label="Hesap menüsü: <%= currentUser.name %>"
           title="<%= currentUser.name %>"
         >
-          <span class="sb-avatar sb-member-<%= currentUser.colorIndex %>">
-            <span><%= currentUser.initials %></span>
-          </span>
+          <%- include('avatar', { person: currentUser, size: '', title: '', decorative: false }) %>
         </button>
 
         <div class="dropdown-menu dropdown-menu-end sb-dropdown-menu" aria-labelledby="sbProfileDropdownBtn">
@@ -73,7 +71,7 @@
             <i class="bi bi-person" aria-hidden="true"></i>
             <span>Profilim</span>
           </a>
-          <a class="dropdown-item sb-dropdown-item" href="/ayarlar">
+          <a class="dropdown-item sb-dropdown-item" href="/profil#ayarlar">
             <i class="bi bi-gear" aria-hidden="true"></i>
             <span>Ayarlar</span>
           </a>

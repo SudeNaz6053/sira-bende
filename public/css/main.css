@@ -3213,3 +3213,207 @@ body.sb-lightbox-open {
     transform: none;
   }
 }
+
+/* ==========================================================================
+   Gün 6 (B Aşaması) — Profil sayfası
+   ========================================================================== */
+
+.sb-avatar--xl {
+  width: 6rem;
+  height: 6rem;
+  font-size: 2rem;
+}
+
+.sb-btn-ghost--active {
+  border-color: var(--sb-purple);
+  box-shadow: 0 0 0 2px rgba(139, 124, 246, 0.35);
+}
+
+#ayarlar {
+  scroll-margin-top: 1rem;
+}
+
+/* ==========================================================================
+   Gün 8 — Admin Paneli: Ortak Alt Menü, Sayı Kartları ve SVG Ziyaretçi Çubukları
+   (Satır içi style="" kullanılmaz; koyu ve açık temada >= 4.5:1 kontrast)
+   ========================================================================== */
+
+.sb-admin-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sb-admin-tile__icon--sm {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 11px;
+  font-size: 1.05rem;
+}
+
+.sb-admin-tile__icon--purple {
+  background: rgba(139, 124, 246, 0.22);
+  color: #c9c1ff;
+}
+
+.sb-admin-tile__icon--blue {
+  background: rgba(91, 141, 239, 0.22);
+  color: #a8c7ff;
+}
+
+.sb-admin-tile__icon--yellow {
+  background: rgba(255, 181, 71, 0.20);
+  color: var(--sb-yellow);
+}
+
+.sb-admin-tile__icon--green {
+  background: rgba(76, 195, 138, 0.20);
+  color: var(--sb-green);
+}
+
+[data-theme="light"] .sb-admin-tile__icon--purple {
+  color: #4c3bc4;
+}
+
+[data-theme="light"] .sb-admin-tile__icon--blue {
+  color: #1f53b8;
+}
+
+[data-theme="light"] .sb-admin-tile__icon--yellow {
+  color: #9e5c06;
+}
+
+[data-theme="light"] .sb-admin-tile__icon--green {
+  color: #156e45;
+}
+
+.sb-admin-stat:hover {
+  transform: none;
+}
+
+.sb-admin-stat__label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--sb-text-muted);
+  line-height: 1.3;
+}
+
+.sb-admin-stat__value {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--sb-text);
+  line-height: 1.2;
+}
+
+.sb-admin-stat__slash {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--sb-text-muted);
+}
+
+.sb-admin-stat__sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+}
+
+.sb-admin-stat__meta {
+  font-size: 0.8rem;
+  color: var(--sb-text-muted);
+  margin-top: 0.45rem;
+}
+
+/* Son 7 gün yatay SVG ziyaretçi çubukları */
+.sb-visitor-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.sb-visitor-bars__row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.42rem 0.6rem;
+  border-radius: 10px;
+  background: var(--sb-subcard-bg);
+  border: 1px solid var(--sb-subcard-border);
+}
+
+.sb-visitor-bars__row--today {
+  border-color: rgba(139, 124, 246, 0.45);
+}
+
+.sb-visitor-bars__label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--sb-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sb-visitor-bars__row--today .sb-visitor-bars__label {
+  color: var(--sb-text);
+  font-weight: 700;
+}
+
+.sb-visitor-bars__track-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
+.sb-visitor-bars__svg {
+  display: block;
+  width: 100%;
+  height: 0.65rem;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.sb-visitor-bars__track {
+  fill: rgba(255, 255, 255, 0.10);
+}
+
+[data-theme="light"] .sb-visitor-bars__track {
+  fill: rgba(96, 78, 178, 0.13);
+}
+
+.sb-visitor-bars__fill {
+  fill: var(--sb-purple);
+}
+
+.sb-visitor-bars__fill--today {
+  fill: var(--sb-turquoise);
+}
+
+.sb-visitor-bars__count {
+  text-align: right;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--sb-text);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 479.98px) {
+  .sb-visitor-bars__row {
+    grid-template-columns: 6.4rem minmax(0, 1fr) 2rem;
+    gap: 0.5rem;
+    padding: 0.38rem 0.5rem;
+  }
+}
+
+.sb-table__email {
+  font-size: 0.88rem;
+  color: var(--sb-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.sb-online-pulse {
+  font-size: 0.52rem;
+  vertical-align: middle;
+}

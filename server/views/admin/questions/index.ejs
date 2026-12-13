@@ -1,0 +1,163 @@
+<%- include('../../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../../partials/topbar') %>
+    <%- include('../../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+          <div>
+            <span class="sb-chip sb-chip--blue mb-2">
+              <i class="bi bi-chat-left-quote-fill" aria-hidden="true"></i>
+              <span><%= total %> soru</span>
+            </span>
+            <h1 class="h2 mb-1">Soru-Cevap Moderasyonu</h1>
+            <p class="sb-text-muted mb-0">Topluluk sorularını inceleyebilir veya kurallara uymayan soruları bağlı cevaplarıyla birlikte silebilirsin.</p>
+          </div>
+          <a href="/sorular" class="sb-btn-ghost">
+            <i class="bi bi-eye" aria-hidden="true"></i>
+            <span>Soru-Cevap Sayfası</span>
+          </a>
+        </div>
+
+        <%- include('../partials/subnav') %>
+
+        <% if (!questions || questions.length === 0) { %>
+          <div class="sb-empty">
+            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+            <p class="sb-empty__text">Henüz topluluk sorusu bulunmuyor.</p>
+          </div>
+        <% } else { %>
+          <section class="sb-card p-3 p-sm-4" aria-label="Soru listesi">
+            <div class="table-responsive">
+              <table class="table sb-table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col">Başlık</th>
+                    <th scope="col">Soran</th>
+                    <th scope="col">Tarih</th>
+                    <th scope="col">Cevap</th>
+                    <th scope="col" class="text-end">İşlemler</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% questions.forEach(function(q) { %>
+                    <tr>
+                      <td class="sb-table__title">
+                        <strong><%= q.title %></strong>
+                        <div class="sb-text-muted small"><code>/sorular/<%= q.slug %></code></div>
+                      </td>
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+                          <%- include('../../partials/avatar', { person: q.authorAvatar, size: 'xs', title: '', decorative: true }) %>
+                          <span><%= q.authorName %></span>
+                        </div>
+                      </td>
+                      <td class="text-nowrap"><%= q.dateFormatted %></td>
+                      <td class="text-nowrap">
+                        <span class="sb-chip <%= q.answerCount > 0 ? 'sb-chip--turquoise' : '' %>">
+                          <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                          <span><%= q.answerCount %></span>
+                        </span>
+                      </td>
+                      <td>
+                        <div class="d-flex flex-wrap justify-content-end gap-2">
+                          <a
+                            href="/sorular/<%= q.slug %>"
+                            class="sb-btn-ghost btn-sm"
+                            aria-label="<%= q.title %> sorusunu görüntüle"
+                          >
+                            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                            <span>Görüntüle</span>
+                          </a>
+                          <button
+                            type="button"
+                            class="sb-btn-danger btn-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteAdminQuestionModal-<%= q.id %>"
+                            aria-label="<%= q.title %> sorusunu sil"
+                          >
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                            <span>Sil</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <% if (totalPages > 1) { %>
+            <nav class="d-flex flex-wrap align-items-center justify-content-center gap-2 mt-4" aria-label="Soru sayfaları">
+              <% if (page > 1) { %>
+                <a href="/admin/sorular?sayfa=<%= page - 1 %>" class="sb-filter-chip" rel="prev">
+                  <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                  <span>Önceki</span>
+                </a>
+              <% } %>
+              <% for (let p = 1; p <= totalPages; p += 1) { %>
+                <a
+                  href="/admin/sorular?sayfa=<%= p %>"
+                  class="sb-filter-chip <%= p === page ? 'sb-filter-chip--active' : '' %>"
+                  <%= p === page ? 'aria-current="page"' : '' %>
+                ><span><%= p %></span></a>
+              <% } %>
+              <% if (page < totalPages) { %>
+                <a href="/admin/sorular?sayfa=<%= page + 1 %>" class="sb-filter-chip" rel="next">
+                  <span>Sonraki</span>
+                  <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </a>
+              <% } %>
+            </nav>
+          <% } %>
+
+          <% questions.forEach(function(q) { %>
+            <div
+              class="modal fade"
+              id="deleteAdminQuestionModal-<%= q.id %>"
+              tabindex="-1"
+              aria-labelledby="deleteAdminQuestionModalLabel-<%= q.id %>"
+              aria-hidden="true"
+            >
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content sb-modal">
+                  <div class="modal-header sb-modal__header">
+                    <h2 class="modal-title h5 mb-0" id="deleteAdminQuestionModalLabel-<%= q.id %>">
+                      <i class="bi bi-trash3-fill text-warning me-2" aria-hidden="true"></i>
+                      <span>Soruyu Sil</span>
+                    </h2>
+                    <button type="button" class="btn-close sb-toast__close" data-bs-dismiss="modal" aria-label="Pencereyi kapat"></button>
+                  </div>
+                  <div class="modal-body">
+                    <p class="mb-2"><strong><%= q.title %></strong> sorusunu silmek istediğine emin misin?</p>
+                    <p class="sb-text-muted small mb-0">
+                      Bu işlem geri alınamaz. Soruya yazılmış <strong><%= q.answerCount %> cevap</strong> da veritabanından birlikte silinir (CASCADE).
+                    </p>
+                  </div>
+                  <div class="modal-footer sb-modal__footer">
+                    <button type="button" class="sb-btn-ghost" data-bs-dismiss="modal">Vazgeç</button>
+                    <form action="/admin/sorular/<%= q.id %>/sil" method="POST" class="m-0">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="sb-btn-danger">
+                        <i class="bi bi-trash3" aria-hidden="true"></i>
+                        <span>Evet, Soruyu Sil</span>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }); %>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

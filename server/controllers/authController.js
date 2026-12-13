@@ -12,6 +12,7 @@ const {
 const { removeOnlineSession } = require('../middleware/visitorTracker');
 
 const REGISTER_SALT_ROUNDS = 12;
+const REMEMBER_ME_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 gün
 const INVALID_CREDENTIALS_MESSAGE = 'E-posta veya şifre hatalı.';
 
 // Zamanlama saldırısı (timing attack) önlemi:
@@ -53,7 +54,7 @@ function collectFieldErrors(req) {
  * Oturum sabitleme (Session Fixation) saldırısına karşı önce req.session.regenerate() çağırır,
  * ardından session'a YALNIZCA userId, role ve name yazar (SECURITY.md §3, V36) ve kaydeder.
  */
-function establishAuthenticatedSession(req, user, welcomeFlashMessage) {
+function establishAuthenticatedSession(req, user, welcomeFlashMessage, rememberMe) {
   const displayName = formatUserDisplayName(user);
 
   return new Promise((resolve, reject) => {
@@ -65,6 +66,15 @@ function establishAuthenticatedSession(req, user, welcomeFlashMessage) {
       req.session.userId = user.id;
       req.session.role = user.role;
       req.session.name = displayName;
+      req.session.avatar = user.avatar || null; // yalnızca dosya adı; hassas değil
+
+      // "Beni hatırla" (yalnızca girişte; rememberMe === undefined ise çerez ayarına dokunulmaz).
+      // Yalnızca maxAge/expires değişir; httpOnly, sameSite ve secure ayarları aynen kalır.
+      if (rememberMe === true) {
+        req.session.cookie.maxAge = REMEMBER_ME_MAX_AGE_MS; // 7 gün
+      } else if (rememberMe === false) {
+        req.session.cookie.expires = false; // tarayıcı kapanınca biten oturum çerezi
+      }
 
       if (welcomeFlashMessage) {
         setFlash(req, 'success', welcomeFlashMessage);
@@ -245,7 +255,9 @@ async function postLogin(req, res) {
   await establishAuthenticatedSession(
     req,
     user,
-    `Tekrar hoş geldin, ${displayName}!`
+    `Tekrar hoş geldin, ${displayName}!`,
+    // Yalnızca tam olarak "on" değeri kabul edilir; başka her şey işaretsiz sayılır
+    req.body && req.body.rememberMe === 'on'
   );
 
   return res.redirect(safeUrl);

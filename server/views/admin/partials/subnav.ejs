@@ -1,0 +1,32 @@
+<%
+  const activePath = typeof currentPath === 'string' ? currentPath : '/admin';
+  const adminTabs = [
+    { href: '/admin', icon: 'bi-speedometer2', label: 'Genel', exact: true },
+    { href: '/admin/kullanicilar', icon: 'bi-people', label: 'Kullanıcılar', exact: false },
+    { href: '/admin/duyurular', icon: 'bi-megaphone', label: 'Duyurular', exact: false },
+    { href: '/admin/sss', icon: 'bi-question-circle', label: 'SSS', exact: false },
+    { href: '/admin/galeri', icon: 'bi-images', label: 'Galeri', exact: false },
+    { href: '/admin/sorular', icon: 'bi-chat-left-quote', label: 'Soru-Cevap', exact: false },
+    { href: '/admin/cevrimici', icon: 'bi-broadcast', label: 'Çevrimiçi', exact: false },
+  ];
+
+  function isTabActive(tab) {
+    if (tab.exact) {
+      return activePath === '/admin' || activePath === '/admin/';
+    }
+    return activePath === tab.href || activePath.startsWith(tab.href + '/');
+  }
+%>
+<nav class="sb-admin-subnav mb-4" aria-label="Admin paneli bölümleri">
+  <% adminTabs.forEach(function(tab) { %>
+    <% const active = isTabActive(tab); %>
+    <a
+      href="<%= tab.href %>"
+      class="sb-filter-chip <%= active ? 'sb-filter-chip--active' : '' %>"
+      <%= active ? 'aria-current="page"' : '' %>
+    >
+      <i class="bi <%= tab.icon %>" aria-hidden="true"></i>
+      <span><%= tab.label %></span>
+    </a>
+  <% }); %>
+</nav>

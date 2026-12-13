@@ -213,12 +213,7 @@
                                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2 pt-2 border-top">
                                   <% if (task.assignee) { %>
                                     <div class="d-flex align-items-center gap-2 min-w-0">
-                                      <span
-                                        class="sb-avatar sb-avatar--sm sb-member-<%= task.assignee.colorIndex %>"
-                                        title="<%= task.assignee.fullName %>"
-                                      >
-                                        <span><%= task.assignee.initials %></span>
-                                      </span>
+                                      <%- include('../partials/avatar', { person: task.assignee, size: 'sm', title: task.assignee.fullName, decorative: false }) %>
                                       <span class="small fw-semibold text-truncate"><%= task.assignee.fullName %></span>
                                     </div>
                                   <% } else { %>
@@ -338,9 +333,7 @@
                         <span class="sb-rank-badge <%= entry.rank === 1 ? 'sb-rank-badge--first' : '' %>">
                           <%= entry.rank %>
                         </span>
-                        <span class="sb-avatar sb-avatar--sm sb-member-<%= entry.colorIndex %>">
-                          <span><%= entry.initials %></span>
-                        </span>
+                        <%- include('../partials/avatar', { person: entry, size: 'sm', title: '', decorative: true }) %>
                         <div class="min-w-0">
                           <div class="fw-bold small text-truncate">
                             <%= entry.fullName %>
@@ -411,9 +404,7 @@
                     <li class="sb-inner-row p-3">
                       <div class="d-flex align-items-center justify-content-between gap-2">
                         <div class="d-flex align-items-center gap-2 min-w-0">
-                          <span class="sb-avatar sb-member-<%= member.colorIndex %>">
-                            <span><%= member.initials %></span>
-                          </span>
+                          <%- include('../partials/avatar', { person: member, size: '', title: '', decorative: true }) %>
                           <div class="min-w-0">
                             <div class="fw-bold text-truncate">
                               <%= member.fullName %>

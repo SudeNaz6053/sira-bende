@@ -25,6 +25,7 @@ const myTasksRoutes = require('./routes/myTasksRoutes');
 const publicContentRoutes = require('./routes/publicContentRoutes');
 const questionRoutes = require('./routes/questionRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const profileRoutes = require('./routes/profileRoutes');
 
 // 2) Zorunlu ortam değişkenleri kontrolü (SECURITY.md §3, §12).
 // Hata mesajına YALNIZCA değişken adları yazılır; değerler asla yazılmaz (SECURITY.md §13).
@@ -116,7 +117,7 @@ app.use(cookieParser());
 
 // Oturum yönetimi:
 // - Varsayılan MemoryStore kullanılır (canlıda Redis/MySQL gibi kalıcı store kullanılır).
-// - Session içinde SADECE userId, role ve name tutulur; şifre, e-posta vb. kişisel veri tutulmaz.
+// - Session içinde SADECE userId, role, name ve avatar (yalnızca dosya adı; hassas değil) tutulur; şifre, e-posta vb. kişisel veri tutulmaz.
 app.use(
   session({
     name: SESSION_COOKIE_NAME, // 'sb.sid'
@@ -168,6 +169,7 @@ app.use('/gorevlerim', myTasksRoutes);
 app.use('/', publicContentRoutes); // /duyurular, /duyurular/:slug, /sss (herkese açık)
 app.use('/', questionRoutes); // /sorular, /sorular/sor, /sorular/:slug, cevap ve silme rotaları
 app.use('/admin', adminRoutes); // isAuth + isAdmin router içinde de tekrarlanır
+app.use('/profil', profileRoutes); // isAuth router içinde de tekrarlanır
 
 // 10) Eşleşmeyen adresler (404) ve merkezi hata yakalayıcı (403 / 500)
 app.use(notFoundHandler);

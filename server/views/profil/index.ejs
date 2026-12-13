@@ -1,0 +1,212 @@
+<%- include('../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../partials/topbar') %>
+    <%- include('../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <h1 class="h2 mb-4">Profilim</h1>
+
+        <!-- Üst kart: fotoğraf + kimlik bilgileri -->
+        <section class="sb-card p-4 mb-4" aria-labelledby="profileHeading">
+          <div class="d-flex flex-wrap align-items-center gap-4">
+            <%- include('../partials/avatar', { person: profile, size: 'xl', title: '', decorative: true }) %>
+            <div class="min-w-0">
+              <h2 id="profileHeading" class="h4 mb-1"><%= profile.fullName %></h2>
+              <p class="sb-text-muted mb-2"><i class="bi bi-envelope me-1" aria-hidden="true"></i><%= profile.email %></p>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="sb-chip <%= profile.isAdmin ? 'sb-chip--purple' : 'sb-chip--blue' %>">
+                  <i class="bi <%= profile.isAdmin ? 'bi-shield-lock-fill' : 'bi-person-fill' %>" aria-hidden="true"></i>
+                  <span><%= profile.roleLabel %></span>
+                </span>
+                <span class="sb-chip sb-chip--turquoise">
+                  <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                  <span>Üyelik: <%= profile.memberSince %></span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- İstatistikler -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-sm-4">
+            <div class="sb-card p-3 h-100 text-center">
+              <div class="sb-text-muted small">Toplam Puan</div>
+              <div class="h3 mb-0"><%= profile.totalPointsFormatted %></div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-4">
+            <div class="sb-card p-3 h-100 text-center">
+              <div class="sb-text-muted small">Seviye</div>
+              <div class="h3 mb-0"><%= profile.level %></div>
+              <div class="sb-text-muted small">Sonraki seviyeye <%= profile.pointsToNextLevel %> puan</div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-4">
+            <div class="sb-card p-3 h-100 text-center">
+              <div class="sb-text-muted small">Çalışma Alanı</div>
+              <div class="h3 mb-0"><%= profile.workspaceCount %></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Kişisel bilgiler -->
+          <div class="col-12 col-lg-6">
+            <section class="sb-card p-4 h-100" aria-labelledby="infoHeading">
+              <h2 id="infoHeading" class="h5 mb-3"><i class="bi bi-person-lines-fill me-2" aria-hidden="true"></i>Bilgilerim</h2>
+              <form action="/profil/bilgiler" method="POST" novalidate>
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                <div class="mb-3 sb-field">
+                  <label for="profileFirstName" class="form-label sb-form-label">Ad</label>
+                  <input type="text" id="profileFirstName" name="firstName"
+                    class="form-control <%= errors.firstName ? 'is-invalid' : '' %>"
+                    value="<%= formData.firstName %>" autocomplete="given-name" required minlength="2" maxlength="50">
+                  <% if (errors.firstName) { %><div class="sb-field-error"><%= errors.firstName %></div><% } %>
+                </div>
+
+                <div class="mb-3 sb-field">
+                  <label for="profileLastName" class="form-label sb-form-label">Soyad</label>
+                  <input type="text" id="profileLastName" name="lastName"
+                    class="form-control <%= errors.lastName ? 'is-invalid' : '' %>"
+                    value="<%= formData.lastName %>" autocomplete="family-name" required minlength="2" maxlength="50">
+                  <% if (errors.lastName) { %><div class="sb-field-error"><%= errors.lastName %></div><% } %>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                  <button type="submit" class="sb-btn-primary">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i><span>Kaydet</span>
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          <!-- Profil fotoğrafı -->
+          <div class="col-12 col-lg-6">
+            <section class="sb-card p-4 h-100" aria-labelledby="photoHeading">
+              <h2 id="photoHeading" class="h5 mb-3"><i class="bi bi-camera me-2" aria-hidden="true"></i>Profil Fotoğrafı</h2>
+              <%# _csrf ilk alan olmalı (multipart: büyük dosyada sonraki alanlar okunmayabilir) %>
+              <form action="/profil/fotograf" method="POST" enctype="multipart/form-data" novalidate>
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                <div class="mb-3 sb-field">
+                  <label for="profileAvatar" class="form-label sb-form-label">Yeni fotoğraf</label>
+                  <input type="file" id="profileAvatar" name="avatar"
+                    class="form-control <%= errors.avatar ? 'is-invalid' : '' %>"
+                    accept="image/jpeg,image/png,image/webp" aria-describedby="profileAvatarHelp" required>
+                  <div id="profileAvatarHelp" class="sb-form-help">JPG, PNG veya WEBP; en fazla 1 MB.</div>
+                  <% if (errors.avatar) { %><div class="sb-field-error"><%= errors.avatar %></div><% } %>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                  <% if (profile.hasAvatar) { %>
+                    <button type="button" class="sb-btn-danger" data-bs-toggle="modal" data-bs-target="#removeAvatarModal">
+                      <i class="bi bi-trash3" aria-hidden="true"></i><span>Fotoğrafı Kaldır</span>
+                    </button>
+                  <% } %>
+                  <button type="submit" class="sb-btn-primary">
+                    <i class="bi bi-upload" aria-hidden="true"></i><span>Yükle</span>
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          <!-- Ayarlar -->
+          <div class="col-12" id="ayarlar">
+            <section class="sb-card p-4" aria-labelledby="settingsHeading">
+              <h2 id="settingsHeading" class="h5 mb-4"><i class="bi bi-gear me-2" aria-hidden="true"></i>Ayarlar</h2>
+
+              <div class="row g-4">
+                <div class="col-12 col-lg-4">
+                  <h3 class="h6">Tema</h3>
+                  <p class="sb-text-muted small">Seçimin bu tarayıcıda saklanır.</p>
+                  <div class="d-flex flex-wrap gap-2" role="group" aria-label="Tema seçimi">
+                    <button type="button" class="sb-btn-ghost" data-theme-choice="light" aria-pressed="false">
+                      <i class="bi bi-sun" aria-hidden="true"></i><span>Açık</span>
+                    </button>
+                    <button type="button" class="sb-btn-ghost" data-theme-choice="dark" aria-pressed="false">
+                      <i class="bi bi-moon-stars" aria-hidden="true"></i><span>Koyu</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-8">
+                  <h3 class="h6">Şifre Değiştir</h3>
+                  <form action="/profil/sifre" method="POST" novalidate>
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                    <div class="mb-3 sb-field">
+                      <label for="currentPassword" class="form-label sb-form-label">Mevcut şifre</label>
+                      <input type="password" id="currentPassword" name="currentPassword"
+                        class="form-control <%= errors.currentPassword ? 'is-invalid' : '' %>"
+                        autocomplete="current-password" required>
+                      <% if (errors.currentPassword) { %><div class="sb-field-error"><%= errors.currentPassword %></div><% } %>
+                    </div>
+
+                    <div class="mb-3 sb-field">
+                      <label for="newPassword" class="form-label sb-form-label">Yeni şifre</label>
+                      <input type="password" id="newPassword" name="newPassword"
+                        class="form-control <%= errors.newPassword ? 'is-invalid' : '' %>"
+                        autocomplete="new-password" aria-describedby="newPasswordHelp" required minlength="8" maxlength="64">
+                      <div id="newPasswordHelp" class="sb-form-help">8–64 karakter; en az bir harf ve bir rakam.</div>
+                      <% if (errors.newPassword) { %><div class="sb-field-error"><%= errors.newPassword %></div><% } %>
+                    </div>
+
+                    <div class="mb-3 sb-field">
+                      <label for="newPasswordConfirm" class="form-label sb-form-label">Yeni şifre (tekrar)</label>
+                      <input type="password" id="newPasswordConfirm" name="newPasswordConfirm"
+                        class="form-control <%= errors.newPasswordConfirm ? 'is-invalid' : '' %>"
+                        autocomplete="new-password" required>
+                      <% if (errors.newPasswordConfirm) { %><div class="sb-field-error"><%= errors.newPasswordConfirm %></div><% } %>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                      <button type="submit" class="sb-btn-primary">
+                        <i class="bi bi-key" aria-hidden="true"></i><span>Şifreyi Değiştir</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<% if (profile.hasAvatar) { %>
+  <div class="modal fade" id="removeAvatarModal" tabindex="-1" aria-labelledby="removeAvatarModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content sb-modal">
+        <div class="modal-header sb-modal__header">
+          <h2 class="modal-title h5 mb-0" id="removeAvatarModalLabel">
+            <i class="bi bi-trash3-fill text-warning me-2" aria-hidden="true"></i><span>Fotoğrafı Kaldır</span>
+          </h2>
+          <button type="button" class="btn-close sb-toast__close" data-bs-dismiss="modal" aria-label="Pencereyi kapat"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">Profil fotoğrafını kaldırmak istediğine emin misin? Yerine baş harfların gösterilir.</p>
+        </div>
+        <div class="modal-footer sb-modal__footer">
+          <button type="button" class="sb-btn-ghost" data-bs-dismiss="modal">Vazgeç</button>
+          <form action="/profil/fotograf/sil" method="POST" class="m-0">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="sb-btn-danger"><i class="bi bi-trash3" aria-hidden="true"></i><span>Evet, Kaldır</span></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

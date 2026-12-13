@@ -3,22 +3,42 @@
 const express = require('express');
 const { isAuth, isAdmin } = require('../middleware/auth');
 const { announcementFormValidationRules } = require('../validators/announcementValidators');
+const { faqFormValidationRules } = require('../validators/faqValidators');
+const { galleryFormValidationRules } = require('../validators/galleryValidators');
+const {
+  adminUserStatusValidationRules,
+  adminUserRoleValidationRules,
+} = require('../validators/adminUserValidators');
 const adminController = require('../controllers/adminController');
 const announcementController = require('../controllers/announcementController');
 const faqController = require('../controllers/faqController');
-const { faqFormValidationRules } = require('../validators/faqValidators');
 const galleryController = require('../controllers/galleryController');
-const { galleryFormValidationRules } = require('../validators/galleryValidators');
 const { handleUpload } = require('../middleware/upload');
 const { uploadLimiter } = require('../middleware/rateLimiters');
 
 const router = express.Router();
 
-// Çift katmanlı koruma (ARCHITECTURE.md §1): app.js'te '/admin' önekinde isAuth + isAdmin var,
-// aynı koruma router içinde de tekrarlanır. Biri yanlışlıkla kaldırılsa bile admin sayfaları açılmaz.
+// Çift katmanlı koruma (ARCHITECTURE.md §1, SECURITY.md §5):
+// 1. katman: app.js içinde app.use('/admin', isAuth, isAdmin)
+// 2. katman: bu router içindeki tüm rotalarda router.use(isAuth, isAdmin)
+// Biri yanlışlıkla kaldırılsa bile admin sayfaları korumasız kalmaz.
 router.use(isAuth, isAdmin);
 
+// --- Genel Özet ---
 router.get('/', adminController.getAdminHome);
+
+// --- Kullanıcılar (silme yoktur; aktif/pasif ve platform rolü yönetimi vardır) ---
+router.get('/kullanicilar', adminController.adminListUsers);
+router.post(
+  '/kullanicilar/:id/durum',
+  adminUserStatusValidationRules,
+  adminController.adminUpdateUserStatus
+);
+router.post(
+  '/kullanicilar/:id/rol',
+  adminUserRoleValidationRules,
+  adminController.adminUpdateUserRole
+);
 
 // --- Duyurular (/yeni rotaları /:id'den ÖNCE gelmelidir) ---
 router.get('/duyurular', announcementController.adminListAnnouncements);
@@ -60,5 +80,12 @@ router.post(
   galleryController.adminCreateGalleryImage
 );
 router.post('/galeri/:id/sil', galleryController.adminDeleteGalleryImage);
+
+// --- Soru-Cevap Moderasyonu (soru silinince bağlı cevaplar CASCADE ile silinir) ---
+router.get('/sorular', adminController.adminListQuestions);
+router.post('/sorular/:id/sil', adminController.adminDeleteQuestion);
+
+// --- Çevrimiçi Takibi (son 5 dk aktif üyeler + misafir sayısı; IP gösterilmez/saklanmaz) ---
+router.get('/cevrimici', adminController.adminListOnline);
 
 module.exports = router;

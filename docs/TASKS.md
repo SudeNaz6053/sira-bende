@@ -26,7 +26,15 @@
   - Herkese açık Soru-Cevap: `/sorular` (en yeni üstte, sayfa başı 10, `?sayfa=` doğrulamalı, baş harf yuvarlaklı yazar, cevap sayısı rozeti, özet, `.sb-empty`) ve `/sorular/:slug` (soru detayı + eskiden yeniye cevaplar, ziyaretçiye güvenli `?url=` dönüşlü giriş bağlantısı).
   - Girişli işlemler ve güvenlik: `GET/POST /sorular/sor` (başlık 10–150, içerik 20–3000, Türkçe `slugify`, `-2` çakışma ve `'sor'` ayrılmış kelime koruması, 15 dk 5 soru hız sınırı), `POST /sorular/:slug/cevap` (5–2000 karakter, 15 dk 15 cevap hız sınırı), `POST /sorular/:id/sil` ve `POST /cevaplar/:id/sil` (yalnızca kendi kaydı veya admin, başkasınınkini silmeye çalışana 403, `ON DELETE CASCADE`, Bootstrap onay modal'ı).
   - Ana sayfa "Son Sorular" kartı ve `/site-haritasi` + `/sitemap.xml` uyumu doğrulandı; `seed.js`'e 3 Türkçe soru + 8 cevap ve `docs/SUNUM_NOTLARI.md`'ye Gün 7 soru-cevapları eklendi.
-- **Sıradaki iş: Gün 6** (Galeri + profil fotoğrafı: `upload` middleware'i `memoryStorage` + magic bytes + 5 MB sınır + yükleme rate limiter'ı, admin galeri yönetimi, `/galeri` ve tam ekran görüntüleyici, `users.avatar` ve `/profil`), **ardından Gün 8** (Admin paneli).
+- **Gün 6 tamamlandı (13 Aralık 2026):**
+  - Galeri: `/galeri` (eşit kare ızgara, sayfa başı 24, tam ekran görüntüleyici), `/admin/galeri` (yükle/sil), `gallery_images.description`. Tüm yükleme güvenliği `server/middleware/upload.js` içinde (`memoryStorage`, magic bytes, UUID ad, path traversal korumalı silme, multer → CSRF sırası; galeri 3 MB, avatar 1 MB).
+  - Profil: `/profil` (fotoğraf, ad-soyad, e-posta, rol, puan/seviye, alan sayısı), bilgi/şifre (bcrypt.compare + `session.regenerate`, 15 dk 5 deneme)/fotoğraf formları, Ayarlar bölümü (tema + şifre), `users.avatar`, ortak `avatar.ejs` (üst çubuk, üye listeleri, son etkinlikler). Girişte "Beni hatırla" (7 gün / tarayıcı kapanana kadar).
+- **Gün 8 tamamlandı (13 Aralık 2026 — bütün 10 resmî hoca kriteri tamamlandı):**
+  - `/admin` genel özet: toplam kullanıcı (aktif/pasif), çalışma alanı ve görev sayıları (gizlilik gereği içerik gösterilmez), bugünkü/toplam ziyaretçi, çevrimiçi (üye/misafir), duyuru, SSS, galeri görseli ve soru sayıları; kütüphanesiz ve satır içi `style` kullanmayan son 7 gün SVG yatay ziyaretçi çubukları; 6 yönetim kartı ve tüm admin sayfalarında ortak sekme alt menüsü (`admin/partials/subnav.ejs`).
+  - `/admin/kullanicilar`: ad/soyad/e-posta güvenli `LIKE` araması (`?q=`, 100 karakter, joker kaçırmalı), sayfa başı 20 sayfalama, modal onaylı aktif/pasif ve platform rolü (`user ↔ admin`) değiştirme; kendi kendini kilitleme engeli ve transaction kilitli "son aktif admin" koruması (kullanıcı silme yok).
+  - `/admin/sorular` (soru moderasyon listesi ve `CASCADE` onay modallı soru silme) ile `/admin/cevrimici` (son 5 dk aktif üyeler, Türkçe göreli zaman + misafir sayısı, IP saklanmaz/gösterilmez) tamamlandı; `SUNUM_NOTLARI.md` Gün 8 soru-cevapları ve "Hoca notları ve projedeki karşılıkları" tablosu eklendi.
+- **Sıradaki iş: Gün 9** (Görev Havuzu, arama, bildirim zili, rozetler, takvim) ve ardından son cila / prova turu.
+- **Açık iş (hocaya danışılacak):** "Beni hatırla" için manuel cookie (e-posta hatırlama) eklenmesi hocaya danışılacak.
 
 Her adımda bir **Test** satırı vardır. Test kullanıcıyla birlikte geçmeden adım `[x]` yapılmaz.
 
@@ -140,10 +148,10 @@ Başlamadan önce `SECURITY.md` §7, §11 ve `DATABASE.md` baştan sona okunur.
 
 # GÜN 6 — Galeri + profil fotoğrafı
 
-- [ ] **6.1** Admin galeri yönetimi (yükleme, silme; kayıt silinince dosya da diskten silinir). **Test:** Sahte resim reddedilir; silinince dosya diskten gider.
-- [ ] **6.2** `/galeri` cam kart ızgarası, tam ekran görüntüleyici (`gallery.js`: ileri-geri butonları, klavye sol/sağ okları, Esc) ve ana sayfadaki **"Galeriden"** kartının son 4 görselle doldurulması. **Test:** Oklar, butonlar ve Esc çalışıyor; boş galeride `.sb-empty` görünüyor.
-- [ ] **6.3** `users.avatar` alanı (onayla `db:sync`) ve profil fotoğrafı yükleme (`memoryStorage` + magic bytes + `upload → csurf`); topbar/profil/üye yuvarlaklarında varsa avatar, yoksa renkli baş harf (`.sb-avatar`) gösterimi. **Test:** Geçerli görsel yükleniyor, sahte dosya reddediliyor.
-- [ ] **6.4** Gün sonu: seed (örnek galeri kayıtları), kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
+- [x] **6.1** Admin galeri yönetimi (yükleme, silme; kayıt silinince dosya da diskten silinir). **Test:** Sahte resim reddedilir; silinince dosya diskten gider.
+- [x] **6.2** `/galeri` cam kart ızgarası, tam ekran görüntüleyici (`gallery.js`: ileri-geri butonları, klavye sol/sağ okları, Esc) ve ana sayfadaki **"Galeriden"** kartının son 4 görselle doldurulması. **Test:** Oklar, butonlar ve Esc çalışıyor; boş galeride `.sb-empty` görünüyor.
+- [x] **6.3** `users.avatar` alanı (onayla `db:sync`) ve profil fotoğrafı yükleme (`memoryStorage` + magic bytes + `upload → csurf`); topbar/profil/üye yuvarlaklarında varsa avatar, yoksa renkli baş harf (`.sb-avatar`) gösterimi. **Test:** Geçerli görsel yükleniyor, sahte dosya reddediliyor.
+- [x] **6.4** Gün sonu: seed (örnek galeri kayıtları), kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
 
 ---
 
@@ -158,11 +166,11 @@ Başlamadan önce `SECURITY.md` §7, §11 ve `DATABASE.md` baştan sona okunur.
 
 # GÜN 8 — Admin paneli (10 hoca kriterinin tamamlandığı gün)
 
-- [ ] **8.1** `/admin` yerleşimi: üstte sayı kartları (kullanıcı, çalışma alanı, görev, bugünkü/toplam ziyaretçi, çevrimiçi) ve son 14 gün özeti, altta sekmeli/bağlantılı yönetim tabloları. **Test:** Admin olmayan 403.
-- [ ] **8.2** Kullanıcı listesi ve aktif/pasif yapma. **Test:** Pasif yapılan kullanıcının açık oturumu ilk istekte düşer; admin kendini pasifleştiremez.
-- [ ] **8.3** Çevrimiçi kullanıcı/misafir listesi. **Test:** Footer sayısıyla tutarlı.
-- [ ] **8.4** Soru ve cevap moderasyonu (silme) ve duyuru/galeri/SSS yönetim sayfalarının admin paneliyle tam bütünleştirilmesi. **Test:** Silinen içerik görünmüyor; bütün 10 resmî hoca kriteri arayüzde çalışır ve görünür durumda.
-- [ ] **8.5** Gün sonu: seed kontrolü, kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
+- [x] **8.1** `/admin` yerleşimi: üstte sayı kartları (kullanıcı, çalışma alanı, görev, bugünkü/toplam ziyaretçi, çevrimiçi, duyuru, SSS, galeri, soru) ve son 7 gün SVG ziyaretçi çubukları, altta yönetim kartları ve ortak sekme alt menüsü. **Test:** Admin olmayan 403.
+- [x] **8.2** Kullanıcı listesi (`?q=` güvenli arama, sayfalama), aktif/pasif yapma ve platform rolü (`user ↔ admin`) değiştirme. **Test:** Pasif yapılan kullanıcının açık oturumu ilk istekte düşer; admin kendini pasifleştiremez/düşüremez; son aktif admin korunur.
+- [x] **8.3** Çevrimiçi kullanıcı/misafir listesi (`/admin/cevrimici`). **Test:** Footer sayısıyla tutarlı; IP tutulmaz/gösterilmez.
+- [x] **8.4** Soru moderasyonu (`/admin/sorular`, silme + `CASCADE`) ve duyuru/galeri/SSS yönetim sayfalarının ortak alt menüyle bütünleştirilmesi. **Test:** Silinen içerik görünmüyor; bütün 10 resmî hoca kriteri arayüzde çalışır ve görünür durumda.
+- [x] **8.5** Gün sonu: seed kontrolü, kod anlatımı, `SUNUM_NOTLARI.md` (+ hoca notları karşılık tablosu), commit mesajı önerisi.
 
 ---
 

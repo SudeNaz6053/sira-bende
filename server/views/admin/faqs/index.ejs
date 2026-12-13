@@ -9,14 +9,7 @@
 
     <main class="sb-content">
       <div class="container-fluid px-0">
-        <div class="mb-3">
-          <a href="/admin" class="sb-back-link">
-            <i class="bi bi-arrow-left" aria-hidden="true"></i>
-            <span>Admin Paneli</span>
-          </a>
-        </div>
-
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
           <div>
             <h1 class="h2 mb-1">SSS'yi Yönet</h1>
             <p class="sb-text-muted mb-0">Sıra numarası küçük olan üstte görünür. Pasif kayıtlar /sss sayfasında gizlenir.</p>
@@ -26,6 +19,8 @@
             <span>Yeni SSS</span>
           </a>
         </div>
+
+        <%- include('../partials/subnav') %>
 
         <% if (!faqs || faqs.length === 0) { %>
           <div class="sb-empty">

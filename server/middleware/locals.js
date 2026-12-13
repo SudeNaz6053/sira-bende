@@ -1,5 +1,7 @@
 'use strict';
 
+const { buildPublicUrl } = require('./upload');
+
 /**
  * Kullanıcı adından en fazla 2 harflik baş harf üretir (örn. "Sude Naz" -> "SN").
  */
@@ -44,6 +46,7 @@ function populateTemplateLocals(req, res) {
       name: req.session.name,
       initials: buildInitials(req.session.name),
       colorIndex: pickMemberColorIndex(req.session.userId),
+      avatarUrl: buildPublicUrl('avatar', req.session.avatar),
     };
   } else {
     res.locals.currentUser = null;

@@ -35,7 +35,9 @@
 
 | Kural | Neden |
 |---|---|
-| Session'a **yalnızca** `userId`, `role` ve `name` yazılır (V36). Şifre, e-posta veya başka kişisel veri yazılmaz. `locals.js` her istekte veritabanına sorgu atmadan `currentUser` bilgisini session'dan üretir. | Session sunucuda tutulsa da gereksiz veri açığı büyütür ve her sayfa isteğinde gereksiz DB yükü önlenir. |
+| Session'a **yalnızca** `userId`, `role`, `name` ve `avatar` yazılır (V36; Gün 6'da `avatar` eklendi). `avatar` yalnızca profil fotoğrafının dosya adıdır (UUID + uzantı; hassas değil, üst çubukta DB sorgusu atmamak için tutulur). Şifre, e-posta veya başka kişisel veri yazılmaz. `locals.js` her istekte veritabanına sorgu atmadan `currentUser` bilgisini session'dan üretir. | Session sunucuda tutulsa da gereksiz veri açığı büyütür ve her sayfa isteğinde gereksiz DB yükü önlenir. |
+| **"Beni hatırla"** (`POST /giris`): `session.regenerate()`'ten sonra, kutucuk değeri **tam olarak `on`** ise `req.session.cookie.maxAge = 7 gün`; değilse (kutucuk yok, başka değer) `req.session.cookie.expires = false` (tarayıcı kapanınca biten oturum çerezi). Çerezin `httpOnly`, `sameSite: 'lax'`, `secure` ayarları değişmez; yalnızca süre değişir. Kayıt sonrası otomatik girişte çerez varsayılan (2 saat) kalır. Şifre değişiminde oturum yenilenirken bu süre korunur. | Paylaşılan bilgisayarda varsayılan kısa/oturum çerezi güvenli kalır; uzun oturum yalnızca açık tercihle olur. |
+| **MemoryStore uyarısı:** Oturumlar sunucu belleğinde tutulur; **sunucu yeniden başlarsa bütün oturumlar düşer** ("Beni hatırla" işaretli olsa bile, çünkü çerez kalır ama sunucudaki oturum kaydı silinir). **Canlıda kalıcı session store (Redis veya MySQL) kullanılır** (Aşama 3). | Geliştirme ve sunum için kabul edildi; yeni paket gerektirdiği için eklenmedi. |
 | `SESSION_SECRET` zorunludur; tanımlı değilse uygulama **açılmaz**. En az 64 byte rastgele değer (`.env.example`'daki komutla üretilir). | Tahmin edilebilir anahtar oturum cookie'sinin taklit edilmesine yol açar. |
 | `name: 'sb.sid'`, `resave: false`, `saveUninitialized: false`. | Varsayılan `connect.sid` adı gizlenir ve boş oturumlar oluşturulmaz. |
 | Girişte ve kayıttan sonraki otomatik girişte **önce** `req.session.regenerate()` ile yeni oturum kimliği üretilir, ardından veriler yazılıp `req.session.save()` çağrılır. | Oturum sabitleme (session fixation) saldırısını engeller. |
@@ -155,19 +157,19 @@ Adreste hem `:slug` hem `:id` varsa (`/calisma-alanlari/:slug/gorevler/:id`):
 
 ---
 
-## 11. Dosya yükleme güvenliği (`multer`, yalnızca admin)
+## 11. Dosya yükleme güvenliği (`multer`: admin galeri + kullanıcı profil fotoğrafı)
 
 | Kontrol | Kural |
 |---|---|
-| Kim | Yalnızca admin (`isAdmin`) galeri ve duyuru görseli yükler (V48). |
-| Boyut | En fazla 5 MB; `limits.files` ve `limits.fields` de belirlenir. |
+| Kim | Galeri: yalnızca admin (`isAdmin`). Profil fotoğrafı: giriş yapmış kullanıcı, yalnızca kendi fotoğrafı (`isAuth`; kullanıcı id'si session'dan, body'den değil). |
+| Boyut | Galeri en fazla **3 MB**, profil fotoğrafı en fazla **1 MB**; tek dosya. `limits.files`, `fields`, `fieldSize` de belirlenir. Ek olarak `uploadLimiter` (15 dk 30 istek). |
 | Tür (1. katman) | `fileFilter`: uzantı **ve** MIME tipi birlikte izin listesinde olmalı (jpg/jpeg, png, webp). |
 | İçerik (2. katman) | Tarayıcının bildirdiği MIME'a güvenilmez; ilk byte'lar (magic bytes) kontrol edilir (G6). |
 | Dosya adı | Diskteki ad `crypto.randomUUID()` + doğrulanmış uzantıdır; orijinal ad kullanılmaz. Path traversal engellenir. |
-| Konum | `uploads/public/gallery` ve `uploads/public/announcements`; `/uploads` altından herkese açık sunulur. |
+| Konum | `uploads/public/gallery` ve `uploads/public/avatars` (`/uploads` altından herkese açık sunulur). |
 | Yöntem | `memoryStorage`: önce bellekte doğrulanır, sonra diske yazılır. Geçersiz dosya diske hiç yazılmaz. |
-| Silme | Kayıt silinirken dosya da silinir; yol veritabanındaki kayıttan oluşturulur, istemciden alınmaz. |
-| CSRF | Yükleme rotalarında sıra `upload → csurf` (§4). |
+| Silme | Kayıt silinirken/değiştirilirken dosya da silinir; yol veritabanındaki kayıttan oluşturulur, istemciden alınmaz. `path.basename` + UUID deseni + `path.resolve` ile uploads klasörünün içinde olduğu doğrulanır (path traversal engeli). |
+| CSRF | Yükleme rotalarında sıra `upload → csurf` (§4). Token yalnızca form gövdesinden okunur, URL'den değil. Hepsi `server/middleware/upload.js` içinde tek yerdedir. |
 
 **Magic bytes:**
 
@@ -176,6 +178,8 @@ Adreste hem `:slug` hem `:id` varsa (`/calisma-alanlari/:slug/gorevler/:id`):
 | JPEG | `FF D8 FF` |
 | PNG | `89 50 4E 47 0D 0A 1A 0A` |
 | WEBP | `52 49 46 46` ("RIFF"), 8. byte'tan itibaren `57 45 42 50` ("WEBP") |
+
+**Bilinen risk (G\u00fcn 6): EXIF / konum bilgisi temizlenmiyor.** Y\u00fcklenen g\u00f6rseller oldu\u011fu gibi saklan\u0131r; i\u00e7indeki EXIF (GPS konumu, cihaz bilgisi vb.) silinmez, \u00e7\u00fcnk\u00fc bunun i\u00e7in g\u00f6rsel i\u015fleme paketi (ek paket) gerekir ve yeni paket eklenmedi. Galeriye yaln\u0131zca admin y\u00fckleyebildi\u011fi i\u00e7in risk d\u00fc\u015f\u00fckt\u00fcr. Profil foto\u011fraflar\u0131nda (herkese a\u00e7\u0131k `/uploads/avatars` adresi) kullan\u0131c\u0131lar kendi foto\u011fraflar\u0131n\u0131 y\u00fckledi\u011fi i\u00e7in uyar\u0131 olarak not edilir; kal\u0131c\u0131 \u00e7\u00f6z\u00fcm A\u015fama 3'tedir.
 
 ---
 
@@ -259,7 +263,7 @@ Güvenlikle ilgili her kod değişikliğinde bu liste kontrol edilir:
 |---|---|---|
 | G1 | Parola 8-64 karakter; en az bir harf ve rakam | Geçerli |
 | G2 | Loglama `console` ile; hassas veri loglanmaz | Geçerli |
-| G3 | Ek rate limit'ler | **Güncel:** giriş 15 dk 10; kayıt 15 dk 5; yükleme dakikada 10 |
+| G3 | Ek rate limit'ler | **Güncel:** giriş 15 dk 10; kayıt 15 dk 5; yükleme 15 dk 30 (`uploadLimiter`); şifre değiştirme kullanıcı başına 15 dk 5 |
 | G4 | Düz metin içerik | Geçerli (EJS `<%= %>`) |
 | G5 | `csrf-csrf` + `visitor_id` | **Geçersiz** (V36, V38) |
 | G6 | Multer `memoryStorage` + magic bytes | Geçerli |
@@ -273,7 +277,8 @@ Yeni güvenlik önerileri kullanıcı onaylayana kadar uygulanmaz.
 ## 18. Aşama 1 dışında kalanlar (Aşama 3)
 
 - HTTPS, domain ve `COOKIE_SECURE=true`
-- Kalıcı session deposu ve `csurf` yerine bakımı süren bir çözüm
+- Kalıcı session deposu (Redis/MySQL; MemoryStore'da sunucu yeniden başlayınca oturumlar düşer, "Beni hatırla" dahil) ve `csurf` yerine bakımı süren bir çözüm
+- Yüklenen görsellerden EXIF/konum bilgisinin temizlenmesi (görsel işleme paketi gerekir)
 - Kısıtlı yetkili MySQL kullanıcısı
 - E-posta doğrulama ve şifre sıfırlama
 - Dosyaya log yazma, izleme ve yedekleme

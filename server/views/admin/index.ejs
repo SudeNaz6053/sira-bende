@@ -9,51 +9,271 @@
 
     <main class="sb-content">
       <div class="container-fluid px-0">
-        <div class="mb-4">
-          <span class="sb-chip sb-chip--purple mb-2">
-            <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
-            <span>Yönetici</span>
-          </span>
-          <h1 class="h2 mb-1">Admin Paneli</h1>
-          <p class="sb-text-muted mb-0">Platform içeriklerini buradan yönetebilirsin. Kullanıcı, galeri ve istatistik bölümleri sonraki adımlarda eklenecek.</p>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+          <div>
+            <span class="sb-chip sb-chip--purple mb-2">
+              <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+              <span>Sistem Yönetimi</span>
+            </span>
+            <h1 class="h2 mb-1">Admin Paneli</h1>
+            <p class="sb-text-muted mb-0">Platform istatistiklerini, kullanıcı yetkilerini ve topluluk içeriklerini tek yerden yönet.</p>
+          </div>
         </div>
 
-        <div class="row g-4">
-          <div class="col-12 col-md-6">
-            <a href="/admin/duyurular" class="sb-card sb-admin-tile h-100 p-4 d-flex align-items-start gap-3 text-decoration-none">
-              <span class="sb-admin-tile__icon sb-admin-tile__icon--coral" aria-hidden="true"><i class="bi bi-megaphone-fill"></i></span>
-              <span class="d-flex flex-column gap-1">
-                <span class="h5 mb-0 sb-admin-tile__title">Duyuruları Yönet</span>
-                <span class="sb-text-muted small">
-                  <%= counts.announcementTotal %> duyuru<% if (counts.announcementDrafts > 0) { %> · <%= counts.announcementDrafts %> taslak<% } %>
+        <%- include('./partials/subnav') %>
+
+        <!-- 1) Sayı kartları (gizlilik gereği çalışma alanı ve görevlerin yalnızca sayıları gösterilir) -->
+        <section class="mb-4" aria-labelledby="adminStatsHeading">
+          <h2 id="adminStatsHeading" class="h5 mb-3">Platform Özeti</h2>
+          <div class="row g-3">
+            <div class="col-12 col-sm-6 col-xl-4">
+              <div class="sb-card sb-admin-stat h-100 p-3 p-sm-4">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="sb-admin-stat__label">Toplam Kullanıcı</span>
+                  <span class="sb-admin-tile__icon sb-admin-tile__icon--sm sb-admin-tile__icon--purple" aria-hidden="true">
+                    <i class="bi bi-people-fill"></i>
+                  </span>
+                </div>
+                <div class="sb-admin-stat__value"><%= counts.userTotal %></div>
+                <div class="sb-admin-stat__sub">
+                  <span class="sb-chip sb-chip--green"><%= counts.userActive %> aktif</span>
+                  <span class="sb-chip <%= counts.userInactive > 0 ? 'sb-chip--yellow' : '' %>"><%= counts.userInactive %> pasif</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-4">
+              <div class="sb-card sb-admin-stat h-100 p-3 p-sm-4">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="sb-admin-stat__label">Çalışma Alanları</span>
+                  <span class="sb-admin-tile__icon sb-admin-tile__icon--sm sb-admin-tile__icon--blue" aria-hidden="true">
+                    <i class="bi bi-grid-fill"></i>
+                  </span>
+                </div>
+                <div class="sb-admin-stat__value"><%= counts.workspaceTotal %></div>
+                <div class="sb-admin-stat__meta">İçerikler gizlilik gereği gösterilmez</div>
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-4">
+              <div class="sb-card sb-admin-stat h-100 p-3 p-sm-4">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="sb-admin-stat__label">Görevler (Tamamlanan / Toplam)</span>
+                  <span class="sb-admin-tile__icon sb-admin-tile__icon--sm sb-admin-tile__icon--green" aria-hidden="true">
+                    <i class="bi bi-check2-circle"></i>
+                  </span>
+                </div>
+                <div class="sb-admin-stat__value"><%= counts.taskCompleted %> <span class="sb-admin-stat__slash">/ <%= counts.taskTotal %></span></div>
+                <div class="sb-admin-stat__meta">Yalnızca toplam görev sayıları</div>
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-4">
+              <div class="sb-card sb-admin-stat h-100 p-3 p-sm-4">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="sb-admin-stat__label">Ziyaretçi Sayacı</span>
+                  <span class="sb-admin-tile__icon sb-admin-tile__icon--sm sb-admin-tile__icon--yellow" aria-hidden="true">
+                    <i class="bi bi-eye-fill"></i>
+                  </span>
+                </div>
+                <div class="sb-admin-stat__value"><%= counts.todayVisitors %> <span class="sb-admin-stat__slash">bugün</span></div>
+                <div class="sb-admin-stat__meta">Toplam <strong><%= counts.totalVisitors %></strong> tekil günlük ziyaret</div>
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-4">
+              <div class="sb-card sb-admin-stat h-100 p-3 p-sm-4">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="sb-admin-stat__label">Şu An Çevrimiçi</span>
+                  <span class="sb-admin-tile__icon sb-admin-tile__icon--sm sb-admin-tile__icon--turquoise" aria-hidden="true">
+                    <i class="bi bi-broadcast"></i>
+                  </span>
+                </div>
+                <div class="sb-admin-stat__value"><%= counts.onlineTotal %></div>
+                <div class="sb-admin-stat__sub">
+                  <span class="sb-chip sb-chip--turquoise"><%= counts.onlineMembers %> üye</span>
+                  <span class="sb-chip"><%= counts.onlineGuests %> misafir</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-4">
+              <div class="sb-card sb-admin-stat h-100 p-3 p-sm-4">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="sb-admin-stat__label">Duyurular</span>
+                  <span class="sb-admin-tile__icon sb-admin-tile__icon--sm sb-admin-tile__icon--coral" aria-hidden="true">
+                    <i class="bi bi-megaphone-fill"></i>
+                  </span>
+                </div>
+                <div class="sb-admin-stat__value"><%= counts.announcementTotal %></div>
+                <div class="sb-admin-stat__meta">
+                  <%= counts.announcementTotal - counts.announcementDrafts %> yayında · <%= counts.announcementDrafts %> taslak
+                </div>
+              </div>
+            </div>
+
+            <div class="col-6 col-xl-4">
+              <div class="sb-card sb-admin-stat h-100 p-3 p-sm-4">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="sb-admin-stat__label">SSS Kayıtları</span>
+                  <span class="sb-admin-tile__icon sb-admin-tile__icon--sm sb-admin-tile__icon--turquoise" aria-hidden="true">
+                    <i class="bi bi-question-circle-fill"></i>
+                  </span>
+                </div>
+                <div class="sb-admin-stat__value"><%= counts.faqTotal %></div>
+                <div class="sb-admin-stat__meta">
+                  <%= counts.faqTotal - counts.faqInactive %> aktif<% if (counts.faqInactive > 0) { %> · <%= counts.faqInactive %> pasif<% } %>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-6 col-xl-4">
+              <div class="sb-card sb-admin-stat h-100 p-3 p-sm-4">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="sb-admin-stat__label">Galeri Görseli</span>
+                  <span class="sb-admin-tile__icon sb-admin-tile__icon--sm sb-admin-tile__icon--coral" aria-hidden="true">
+                    <i class="bi bi-images"></i>
+                  </span>
+                </div>
+                <div class="sb-admin-stat__value"><%= counts.galleryTotal %></div>
+                <div class="sb-admin-stat__meta">Herkese açık galeri</div>
+              </div>
+            </div>
+
+            <div class="col-12 col-xl-4">
+              <div class="sb-card sb-admin-stat h-100 p-3 p-sm-4">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="sb-admin-stat__label">Topluluk Soruları</span>
+                  <span class="sb-admin-tile__icon sb-admin-tile__icon--sm sb-admin-tile__icon--blue" aria-hidden="true">
+                    <i class="bi bi-chat-left-quote-fill"></i>
+                  </span>
+                </div>
+                <div class="sb-admin-stat__value"><%= counts.questionTotal %></div>
+                <div class="sb-admin-stat__meta">Toplam <%= counts.answerTotal %> cevap</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2) Son 7 günün ziyaretçi sayıları (kütüphanesiz ve satır içi style kullanmadan SVG yatay çubuklar) -->
+        <section class="sb-card p-3 p-sm-4 mb-4" aria-labelledby="adminVisitorChartHeading">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div>
+              <h2 id="adminVisitorChartHeading" class="h5 mb-1">Son 7 Günün Ziyaretçi Sayıları</h2>
+              <p class="sb-text-muted small mb-0">Günlük tekil çerez (<code>sb_visited</code>) kayıtları; IP adresi tutulmaz.</p>
+            </div>
+            <span class="sb-chip sb-chip--purple">
+              <i class="bi bi-calendar-week" aria-hidden="true"></i>
+              <span>7 günde <%= visitorChart.weekTotal %> ziyaretçi</span>
+            </span>
+          </div>
+
+          <div class="sb-visitor-bars" role="list">
+            <% visitorChart.days.forEach(function(day) { %>
+              <div class="sb-visitor-bars__row <%= day.isToday ? 'sb-visitor-bars__row--today' : '' %>" role="listitem">
+                <span class="sb-visitor-bars__label"><%= day.label %></span>
+                <div class="sb-visitor-bars__track-wrap">
+                  <svg
+                    class="sb-visitor-bars__svg"
+                    viewBox="0 0 100 10"
+                    preserveAspectRatio="none"
+                    role="img"
+                    aria-label="<%= day.label %>: <%= day.count %> ziyaretçi"
+                  >
+                    <rect x="0" y="0" width="100" height="10" rx="5" class="sb-visitor-bars__track" />
+                    <% if (day.barWidth > 0) { %>
+                      <rect
+                        x="0"
+                        y="0"
+                        width="<%= day.barWidth %>"
+                        height="10"
+                        rx="5"
+                        class="sb-visitor-bars__fill <%= day.isToday ? 'sb-visitor-bars__fill--today' : '' %>"
+                      />
+                    <% } %>
+                  </svg>
+                </div>
+                <strong class="sb-visitor-bars__count"><%= day.count %></strong>
+              </div>
+            <% }); %>
+          </div>
+        </section>
+
+        <!-- 3) Yönetim kartları -->
+        <section aria-labelledby="adminModulesHeading">
+          <h2 id="adminModulesHeading" class="h5 mb-3">Yönetim Bölümleri</h2>
+          <div class="row g-3 g-lg-4">
+            <div class="col-12 col-md-6 col-xl-4">
+              <a href="/admin/kullanicilar" class="sb-card sb-admin-tile h-100 p-4 d-flex align-items-start gap-3 text-decoration-none">
+                <span class="sb-admin-tile__icon sb-admin-tile__icon--purple" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
+                <span class="d-flex flex-column gap-1">
+                  <span class="h5 mb-0 sb-admin-tile__title">Kullanıcılar</span>
+                  <span class="sb-text-muted small"><%= counts.userTotal %> hesap · <%= counts.userActive %> aktif</span>
+                  <span class="sb-text-muted small">Ad veya e-postayla ara, aktif/pasif yap veya platform rolünü yönet.</span>
                 </span>
-                <span class="sb-text-muted small">Yeni duyuru yaz, düzenle, yayınla veya sil.</span>
-              </span>
-            </a>
-          </div>
-          <div class="col-12 col-md-6">
-            <a href="/admin/sss" class="sb-card sb-admin-tile h-100 p-4 d-flex align-items-start gap-3 text-decoration-none">
-              <span class="sb-admin-tile__icon sb-admin-tile__icon--turquoise" aria-hidden="true"><i class="bi bi-question-circle-fill"></i></span>
-              <span class="d-flex flex-column gap-1">
-                <span class="h5 mb-0 sb-admin-tile__title">SSS'yi Yönet</span>
-                <span class="sb-text-muted small">
-                  <%= counts.faqTotal %> kayıt<% if (counts.faqInactive > 0) { %> · <%= counts.faqInactive %> pasif<% } %>
+              </a>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-4">
+              <a href="/admin/duyurular" class="sb-card sb-admin-tile h-100 p-4 d-flex align-items-start gap-3 text-decoration-none">
+                <span class="sb-admin-tile__icon sb-admin-tile__icon--coral" aria-hidden="true"><i class="bi bi-megaphone-fill"></i></span>
+                <span class="d-flex flex-column gap-1">
+                  <span class="h5 mb-0 sb-admin-tile__title">Duyurular</span>
+                  <span class="sb-text-muted small">
+                    <%= counts.announcementTotal %> duyuru<% if (counts.announcementDrafts > 0) { %> · <%= counts.announcementDrafts %> taslak<% } %>
+                  </span>
+                  <span class="sb-text-muted small">Yeni duyuru yaz, düzenle, yayınla, taslağa al veya sil.</span>
                 </span>
-                <span class="sb-text-muted small">Sıkça sorulan soruları ekle, sırala, aktif/pasif yap.</span>
-              </span>
-            </a>
+              </a>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-4">
+              <a href="/admin/sss" class="sb-card sb-admin-tile h-100 p-4 d-flex align-items-start gap-3 text-decoration-none">
+                <span class="sb-admin-tile__icon sb-admin-tile__icon--turquoise" aria-hidden="true"><i class="bi bi-question-circle-fill"></i></span>
+                <span class="d-flex flex-column gap-1">
+                  <span class="h5 mb-0 sb-admin-tile__title">SSS</span>
+                  <span class="sb-text-muted small">
+                    <%= counts.faqTotal %> kayıt<% if (counts.faqInactive > 0) { %> · <%= counts.faqInactive %> pasif<% } %>
+                  </span>
+                  <span class="sb-text-muted small">Sıkça sorulan soruları ekle, sırala, aktif/pasif yap.</span>
+                </span>
+              </a>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-4">
+              <a href="/admin/galeri" class="sb-card sb-admin-tile h-100 p-4 d-flex align-items-start gap-3 text-decoration-none">
+                <span class="sb-admin-tile__icon sb-admin-tile__icon--yellow" aria-hidden="true"><i class="bi bi-images"></i></span>
+                <span class="d-flex flex-column gap-1">
+                  <span class="h5 mb-0 sb-admin-tile__title">Galeri</span>
+                  <span class="sb-text-muted small"><%= counts.galleryTotal %> görsel</span>
+                  <span class="sb-text-muted small">Görsel yükle (JPG, PNG, WEBP; magic bytes doğrulamalı) veya sil.</span>
+                </span>
+              </a>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-4">
+              <a href="/admin/sorular" class="sb-card sb-admin-tile h-100 p-4 d-flex align-items-start gap-3 text-decoration-none">
+                <span class="sb-admin-tile__icon sb-admin-tile__icon--blue" aria-hidden="true"><i class="bi bi-chat-left-quote-fill"></i></span>
+                <span class="d-flex flex-column gap-1">
+                  <span class="h5 mb-0 sb-admin-tile__title">Soru-Cevap</span>
+                  <span class="sb-text-muted small"><%= counts.questionTotal %> soru · <%= counts.answerTotal %> cevap</span>
+                  <span class="sb-text-muted small">Topluluk sorularını incele, bağlantısına git veya modere et.</span>
+                </span>
+              </a>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-4">
+              <a href="/admin/cevrimici" class="sb-card sb-admin-tile h-100 p-4 d-flex align-items-start gap-3 text-decoration-none">
+                <span class="sb-admin-tile__icon sb-admin-tile__icon--green" aria-hidden="true"><i class="bi bi-broadcast"></i></span>
+                <span class="d-flex flex-column gap-1">
+                  <span class="h5 mb-0 sb-admin-tile__title">Çevrimiçi</span>
+                  <span class="sb-text-muted small"><%= counts.onlineMembers %> üye · <%= counts.onlineGuests %> misafir</span>
+                  <span class="sb-text-muted small">Son 5 dakikada aktif üyeleri ve misafir oturum sayısını gör.</span>
+                </span>
+              </a>
+            </div>
           </div>
-          <div class="col-12 col-md-6">
-            <a href="/admin/galeri" class="sb-card sb-admin-tile h-100 p-4 d-flex align-items-start gap-3 text-decoration-none">
-              <span class="sb-admin-tile__icon sb-admin-tile__icon--coral" aria-hidden="true"><i class="bi bi-images"></i></span>
-              <span class="d-flex flex-column gap-1">
-                <span class="h5 mb-0 sb-admin-tile__title">Galeriyi Yönet</span>
-                <span class="sb-text-muted small"><%= counts.galleryTotal %> görsel</span>
-                <span class="sb-text-muted small">Görsel yükle (JPG, PNG, WEBP) veya sil.</span>
-              </span>
-            </a>
-          </div>
-        </div>
+        </section>
       </div>
     </main>
   </div>
