@@ -15,17 +15,6 @@
   </div>
 
   <div class="sb-topbar__right">
-    <form action="/ara" method="GET" role="search" class="sb-search-form">
-      <i class="bi bi-search sb-search-form__icon" aria-hidden="true"></i>
-      <input
-        type="search"
-        name="q"
-        class="form-control sb-search-form__input"
-        placeholder="Ara..."
-        aria-label="Site içinde ara"
-      >
-    </form>
-
     <button
       id="themeToggleBtn"
       type="button"
@@ -37,15 +26,6 @@
     </button>
 
     <% if (currentUser) { %>
-      <button
-        type="button"
-        class="sb-icon-btn"
-        aria-label="Bildirimler"
-        title="Bildirimler (yakında)"
-      >
-        <i class="bi bi-bell" aria-hidden="true"></i>
-      </button>
-
       <div class="dropdown">
         <button
           id="sbProfileDropdownBtn"

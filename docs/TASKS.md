@@ -33,7 +33,10 @@
   - `/admin` genel özet: toplam kullanıcı (aktif/pasif), çalışma alanı ve görev sayıları (gizlilik gereği içerik gösterilmez), bugünkü/toplam ziyaretçi, çevrimiçi (üye/misafir), duyuru, SSS, galeri görseli ve soru sayıları; kütüphanesiz ve satır içi `style` kullanmayan son 7 gün SVG yatay ziyaretçi çubukları; 6 yönetim kartı ve tüm admin sayfalarında ortak sekme alt menüsü (`admin/partials/subnav.ejs`).
   - `/admin/kullanicilar`: ad/soyad/e-posta güvenli `LIKE` araması (`?q=`, 100 karakter, joker kaçırmalı), sayfa başı 20 sayfalama, modal onaylı aktif/pasif ve platform rolü (`user ↔ admin`) değiştirme; kendi kendini kilitleme engeli ve transaction kilitli "son aktif admin" koruması (kullanıcı silme yok).
   - `/admin/sorular` (soru moderasyon listesi ve `CASCADE` onay modallı soru silme) ile `/admin/cevrimici` (son 5 dk aktif üyeler, Türkçe göreli zaman + misafir sayısı, IP saklanmaz/gösterilmez) tamamlandı; `SUNUM_NOTLARI.md` Gün 8 soru-cevapları ve "Hoca notları ve projedeki karşılıkları" tablosu eklendi.
-- **Sıradaki iş: Gün 9** (Görev Havuzu, arama, bildirim zili, rozetler, takvim) ve ardından son cila / prova turu.
+- **Gün 9 (1. kısım tamamlandı, 13 Aralık 2026):**
+  - **Görev Havuzu bitti:** `tasks.claimed_at` sütunu, `?alan=<slug>` çalışma alanı filtreli `GET /gorev-havuzu` sayfası, yarış durumuna (race condition) karşı tek atomik `UPDATE` çalıştıran `POST /gorev-havuzu/:id/al` (*"Sıra bende!"*) işlemi, çalışma alanı detay panosundaki *"Havuzda"* görev kartlarında *"Sıra bende!"* butonu, ana sayfa `puzzle-hero` süzülen parçasının `/gorev-havuzu` bağlantısı (`aria-label="Görev Havuzu'na git"`) ve Son Etkinlikler'de `claimed_at` tabanlı *"X havuzdan '...' görevini aldı"* olayı tamamlandı.
+  - **Üst bar sadeleştirme:** `partials/topbar.ejs` içindeki üst bar arama kutusu (`GET /ara`) ve bildirim zili kaldırıldı; arama, bildirim zili ve rozetler kapsam dışı bırakıldı (`DECISIONS.md` V55).
+- **Kalan işler:** Takvim (Gün 9 — 2. kısım), son cila turu, `README.md` ve temiz veritabanıyla sunum provası.
 - **Açık iş (hocaya danışılacak):** "Beni hatırla" için manuel cookie (e-posta hatırlama) eklenmesi hocaya danışılacak.
 
 Her adımda bir **Test** satırı vardır. Test kullanıcıyla birlikte geçmeden adım `[x]` yapılmaz.
@@ -178,10 +181,10 @@ Başlamadan önce `SECURITY.md` §7, §11 ve `DATABASE.md` baştan sona okunur.
 
 > Not: Bu gündeki maddeler resmî 10 hoca kriterine dahil **değildir**; ek özelliktir (V54). Takvim en son yapılır.
 
-- [ ] **9.1** Görev Havuzu (`assigned_to IS NULL` görev oluşturma, havuz listesi, `puzzle-hero` süzülen parça bağlantısı ve yarış durumuna karşı yalnızca `assigned_to IS NULL` iken çalışan "Sıra bende" üstlenme işlemi). **Test:** Üstlenilen görev kullanıcıya geçer; ikinci kez alınamaz.
-- [ ] **9.2** Site içi arama (`GET /ara?q=`: kullanıcının üyesi olduğu çalışma alanları/görevler ve herkese açık duyuru/sorular). **Test:** Üye olunmayan çalışma alanı aramada çıkmaz.
-- [ ] **9.3** Bildirim zili (topbar açılır özet: yaklaşan/geciken görevler ve son hareketler). **Test:** Giriş yapmış kullanıcıda açılır, XSS içermez.
-- [ ] **9.4** Rozetler (4 altıgen rozet hesabı: İlk Görev, 10 Görev, Zor Görev Ustası, Havuz Kahramanı; kazanılmayanlar soluk). **Test:** Koşul sağlandığında rozet aktif görünür.
+- [x] **9.1** Görev Havuzu (`tasks.claimed_at`, `assigned_to IS NULL` görev oluşturma, `?alan=<slug>` filtreli `/gorev-havuzu` listesi, çalışma alanı panosu *"Sıra bende!"* butonu, `puzzle-hero` süzülen parça bağlantısı, Son Etkinlikler `claimed_at` olayı ve yarış durumuna karşı tek atomik `UPDATE` ile *"Sıra bende!"* üstlenme işlemi). **Test:** Üstlenilen görev kullanıcıya geçer; ikinci kez alınamaz (`db:sync` ile doğrulanır).
+- [~] **9.2** ~~Site içi arama (`GET /ara?q=`)~~ — Kapsam dışı bırakıldı (`DECISIONS.md` V55).
+- [~] **9.3** ~~Bildirim zili~~ — Kapsam dışı bırakıldı (`DECISIONS.md` V55).
+- [~] **9.4** ~~Rozetler~~ — Kapsam dışı bırakıldı (`DECISIONS.md` V55).
 - [ ] **9.5** Takvim (en son: `/takvim` ve dashboard ay görünümü + bugünün görevleri). **Test:** Görevler teslim gününde görünür.
 - [ ] **9.6** Gün sonu: seed güncellemesi, kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
 

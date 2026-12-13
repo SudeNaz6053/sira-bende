@@ -1,5 +1,6 @@
 'use strict';
 
+const { Op } = require('sequelize');
 const { validationResult } = require('express-validator');
 const {
   User,
@@ -10,6 +11,7 @@ const {
 const AppError = require('../utils/AppError');
 const { setFlash } = require('../utils/flash');
 const { getSafeRedirectUrl } = require('../utils/safeRedirect');
+const { parsePositiveId } = require('../utils/validation');
 const {
   DIFFICULTY_META,
   getDifficultyMeta,
@@ -312,6 +314,7 @@ async function postCreateTask(req, res) {
     difficulty: formData.difficulty,
     status: 'atandi',
     dueDate: parsedDueDate,
+    claimedAt: null,
     completedAt: null,
   });
 
@@ -394,14 +397,27 @@ async function postUpdateTask(req, res) {
     ? parseDueDateInput(formData.dueDate)
     : null;
 
-  // Mass assignment engeli: status, completedAt, workspaceId, createdBy değiştirilmez.
-  await task.update({
+  // Görev havuza geri bırakılırsa veya farklı bir üyeye atanırsa eski havuz üstlenme kaydı sıfırlanır;
+  // havuza bırakılan devam eden görev tekrar 'atandi' durumuna çekilir.
+  const assigneeChanged =
+    (task.assignedTo === null ? null : Number(task.assignedTo)) !==
+    verifiedAssigneeId;
+  const updatePayload = {
     title: formData.title,
     description: formData.description || null,
     difficulty: formData.difficulty,
     dueDate: parsedDueDate,
     assignedTo: verifiedAssigneeId,
-  });
+  };
+  if (verifiedAssigneeId === null || assigneeChanged) {
+    updatePayload.claimedAt = null;
+  }
+  if (verifiedAssigneeId === null && task.status === 'devam_ediyor') {
+    updatePayload.status = 'atandi';
+  }
+
+  // Mass assignment engeli: completedAt, workspaceId, createdBy değiştirilmez.
+  await task.update(updatePayload);
 
   setFlash(req, 'success', 'Görev bilgileri güncellendi.');
   return res.redirect(`/calisma-alanlari/${workspace.slug}`);
@@ -636,6 +652,241 @@ async function getMyTasks(req, res) {
   });
 }
 
+/**
+ * GET /gorev-havuzu (Gün 9.1)
+ * Giriş yapan kullanıcının üyesi olduğu çalışma alanlarındaki atanmamış (assigned_to IS NULL)
+ * ve tamamlanmamış (status != 'tamamlandi') görevleri ?alan=<slug> filtresiyle listeler.
+ */
+async function getTaskPool(req, res) {
+  const currentUserId = Number(req.session.userId);
+
+  const memberships = await WorkspaceMember.findAll({
+    where: { userId: currentUserId },
+    attributes: ['workspaceId', 'role'],
+    include: [
+      {
+        model: Workspace,
+        as: 'workspace',
+        attributes: ['id', 'name', 'slug', 'category'],
+        required: true,
+      },
+    ],
+  });
+
+  const memberWorkspaces = memberships
+    .map((m) => ({
+      id: Number(m.workspace.id),
+      name: m.workspace.name,
+      slug: m.workspace.slug,
+      categoryMeta: getCategoryMeta(m.workspace.category),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'tr-TR'));
+
+  const memberWorkspaceIds = memberWorkspaces.map((ws) => ws.id);
+
+  // ?alan=<slug> doğrulaması: yalnızca kullanıcının üyesi olduğu çalışma alanları kabul edilir.
+  const rawSlug =
+    req.query && typeof req.query.alan === 'string'
+      ? req.query.alan.trim().toLowerCase()
+      : '';
+  const selectedWorkspace =
+    rawSlug && rawSlug.length <= 120
+      ? memberWorkspaces.find((ws) => ws.slug === rawSlug) || null
+      : null;
+  const activeWorkspaceSlug = selectedWorkspace ? selectedWorkspace.slug : 'tumu';
+
+  const rows =
+    memberWorkspaceIds.length > 0
+      ? await Task.findAll({
+          where: {
+            workspaceId: { [Op.in]: memberWorkspaceIds },
+            assignedTo: null,
+            status: { [Op.ne]: 'tamamlandi' },
+          },
+          include: [
+            {
+              model: Workspace,
+              as: 'workspace',
+              attributes: ['id', 'name', 'slug', 'category'],
+              required: true,
+            },
+          ],
+          order: [['createdAt', 'DESC']],
+        })
+      : [];
+
+  const now = new Date();
+  const mappedTasks = rows
+    .map((task) => {
+      const overdue = isTaskOverdue(task, now);
+      const difficultyMeta = getDifficultyMeta(task.difficulty);
+      const categoryMeta = getCategoryMeta(task.workspace.category);
+
+      return {
+        id: task.id,
+        title: task.title,
+        description: task.description || '',
+        difficultyMeta,
+        dueDate: task.dueDate,
+        dueDateFormatted: formatDateTr(task.dueDate),
+        isOverdue: overdue,
+        workspace: {
+          id: Number(task.workspace.id),
+          name: task.workspace.name,
+          slug: task.workspace.slug,
+          categoryMeta,
+        },
+      };
+    })
+    .sort((a, b) => {
+      // Son tarihi yakın / gecikmiş olanlar üste, tarihi olmayanlar alta
+      const aTime = a.dueDate
+        ? new Date(a.dueDate).getTime()
+        : Number.MAX_SAFE_INTEGER;
+      const bTime = b.dueDate
+        ? new Date(b.dueDate).getTime()
+        : Number.MAX_SAFE_INTEGER;
+      if (aTime !== bTime) {
+        return aTime - bTime;
+      }
+      return b.id - a.id;
+    });
+
+  const countByWorkspaceId = new Map();
+  for (const t of mappedTasks) {
+    countByWorkspaceId.set(
+      t.workspace.id,
+      (countByWorkspaceId.get(t.workspace.id) || 0) + 1
+    );
+  }
+
+  const workspaceChips = [
+    {
+      slug: 'tumu',
+      label: 'Tüm Alanlar',
+      icon: 'bi-grid',
+      count: mappedTasks.length,
+      href: '/gorev-havuzu',
+    },
+    ...memberWorkspaces.map((ws) => ({
+      slug: ws.slug,
+      label: ws.name,
+      icon: ws.categoryMeta.icon,
+      count: countByWorkspaceId.get(ws.id) || 0,
+      href: `/gorev-havuzu?alan=${encodeURIComponent(ws.slug)}`,
+    })),
+  ];
+
+  const filteredTasks = selectedWorkspace
+    ? mappedTasks.filter((t) => t.workspace.id === selectedWorkspace.id)
+    : mappedTasks;
+
+  const currentReturnUrl = selectedWorkspace
+    ? `/gorev-havuzu?alan=${encodeURIComponent(selectedWorkspace.slug)}`
+    : '/gorev-havuzu';
+
+  return res.render('tasks/havuz', {
+    pageTitle: 'Görev Havuzu',
+    tasks: filteredTasks,
+    totalPoolCount: mappedTasks.length,
+    memberWorkspaceCount: memberWorkspaces.length,
+    activeWorkspaceSlug,
+    selectedWorkspace,
+    workspaceChips,
+    currentReturnUrl,
+  });
+}
+
+/**
+ * POST /gorev-havuzu/:id/al (Gün 9.1)
+ * "Sıra bende!" — Havuzdaki (assigned_to IS NULL ve tamamlanmamış) bir görevi
+ * yarış durumuna (race condition) karşı TEK ATOMİK UPDATE ile üstlenir.
+ * - Geçersiz :id veya kullanıcının üye olmadığı çalışma alanının görevi -> 404 (G8).
+ * - Aynı anda başka biri almışsa (etkilenen satır != 1) -> uyarı toast'ı.
+ * - Başarılıysa -> "Sıra sende! Görev artık senin." toast'ı ve çalışma alanı sayfasına yönlendirme.
+ */
+async function postClaimPoolTask(req, res) {
+  const fieldErrors = collectFieldErrors(req);
+  const taskId = parsePositiveId(req.params && req.params.id);
+  if (fieldErrors || !taskId) {
+    throw new AppError('Sayfa bulunamadı.', 404);
+  }
+
+  const currentUserId = Number(req.session.userId);
+
+  const memberships = await WorkspaceMember.findAll({
+    where: { userId: currentUserId },
+    attributes: ['workspaceId'],
+  });
+  const memberWorkspaceIds = memberships.map((m) => Number(m.workspaceId));
+
+  if (memberWorkspaceIds.length === 0) {
+    throw new AppError('Sayfa bulunamadı.', 404);
+  }
+
+  // IDOR ve varlık sızdırmama kontrolü (SECURITY.md §5, G8):
+  // Görev yoksa VEYA kullanıcının üye olmadığı bir çalışma alanına aitse 404 döner.
+  const task = await Task.findOne({
+    where: {
+      id: taskId,
+      workspaceId: { [Op.in]: memberWorkspaceIds },
+    },
+    attributes: ['id', 'workspaceId'],
+    include: [
+      {
+        model: Workspace,
+        as: 'workspace',
+        attributes: ['id', 'slug'],
+        required: true,
+      },
+    ],
+  });
+
+  if (!task || !task.workspace) {
+    throw new AppError('Sayfa bulunamadı.', 404);
+  }
+
+  // Yarış durumuna (race condition) karşı TEK ATOMİK UPDATE:
+  // Mass assignment engeli gereği req.body modele verilmez; tüm alanlar sunucu tarafından belirlenir.
+  const [affectedRows] = await Task.update(
+    {
+      assignedTo: currentUserId,
+      status: 'atandi',
+      claimedAt: new Date(),
+    },
+    {
+      where: {
+        id: taskId,
+        assignedTo: null,
+        status: { [Op.ne]: 'tamamlandi' },
+        workspaceId: { [Op.in]: memberWorkspaceIds },
+      },
+    }
+  );
+
+  const workspaceDetailUrl = `/calisma-alanlari/${task.workspace.slug}`;
+
+  if (affectedRows !== 1) {
+    const requestedReturn =
+      req.body && typeof req.body.returnTo === 'string'
+        ? getSafeRedirectUrl(req.body.returnTo)
+        : '';
+    const fallbackRedirect =
+      requestedReturn &&
+      (requestedReturn === '/gorev-havuzu' ||
+        requestedReturn.startsWith('/gorev-havuzu?alan=') ||
+        requestedReturn === workspaceDetailUrl)
+        ? requestedReturn
+        : '/gorev-havuzu';
+
+    setFlash(req, 'error', 'Bu görevi az önce başka biri aldı.');
+    return res.redirect(fallbackRedirect);
+  }
+
+  setFlash(req, 'success', 'Sıra sende! Görev artık senin.');
+  return res.redirect(workspaceDetailUrl);
+}
+
 module.exports = {
   DIFFICULTY_OPTIONS,
   canMemberManageTask,
@@ -648,4 +899,6 @@ module.exports = {
   postDeleteTask,
   postChangeTaskStatus,
   getMyTasks,
+  getTaskPool,
+  postClaimPoolTask,
 };

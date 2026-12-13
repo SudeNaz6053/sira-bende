@@ -233,10 +233,25 @@
                                   </span>
                                 </div>
 
-                                <!-- Durum ilerletme / geri alma ve Düzenle / Sil butonları -->
-                                <% if (task.canMoveForward || task.canMoveBackward || task.canManageTask) { %>
+                                <!-- Havuzdan üstlenme ("Sıra bende!"), durum ilerletme / geri alma ve Düzenle / Sil butonları -->
+                                <% if (task.canClaimFromPool || task.canMoveForward || task.canMoveBackward || task.canManageTask) { %>
                                   <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mt-2 pt-2 border-top">
                                     <div class="d-flex flex-wrap align-items-center gap-1">
+                                      <% if (task.canClaimFromPool) { %>
+                                        <form
+                                          action="/gorev-havuzu/<%= task.id %>/al"
+                                          method="POST"
+                                          class="m-0"
+                                        >
+                                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                          <input type="hidden" name="returnTo" value="/calisma-alanlari/<%= workspace.slug %>">
+                                          <button type="submit" class="sb-btn-primary btn-sm py-1 px-2">
+                                            <i class="bi bi-hand-index-thumb" aria-hidden="true"></i>
+                                            <span>Sıra bende!</span>
+                                          </button>
+                                        </form>
+                                      <% } %>
+
                                       <% if (task.canMoveBackward) { %>
                                         <form
                                           action="/calisma-alanlari/<%= workspace.slug %>/gorevler/<%= task.id %>/durum"

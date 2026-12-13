@@ -1,6 +1,6 @@
 # DATABASE — Sıra Bende
 
-> **Güncelleme (5 Aralık 2026, V34-V49; 7 Aralık 2026, V50-V54, Gün 3):** Şema 20 tablodan **11 tabloya** indi ve Gün 1'de 11 model ile tablolar oluşturuldu. Gün 3'te `workspaces.category` eklendi, `tasks.completed_at` (ve isteğe bağlı `due_date`) şemada yerini aldı; puan ve seviye hesabı `server/utils/points.js` içinde merkezileştirildi. Kalan ek sütun (`users.avatar`) **"İleride eklenecek"** bölümündedir ve Gün 6'da kullanıcı onayıyla `db:sync` çalıştırılacaktır.
+> **Güncelleme (5 Aralık 2026, V34-V49; 7 Aralık 2026, V50-V54, Gün 3; 13 Aralık 2026, Gün 6 & Gün 9):** Şema 20 tablodan **11 tabloya** indi ve Gün 1'de 11 model ile tablolar oluşturuldu. Gün 3'te `workspaces.category` ile `tasks.completed_at` (ve isteğe bağlı `due_date`), Gün 6'da `users.avatar` ve `gallery_images.description`, Gün 9'da ise Görev Havuzu üstlenme zamanı için `tasks.claimed_at` eklendi; puan ve seviye hesabı `server/utils/points.js` içinde merkezileştirildi.
 
 - MySQL veritabanı adı `sira_bende`, karakter seti `utf8mb4` (collation `utf8mb4_unicode_ci`).
 - **Tablolar migration ile değil, modellerden `sequelize.sync({ alter: true })` ile oluşturulur (V37).** Bu komut sunucu açılışında **çalışmaz**; ayrı komutla çalışır: `npm run db:sync` (`server/scripts/sync.js`).
@@ -31,7 +31,7 @@ id PK · user_id FK→users · workspace_id FK→workspaces · role ENUM(`kurucu
 UNIQUE(user_id, workspace_id). Çalışma alanını oluşturan kişi `kurucu` üye olur (V42). Alan başına tek `kurucu` olur (serviste kontrol edilir).
 
 ### tasks
-id PK · workspace_id FK→workspaces · created_by FK→users N · assigned_to FK→users N · title (2-150) · description TEXT N · difficulty ENUM(`kolay`,`orta`,`zor`,`cok_zor`) · status ENUM(`atandi`,`devam_ediyor`,`tamamlandi`) varsayılan `atandi` · due_date DATETIME N · completed_at DATETIME N · created_at · updated_at
+id PK · workspace_id FK→workspaces · created_by FK→users N · assigned_to FK→users N · title (2-150) · description TEXT N · difficulty ENUM(`kolay`,`orta`,`zor`,`cok_zor`) · status ENUM(`atandi`,`devam_ediyor`,`tamamlandi`) varsayılan `atandi` · due_date DATETIME N · claimed_at DATETIME N · completed_at DATETIME N · created_at · updated_at
 İndeksler: (workspace_id, status), (assigned_to).
 **"Gecikti" bir sütun değildir:** `status != 'tamamlandi'` ve `due_date < şimdi` ise sayfada "Gecikti" etiketi gösterilir (V43).
 
@@ -103,14 +103,10 @@ Zorluk puanları ve seviye kuralı tek bir merkezde (`server/utils/points.js`) t
 Aşağıdaki şema eklemesi ve hesaplama kuralları ilgili günlerde uygulanacaktır:
 
 - **`users.avatar` (Gün 6 — eklendi):** `VARCHAR(255)`, `NULL` olabilir. Profil fotoğrafının **yalnızca dosya adını** tutar (`<uuid>.jpg|png|webp`, dosya `uploads/public/avatars/` altında); boşsa arayüzde `.sb-avatar` ile baş harfler ve üye imza rengi gösterilir.
-- **Görev Havuzu (tablo yok, Gün 9):** `tasks` tablosunda `assigned_to` alanı `NULL` olan görevlerdir. **"Sıra bende"** (havuzdan görevi üstlenme) işlemi yarış durumunu (race condition) engellemek için **yalnızca `assigned_to` hâlâ `NULL` ise** güncellemeli (`WHERE id = :taskId AND assigned_to IS NULL`); böylece aynı anda iki kişi aynı görevi alamaz.
+- **Görev Havuzu ve `tasks.claimed_at` (ayrı tablo yok, Gün 9 — eklendi):** `tasks` tablosunda `assigned_to` alanı `NULL` ve `status != 'tamamlandi'` olan görevler havuzdadır. Bir üye **"Sıra bende!"** butonuyla görevi üstlendiğinde yarış durumunu (race condition) engellemek için **tek atomik `UPDATE`** çalıştırılır (`SET assigned_to = :userId, status = 'atandi', claimed_at = NOW() WHERE id = :taskId AND assigned_to IS NULL AND status != 'tamamlandi' AND workspace_id IN (...)`); böylece aynı anda iki kişi aynı görevi alamaz. Görev tekrar havuza bırakılırsa `claimed_at = NULL` yapılır.
 - **Üye imza rengi (tabloda tutulmaz):** 8 renklik sabit paletten (`#ff7a59`, `#2ec4b6`, `#8b7cf6`, `#ffb547`, `#5b8def`, `#4cc38a`, `#f06aa6`, `#9bd14b`) `user.id`'ye göre deterministik olarak seçilir.
-- **Rozetler (tabloda tutulmaz, hesaplanır — Gün 9):**
-  - *İlk Görev:* En az 1 tamamlanan görev.
-  - *10 Görev:* En az 10 tamamlanan görev.
-  - *Zor Görev Ustası:* En az 3 adet `zor` veya `cok_zor` zorlukta tamamlanan görev.
-  - *Havuz Kahramanı:* Görev Havuzu'ndan en az 3 görev alma.
-- **Son Etkinlikler (ayrı tabloda tutulmaz — Gün 4):** Görevlerin `created_at` (yeni görev eklendi) ve `completed_at` (görev tamamlandı) alanlarından türetilir.
+- **Rozetler:** Kapsam dışı bırakıldı (`DECISIONS.md` V55).
+- **Son Etkinlikler (ayrı tabloda tutulmaz — Gün 4 & Gün 9):** Görevlerin `created_at` (yeni görev eklendi), `claimed_at` (havuzdan görev alındı) ve `completed_at` (görev tamamlandı) alanlarından türetilir.
 
 ## Seed (demo verisi) — her gün genişler (V47)
 
@@ -150,6 +146,7 @@ erDiagram
         enum difficulty
         enum status
         datetime due_date
+        datetime claimed_at
         datetime completed_at }
     ANNOUNCEMENTS { int id PK
         int user_id FK

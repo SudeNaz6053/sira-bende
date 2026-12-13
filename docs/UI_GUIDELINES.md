@@ -68,7 +68,7 @@
 
 ## Ortak bileşenler (Çerçeve)
 - **Yan menü (`sidebar.ejs`):** Sol sabit menü; üstte logo (yapboz parçası içinde tik) ve "Sıra Bende". Giriş yapmış kullanıcıda: Ana Sayfa, Çalışma Alanlarım, Görevlerim, Görev Havuzu, Takvim, Galeri, Duyurular, Soru-Cevap, SSS, Profilim, Ayarlar (+ admin ise Admin Paneli) ve altta "Bugün X görevin var" kartı (`bi-rocket-takeoff` + "Görevlerime git"). Ziyaretçide: Ana Sayfa, Duyurular, Galeri, Soru-Cevap, SSS, Giriş Yap, Kayıt Ol. Aktif sayfa vurgulanır.
-- **Üst çubuk (`topbar.ejs`):** Arama formu (`GET /ara`, `name="q"`), bildirim zili (`aria-label`'lı), tema değiştirme butonu, giriş varsa profil yuvarlağı (baş harfler/avatar) ve çıkış (POST formu); ziyaretçide zil ve profil yerine Giriş Yap butonu.
+- **Üst çubuk (`topbar.ejs`):** Dar ekranda solda yan menü açma butonu ve marka başlığı; sağda tema değiştirme butonu (güneş/ay), giriş varsa profil yuvarlağı (baş harfler/avatar) ve hesap açılır menüsü (Profilim, Ayarlar, admin ise Admin Paneli, CSRF korumalı POST Çıkış Yap); ziyaretçide profil menüsü yerine Giriş Yap butonu. (Üst çubuk arama kutusu ve bildirim zili kapsam dışı bırakılmıştır — `DECISIONS.md` V55.)
 - **Footer (`footer.ejs` — giriş/kayıt dahil BÜTÜN sayfalarda):** Her sayfanın en altında ince, cam görünümlü çubuk: *"Bugün X · Toplam Y ziyaretçi · Şu an çevrimiçi: Z · Site Haritası (`/site-haritasi`) · © 2026 Sıra Bende"* (üye/misafir detayı ve XML erişimi korunur). Ziyaretçi sayacı, çevrimiçi sayısı ve Site Haritası hocanın kriterleri olduğu için **her sayfada** görünür.
 - **Toast (`toast.ejs`):** İşlem sonrası mesaj session'da geçici (flash) saklanır, bir sonraki sayfada Bootstrap toast olarak gösterilir. Başarılı → yeşil, hata → kırmızı. Her bildirim toast ile verilir.
 - **Boş liste mesajı (`.sb-empty`):** Her liste boşsa `.sb-empty` ile açıklama ve varsa yönlendiren buton gösterilir ("Henüz görev yok — İlk görevi oluştur"; "Henüz soru yok — İlk soruyu sen sor").
@@ -80,13 +80,13 @@
 
 ### 1. Dashboard yerleşimi (giriş yapmış kullanıcı için `/` — Gün 4'te doldurulacak)
 - **Sol:** Sabit yan menü; en altında *"Bugün X görevin var"* kartı (`bi-rocket-takeoff` ikonu + *"Görevlerime git"* butonu).
-- **Üst sağ:** Arama kutusu, bildirim zili, tema butonu ve profil yuvarlağı.
+- **Üst sağ:** Tema değiştirme butonu ve profil yuvarlağı (hesap açılır menüsü).
 - **Orta üst sol:** *"Merhaba [ad]!"* + *"Bugün harika işler başarabilirsin."* + `Caveat` fontuyla *"Planla. Paylaş. Başar!"*; hemen altında **Toplam Puan** kartı (toplam puan, *"bu hafta +X"*, ilerleme çubuğu, sağda seviye halkası).
-- **Orta üst sağ:** Büyük yapboz (`puzzle-hero`: 3x3 SVG yapboz; üzerinde ikon/yazı/resim/laptop/kupa yoktur, yalnızca vurgu renklerinde parlayan parçalar ve üst ortada yerinden çıkıp yavaşça süzülen parça bulunur).
-- **Orta — "Çalışma Alanların":** 3 çalışma alanı kartı + kesik çizgili *"Yeni Çalışma Alanı Oluştur"* kartı. Her kartın üstü kategori renklerinde yapboz kapağıdır (üye sayısına göre en fazla 8 parçaya bölünür; her üyenin parçası kendi tamamlama oranına göre kendi imza rengiyle dolar) ve üzerinde beyaz yuvarlak içinde kategori ikonu bulunur; altında alan adı, *"X üye • Y görev"*, parçalı ilerleme çubuğu + yüzde ve üye baş harf yuvarlakları yer alır.
-- **Alt sol:** Takvim kartı (ay görünümü + bugünün görevleri).
-- **Alt orta:** Son Etkinlikler kartı (`tasks` tablosundaki `created_at` ve `completed_at`'ten üretilir).
-- **Sağ sütun:** *"Unutma!"* yapışkan not kartı (teslim tarihi en yakın görev), **Başarıların** kartı (4 altıgen rozet: İlk Görev, 10 Görev, Zor Görev Ustası, Havuz Kahramanı; kazanılmayanlar soluk), maskot (`public/img/maskot.png` varsa, konuşma balonu *"Harika gidiyorsun!"*) ve motivasyon sözü kartı (mor-gece gradyanı + CSS/SVG basit dağ silüeti).
+- **Orta üst sağ:** Büyük yapboz (`puzzle-hero`: 3x3 SVG yapboz; üzerinde ikon/yazı/resim/laptop/kupa yoktur, yalnızca vurgu renklerinde parlayan parçalar ve üst ortada yerinden çıkıp yavaşça süzülen, `/gorev-havuzu` sayfasına bağlantı veren (`aria-label="Görev Havuzu'na git"`) parça bulunur).
+- **Orta — "Çalışma Alanların":** 3 çalışma alanı kartı + kesik çizgili *"Yeni Çalışma Alanı Oluştur"* kartı. Her kartın üstü kategori renklerinde yapboz kapağıdır (üye sayısına göre en fazla 8 parçaya bölünür; her üyenin parçası kendi tamamlama oranına göre kategori renk çiftiyle dolar) ve üzerinde beyaz yuvarlak içinde kategori ikonu bulunur; altında alan adı, *"X üye • Y görev"*, parçalı ilerleme çubuğu + yüzde ve üye baş harf yuvarlakları yer alır.
+- **Alt sol:** Takvim kartı (ay görünümü + bugünün görevleri — takvim adımında eklenir).
+- **Alt orta:** Son Etkinlikler kartı (`tasks` tablosundaki `created_at`, `claimed_at` ve `completed_at`'ten üretilir).
+- **Sağ sütun:** *"Unutma!"* yapışkan not kartı (teslim tarihi en yakın görev), maskot (`public/img/maskot.png` varsa, konuşma balonu *"Harika gidiyorsun!"*) ve motivasyon sözü kartı (mor-gece gradyanı + CSS/SVG basit dağ silüeti). *(Rozetler kapsam dışı bırakılmıştır — `DECISIONS.md` V55.)*
 - **EN ALT — "Topluluk" satırı (HOCA KRİTERİ, zorunlu):** 3 kart yan yana:
   1. **Son Duyurular:** Son 3 duyuru başlığı (`/duyurular/:slug` linkleri).
   2. **Galeriden:** Son 4 küçük resim (`/galeri` linki).

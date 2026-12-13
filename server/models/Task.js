@@ -66,6 +66,13 @@ const Task = sequelize.define(
         isDate: { msg: 'Geçerli bir son tarih giriniz.' },
       },
     },
+    claimedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      validate: {
+        isDate: { msg: 'Geçerli bir üstlenme tarihi giriniz.' },
+      },
+    },
     completedAt: {
       type: DataTypes.DATE,
       allowNull: true,

@@ -1,0 +1,140 @@
+<%- include('../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../partials/topbar') %>
+    <%- include('../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h1 class="h2 mb-1">Görev Havuzu</h1>
+            <p class="sb-text-muted mb-0">
+              Üyesi olduğun çalışma alanlarında henüz kimseye atanmamış görevler. Gönüllü olmak için <strong>"Sıra bende!"</strong> butonuna tıkla.
+            </p>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <a href="/gorevlerim" class="sb-btn-ghost">
+              <i class="bi bi-check2-square" aria-hidden="true"></i>
+              <span>Görevlerim</span>
+            </a>
+            <a href="/calisma-alanlari" class="sb-btn-ghost">
+              <i class="bi bi-grid" aria-hidden="true"></i>
+              <span>Çalışma Alanlarım</span>
+            </a>
+          </div>
+        </div>
+
+        <% if (memberWorkspaceCount > 0) { %>
+          <!-- Çalışma Alanı Filtre Çipleri (?alan=<slug>, yalnızca üyesi olunan alanlar) -->
+          <nav class="d-flex flex-wrap align-items-center gap-2 mb-4" aria-label="Çalışma alanı filtreleri">
+            <% workspaceChips.forEach(function(chip) { %>
+              <% const isChipActive = activeWorkspaceSlug === chip.slug; %>
+              <a
+                href="<%= chip.href %>"
+                class="sb-filter-chip <%= isChipActive ? 'sb-filter-chip--active' : '' %>"
+                <%= isChipActive ? 'aria-current="page"' : '' %>
+              >
+                <i class="bi <%= chip.icon %>" aria-hidden="true"></i>
+                <span><%= chip.label %></span>
+                <span class="sb-filter-chip__count"><%= chip.count %></span>
+              </a>
+            <% }); %>
+          </nav>
+        <% } %>
+
+        <% if (!tasks || tasks.length === 0) { %>
+          <div class="sb-empty">
+            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+            <p class="sb-empty__text">Havuz boş, herkes işini almış!</p>
+            <% if (selectedWorkspace && totalPoolCount > 0) { %>
+              <a href="/gorev-havuzu" class="sb-btn-ghost mt-1">
+                <span>Tüm Alanlardaki Havuzu Göster</span>
+              </a>
+            <% } else if (memberWorkspaceCount === 0) { %>
+              <a href="/calisma-alanlari/yeni" class="sb-btn-primary mt-1">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                <span>İlk Çalışma Alanını Oluştur</span>
+              </a>
+            <% } else { %>
+              <a href="/calisma-alanlari" class="sb-btn-ghost mt-1">
+                <i class="bi bi-grid" aria-hidden="true"></i>
+                <span>Çalışma Alanlarıma Git</span>
+              </a>
+            <% } %>
+          </div>
+        <% } else { %>
+          <div class="row g-3">
+            <% tasks.forEach(function(task) { %>
+              <div class="col-12 col-md-6 col-xl-4">
+                <article class="sb-card sb-task-card h-100 <%= task.isOverdue ? 'sb-task-card--overdue' : '' %>">
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <a
+                      href="/calisma-alanlari/<%= task.workspace.slug %>"
+                      class="sb-task-card__ws-link"
+                    >
+                      <i class="bi <%= task.workspace.categoryMeta.icon %>" aria-hidden="true"></i>
+                      <span><%= task.workspace.name %></span>
+                    </a>
+
+                    <span class="sb-chip">
+                      <i class="bi bi-puzzle" aria-hidden="true"></i>
+                      <span>Havuzda</span>
+                    </span>
+                  </div>
+
+                  <div class="d-flex flex-wrap align-items-center gap-1 mb-2">
+                    <span class="sb-chip <%= task.difficultyMeta.chipClass %>">
+                      <%= task.difficultyMeta.label %> · +<%= task.difficultyMeta.points %> puan
+                    </span>
+                    <% if (task.isOverdue) { %>
+                      <span class="sb-chip sb-chip--coral">
+                        <i class="bi bi-alarm" aria-hidden="true"></i>
+                        <span>Gecikti</span>
+                      </span>
+                    <% } %>
+                  </div>
+
+                  <h2 class="h6 fw-bold mb-1"><%= task.title %></h2>
+
+                  <% if (task.description) { %>
+                    <p class="sb-task-card__desc sb-pre-line mb-3"><%= task.description %></p>
+                  <% } %>
+
+                  <div class="mt-auto pt-2 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <span class="small sb-text-muted">
+                      <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
+                      <% if (task.dueDateFormatted) { %>
+                        Son: <strong><%= task.dueDateFormatted %></strong>
+                      <% } else { %>
+                        Son tarih yok
+                      <% } %>
+                    </span>
+
+                    <form
+                      action="/gorev-havuzu/<%= task.id %>/al"
+                      method="POST"
+                      class="m-0"
+                    >
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <input type="hidden" name="returnTo" value="<%= currentReturnUrl %>">
+                      <button type="submit" class="sb-btn-primary btn-sm py-1 px-3">
+                        <i class="bi bi-hand-index-thumb" aria-hidden="true"></i>
+                        <span>Sıra bende!</span>
+                      </button>
+                    </form>
+                  </div>
+                </article>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

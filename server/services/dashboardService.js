@@ -315,6 +315,34 @@ async function getUserDashboardData(userId) {
         })
       : Promise.resolve([]);
 
+  const recentClaimedTasksPromise =
+    totalWorkspaceCount > 0
+      ? Task.findAll({
+          where: {
+            workspaceId: memberWorkspaceIds,
+            assignedTo: { [Op.ne]: null },
+            claimedAt: { [Op.ne]: null },
+          },
+          attributes: ['id', 'title', 'claimedAt', 'workspaceId', 'assignedTo'],
+          include: [
+            {
+              model: User,
+              as: 'assignee',
+              attributes: ['id', 'firstName', 'lastName', 'avatar'],
+              required: false,
+            },
+            {
+              model: Workspace,
+              as: 'workspace',
+              attributes: ['id', 'name', 'slug'],
+              required: true,
+            },
+          ],
+          order: [['claimedAt', 'DESC']],
+          limit: 8,
+        })
+      : Promise.resolve([]);
+
   const recentCompletedTasksPromise =
     totalWorkspaceCount > 0
       ? Task.findAll({
@@ -348,6 +376,7 @@ async function getUserDashboardData(userId) {
     myCompletedTasks,
     myUpcomingCandidates,
     recentCreatedTasks,
+    recentClaimedTasks,
     recentCompletedTasks,
     community,
   ] = await Promise.all([
@@ -355,6 +384,7 @@ async function getUserDashboardData(userId) {
     myCompletedTasksPromise,
     myUpcomingCandidatesPromise,
     recentCreatedTasksPromise,
+    recentClaimedTasksPromise,
     recentCompletedTasksPromise,
     getCommunityHighlights(),
   ]);
@@ -418,7 +448,7 @@ async function getUserDashboardData(userId) {
     };
   }
 
-  // 3) Son Etkinlikler (created_at ve completed_at olaylarını birleştirip en yeni 5 olayı seç)
+  // 3) Son Etkinlikler (created_at, claimed_at ve completed_at olaylarını birleştirip en yeni 5 olayı seç)
   const rawEvents = [];
 
   for (const t of recentCreatedTasks) {
@@ -429,6 +459,7 @@ async function getUserDashboardData(userId) {
     const fullName = actor ? formatUserFullName(actor) : 'Bir üye';
     rawEvents.push({
       type: 'created',
+      isSelf,
       timestamp: new Date(t.createdAt),
       actorShortName: isSelf ? 'Sen' : formatUserShortName(actor),
       actionText: isSelf ? 'yeni bir görev ekledin' : 'yeni bir görev ekledi',
@@ -439,6 +470,28 @@ async function getUserDashboardData(userId) {
       workspaceName: t.workspace.name,
       workspaceSlug: t.workspace.slug,
       relativeTime: formatRelativeTimeTr(t.createdAt, now),
+    });
+  }
+
+  for (const t of recentClaimedTasks) {
+    if (!t.claimedAt) continue;
+    const actor = t.assignee || null;
+    const actorId = actor ? Number(actor.id) : null;
+    const isSelf = actorId === numericUserId;
+    const fullName = actor ? formatUserFullName(actor) : 'Bir üye';
+    rawEvents.push({
+      type: 'claimed',
+      isSelf,
+      timestamp: new Date(t.claimedAt),
+      actorShortName: isSelf ? 'Sen' : formatUserShortName(actor),
+      actionText: isSelf ? 'havuzdan görev aldın' : 'havuzdan görev aldı',
+      initials: actor ? buildInitials(fullName) : 'SB',
+      colorIndex: actorId ? pickMemberColorIndex(actorId) : 2,
+      avatarUrl: actor ? buildPublicUrl('avatar', actor.avatar) : '',
+      taskTitle: t.title,
+      workspaceName: t.workspace.name,
+      workspaceSlug: t.workspace.slug,
+      relativeTime: formatRelativeTimeTr(t.claimedAt, now),
     });
   }
 

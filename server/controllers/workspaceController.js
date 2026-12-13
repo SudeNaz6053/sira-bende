@@ -488,6 +488,9 @@ async function getWorkspaceDetail(req, res) {
       task,
       currentUserId
     );
+    const canClaimFromPool =
+      (task.assignedTo === null || typeof task.assignedTo === 'undefined') &&
+      task.status !== 'tamamlandi';
 
     let assigneeInfo = null;
     if (task.assignee) {
@@ -513,6 +516,7 @@ async function getWorkspaceDetail(req, res) {
       completedAtFormatted: formatDateTr(task.completedAt),
       isOverdue: overdue,
       assignee: assigneeInfo,
+      canClaimFromPool,
       canMoveForward,
       canMoveBackward,
       forwardLabel: task.status === 'atandi' ? 'Başla' : 'Tamamla',
@@ -852,7 +856,7 @@ async function postRemoveMember(req, res) {
 
   await sequelize.transaction(async (transaction) => {
     await Task.update(
-      { assignedTo: null },
+      { assignedTo: null, status: 'atandi', claimedAt: null },
       {
         where: {
           workspaceId: workspace.id,
@@ -895,7 +899,7 @@ async function postLeaveWorkspace(req, res) {
 
   await sequelize.transaction(async (transaction) => {
     await Task.update(
-      { assignedTo: null },
+      { assignedTo: null, status: 'atandi', claimedAt: null },
       {
         where: {
           workspaceId: workspace.id,

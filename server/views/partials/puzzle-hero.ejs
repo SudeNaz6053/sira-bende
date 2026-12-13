@@ -115,13 +115,12 @@
 
   const floatingPath = piecePath(0, 1);
 %>
-<div class="sb-puzzle-hero" aria-hidden="true">
+<div class="sb-puzzle-hero">
   <svg
     class="sb-puzzle-hero__svg"
     viewBox="0 0 360 356"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    focusable="false"
   >
     <defs>
       <linearGradient id="sbGradCoral" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -174,7 +173,7 @@
     </defs>
 
     <!-- Yumuşak arka ortam ışıması -->
-    <circle class="sb-puzzle-hero__ambient" cx="180" cy="195" r="158" fill="url(#sbAmbientGlow)" />
+    <circle class="sb-puzzle-hero__ambient" cx="180" cy="195" r="158" fill="url(#sbAmbientGlow)" aria-hidden="true" />
 
     <!-- Cam görünümlü 3x3 yapboz tablası çerçevesi -->
     <rect
@@ -187,6 +186,7 @@
       fill="rgba(255, 255, 255, 0.05)"
       stroke="rgba(255, 255, 255, 0.16)"
       stroke-width="1.5"
+      aria-hidden="true"
     />
 
     <!-- Üst ortadaki çıkmış parçanın geride bıraktığı hafif ışıklı boş yuva -->
@@ -196,10 +196,11 @@
       stroke="rgba(255, 181, 71, 0.35)"
       stroke-width="1.5"
       stroke-dasharray="5 4"
+      aria-hidden="true"
     />
 
     <!-- Yerleşik 8 yapboz parçası -->
-    <g class="sb-puzzle-hero__group" filter="url(#sbOuterGlow)">
+    <g class="sb-puzzle-hero__group" filter="url(#sbOuterGlow)" aria-hidden="true">
       <% fixedPieces.forEach(function(p) { %>
         <path
           class="sb-puzzle-piece <%= p.delayClass %>"
@@ -211,16 +212,24 @@
       <% }); %>
     </g>
 
-    <!-- Üst ortadan çıkmış, boşluğun üstünde yavaşça süzülen parça (ileride Görev Havuzu bağlantısı olacak) -->
-    <g class="sb-puzzle-float" filter="url(#sbFloatGlow)">
-      <g transform="translate(0 -46)">
-        <path
-          d="<%= floatingPath %>"
-          fill="url(#sbGradFloating)"
-          stroke="rgba(255, 255, 255, 0.68)"
-          stroke-width="1.8"
-        />
+    <!-- Üst ortadan çıkmış, boşluğun üstünde yavaşça süzülen parça -> Görev Havuzu bağlantısı -->
+    <a
+      href="/gorev-havuzu"
+      class="sb-puzzle-float-link"
+      aria-label="Görev Havuzu'na git"
+    >
+      <title>Görev Havuzu'na git</title>
+      <g class="sb-puzzle-float" filter="url(#sbFloatGlow)">
+        <g transform="translate(0 -46)">
+          <path
+            class="sb-puzzle-float__path"
+            d="<%= floatingPath %>"
+            fill="url(#sbGradFloating)"
+            stroke="rgba(255, 255, 255, 0.68)"
+            stroke-width="1.8"
+          />
+        </g>
       </g>
-    </g>
+    </a>
   </svg>
 </div>

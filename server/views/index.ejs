@@ -240,12 +240,21 @@
                           <div class="sb-activity-item__body">
                             <div class="sb-activity-item__headline">
                               <strong><%= act.actorShortName %></strong>
-                              <span><%= act.actionText %></span>
+                              <% if (act.type === 'claimed') { %>
+                                <span>havuzdan "<%= act.taskTitle %>" görevini <%= act.isSelf ? 'aldın' : 'aldı' %></span>
+                              <% } else { %>
+                                <span><%= act.actionText %></span>
+                              <% } %>
                             </div>
                             <div class="sb-activity-item__sub">
-                              <span class="sb-activity-item__dot <%= act.type === 'completed' ? 'sb-activity-item__dot--done' : 'sb-activity-item__dot--new' %>" aria-hidden="true"></span>
-                              <span class="sb-activity-item__task">"<%= act.taskTitle %>"</span>
-                              <span class="sb-text-muted" aria-hidden="true">·</span>
+                              <span
+                                class="sb-activity-item__dot <%= act.type === 'completed' ? 'sb-activity-item__dot--done' : (act.type === 'claimed' ? 'sb-activity-item__dot--claimed' : 'sb-activity-item__dot--new') %>"
+                                aria-hidden="true"
+                              ></span>
+                              <% if (act.type !== 'claimed') { %>
+                                <span class="sb-activity-item__task">"<%= act.taskTitle %>"</span>
+                                <span class="sb-text-muted" aria-hidden="true">·</span>
+                              <% } %>
                               <a href="/calisma-alanlari/<%= act.workspaceSlug %>" class="sb-activity-item__ws">
                                 <%= act.workspaceName %>
                               </a>
@@ -256,6 +265,8 @@
                             <span class="sb-activity-item__time"><%= act.relativeTime %></span>
                             <% if (act.type === 'completed') { %>
                               <i class="bi bi-check-circle-fill sb-activity-item__icon sb-activity-item__icon--done" aria-hidden="true"></i>
+                            <% } else if (act.type === 'claimed') { %>
+                              <i class="bi bi-puzzle-fill sb-activity-item__icon sb-activity-item__icon--claimed" aria-hidden="true"></i>
                             <% } else { %>
                               <i class="bi bi-plus-circle sb-activity-item__icon sb-activity-item__icon--new" aria-hidden="true"></i>
                             <% } %>
