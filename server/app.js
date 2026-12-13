@@ -13,7 +13,7 @@ const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const session = require('express-session');
 
-const { csrfProtection } = require('./middleware/csrf');
+const { csrfUnlessMultipart } = require('./middleware/csrf');
 const localsMiddleware = require('./middleware/locals');
 const { visitorTracker } = require('./middleware/visitorTracker');
 const { isAuth, isAdmin, SESSION_COOKIE_NAME } = require('./middleware/auth');
@@ -59,6 +59,7 @@ process.on('uncaughtException', (err) => {
 const UPLOAD_DIRS = [
   'public/announcements',
   'public/gallery',
+  'public/avatars',
 ];
 for (const dir of UPLOAD_DIRS) {
   fs.mkdirSync(path.resolve(__dirname, '..', 'uploads', dir), { recursive: true });
@@ -131,8 +132,10 @@ app.use(
   })
 );
 
-// Session tabanlı CSRF koruması (cookie: false)
-app.use(csrfProtection);
+// Session tabanlı CSRF koruması (cookie: false).
+// Dosya yükleme (multipart) rotalarında token gövdede olduğu için genel csurf yalnızca o iki POST adresini atlar;
+// o rotalar kendi zincirinde multer'dan SONRA csurf çalıştırır (middleware/upload.js -> handleUpload).
+app.use(csrfUnlessMultipart);
 
 // Ortak şablon değişkenleri (res.locals.currentUser, csrfToken, flash, sidebarTasks)
 app.use(localsMiddleware);

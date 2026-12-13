@@ -22,6 +22,13 @@ const GalleryImage = sequelize.define(
         len: { args: [0, 100], msg: 'Görsel başlığı en fazla 100 karakter olabilir.' },
       },
     },
+    description: {
+      type: DataTypes.STRING(300),
+      allowNull: true,
+      validate: {
+        len: { args: [0, 300], msg: 'Görsel açıklaması en fazla 300 karakter olabilir.' },
+      },
+    },
     imagePath: {
       type: DataTypes.STRING(255),
       allowNull: false,

@@ -136,7 +136,25 @@ const answerLimiter = rateLimit({
   },
 });
 
+/**
+ * Dosya yükleme rotaları için kötüye kullanım koruması (Gün 6).
+ * Giriş yapmış kullanıcı başına değil IP başına 15 dakikada en fazla 30 yükleme isteği; aşılırsa 429.
+ * multer'dan ÖNCE çalışır, böylece sınır aşılınca dosya belleğe hiç alınmaz.
+ */
+const uploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 dakika
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res, next) => {
+    return next(
+      new AppError('Çok fazla dosya yükleme denemesi yaptın, 15 dakika sonra tekrar dene.', 429)
+    );
+  },
+});
+
 module.exports = {
+  uploadLimiter,
   loginLimiter,
   registerLimiter,
   questionLimiter,

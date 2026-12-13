@@ -1,0 +1,196 @@
+<%- include('../../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../../partials/topbar') %>
+    <%- include('../../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="mb-3">
+          <a href="/admin" class="sb-back-link">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span>Admin Paneli</span>
+          </a>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h1 class="h2 mb-1">Galeriyi Yönet</h1>
+            <p class="sb-text-muted mb-0">JPG, PNG veya WEBP; en fazla 3 MB. Yüklenen görsel herkese açık /galeri sayfasında görünür.</p>
+          </div>
+          <a href="/galeri" class="sb-btn-ghost">
+            <i class="bi bi-eye" aria-hidden="true"></i>
+            <span>Galeriyi Gör</span>
+          </a>
+        </div>
+
+        <!-- Yükleme formu -->
+        <section class="sb-card p-4 mb-4" aria-labelledby="galleryUploadHeading">
+          <h2 id="galleryUploadHeading" class="h5 mb-3">
+            <i class="bi bi-cloud-arrow-up me-2" aria-hidden="true"></i>Yeni Görsel Yükle
+          </h2>
+
+          <% if (errors && errors.general) { %>
+            <div class="sb-alert-error mb-3" role="alert">
+              <i class="bi bi-exclamation-circle-fill me-2" aria-hidden="true"></i>
+              <span><%= errors.general %></span>
+            </div>
+          <% } %>
+
+          <%# _csrf ilk alan olmalı: dosya çok büyükse multer yüklemeyi yarıda keser ve sonraki alanlar okunmaz %>
+          <form action="/admin/galeri" method="POST" enctype="multipart/form-data" novalidate>
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <div class="mb-3 sb-field">
+              <label for="galleryImage" class="form-label sb-form-label">Görsel</label>
+              <input
+                type="file"
+                id="galleryImage"
+                name="image"
+                class="form-control <%= (errors && errors.image) ? 'is-invalid' : '' %>"
+                accept="image/jpeg,image/png,image/webp"
+                aria-describedby="galleryImageHelp"
+                required
+              >
+              <div id="galleryImageHelp" class="sb-form-help">JPG, PNG veya WEBP; en fazla 3 MB.</div>
+              <% if (errors && errors.image) { %>
+                <div class="sb-field-error"><%= errors.image %></div>
+              <% } %>
+            </div>
+
+            <div class="mb-3 sb-field">
+              <label for="galleryTitle" class="form-label sb-form-label">Başlık</label>
+              <input
+                type="text"
+                id="galleryTitle"
+                name="title"
+                class="form-control <%= (errors && errors.title) ? 'is-invalid' : '' %>"
+                value="<%= formData.title %>"
+                aria-describedby="galleryTitleHelp"
+                required
+                minlength="2"
+                maxlength="100"
+              >
+              <div id="galleryTitleHelp" class="sb-form-help">2–100 karakter. Görselin alt metni olarak da kullanılır.</div>
+              <% if (errors && errors.title) { %>
+                <div class="sb-field-error"><%= errors.title %></div>
+              <% } %>
+            </div>
+
+            <div class="mb-3 sb-field">
+              <label for="galleryDescription" class="form-label sb-form-label">Açıklama (opsiyonel)</label>
+              <textarea
+                id="galleryDescription"
+                name="description"
+                rows="3"
+                class="form-control <%= (errors && errors.description) ? 'is-invalid' : '' %>"
+                aria-describedby="galleryDescriptionHelp"
+                maxlength="300"
+              ><%= formData.description %></textarea>
+              <div id="galleryDescriptionHelp" class="sb-form-help">En fazla 300 karakter, düz metin.</div>
+              <% if (errors && errors.description) { %>
+                <div class="sb-field-error"><%= errors.description %></div>
+              <% } %>
+            </div>
+
+            <div class="d-flex justify-content-end">
+              <button type="submit" class="sb-btn-primary">
+                <i class="bi bi-upload" aria-hidden="true"></i>
+                <span>Yükle</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Liste -->
+        <% if (!images || images.length === 0) { %>
+          <div class="sb-empty">
+            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+            <p class="sb-empty__text">Galeride henüz görsel yok. Yukarıdaki formdan ilk görseli yükleyebilirsin.</p>
+          </div>
+        <% } else { %>
+          <section class="sb-card p-3 p-sm-4" aria-label="Galeri görselleri">
+            <div class="table-responsive">
+              <table class="table sb-table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col">Görsel</th>
+                    <th scope="col">Başlık</th>
+                    <th scope="col">Tarih</th>
+                    <th scope="col" class="text-end">İşlemler</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% images.forEach(function(img) { %>
+                    <tr>
+                      <td>
+                        <img src="<%= img.url %>" alt="<%= img.title %>" class="sb-gallery-admin-thumb" loading="lazy">
+                      </td>
+                      <td class="sb-table__title"><%= img.title %></td>
+                      <td><%= img.dateFormatted %></td>
+                      <td>
+                        <div class="d-flex justify-content-end">
+                          <button
+                            type="button"
+                            class="sb-btn-danger btn-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteGalleryModal-<%= img.id %>"
+                            aria-label="<%= img.title %> görselini sil"
+                          >
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                            <span>Sil</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <% images.forEach(function(img) { %>
+            <div
+              class="modal fade"
+              id="deleteGalleryModal-<%= img.id %>"
+              tabindex="-1"
+              aria-labelledby="deleteGalleryModalLabel-<%= img.id %>"
+              aria-hidden="true"
+            >
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content sb-modal">
+                  <div class="modal-header sb-modal__header">
+                    <h2 class="modal-title h5 mb-0" id="deleteGalleryModalLabel-<%= img.id %>">
+                      <i class="bi bi-trash3-fill text-warning me-2" aria-hidden="true"></i>
+                      <span>Görseli Sil</span>
+                    </h2>
+                    <button type="button" class="btn-close sb-toast__close" data-bs-dismiss="modal" aria-label="Pencereyi kapat"></button>
+                  </div>
+                  <div class="modal-body">
+                    <p class="mb-2"><strong><%= img.title %></strong> görselini kalıcı olarak silmek istediğine emin misin?</p>
+                    <p class="sb-text-muted small mb-0">Dosya sunucudan da silinir. Bu işlem geri alınamaz.</p>
+                  </div>
+                  <div class="modal-footer sb-modal__footer">
+                    <button type="button" class="sb-btn-ghost" data-bs-dismiss="modal">Vazgeç</button>
+                    <form action="/admin/galeri/<%= img.id %>/sil" method="POST" class="m-0">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="sb-btn-danger">
+                        <i class="bi bi-trash3" aria-hidden="true"></i>
+                        <span>Evet, Sil</span>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }); %>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

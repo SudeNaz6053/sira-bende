@@ -1,0 +1,107 @@
+<%- include('../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../partials/topbar') %>
+    <%- include('../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <span class="sb-chip sb-chip--purple mb-2">
+              <i class="bi bi-images" aria-hidden="true"></i>
+              <span><%= total %> görsel</span>
+            </span>
+            <h1 class="h2 mb-1">Galeri</h1>
+            <p class="sb-text-muted mb-0">Bir görsele tıklayarak tam ekran görüntüleyebilirsin.</p>
+          </div>
+          <% if (currentUser && currentUser.role === 'admin') { %>
+            <a href="/admin/galeri" class="sb-btn-ghost">
+              <i class="bi bi-gear" aria-hidden="true"></i>
+              <span>Galeriyi Yönet</span>
+            </a>
+          <% } %>
+        </div>
+
+        <% if (!images || images.length === 0) { %>
+          <div class="sb-empty">
+            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+            <p class="sb-empty__text">Galeride henüz görsel yok. Yeni görseller eklendiğinde burada göreceksin.</p>
+            <% if (currentUser && currentUser.role === 'admin') { %>
+              <a href="/admin/galeri" class="sb-btn-primary mt-1">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                <span>İlk Görseli Yükle</span>
+              </a>
+            <% } %>
+          </div>
+        <% } else { %>
+          <div class="sb-gallery-grid" id="sbGalleryGrid">
+            <% images.forEach(function(img) { %>
+              <button
+                type="button"
+                class="sb-gallery-thumb"
+                data-gallery-item
+                data-full="<%= img.url %>"
+                data-title="<%= img.title %>"
+                data-description="<%= img.description %>"
+                aria-label="<%= img.title %> görselini büyüt"
+              >
+                <img src="<%= img.url %>" alt="<%= img.title %>" class="sb-gallery-thumb__img" loading="lazy">
+              </button>
+            <% }); %>
+          </div>
+
+          <% if (totalPages > 1) { %>
+            <nav class="d-flex flex-wrap align-items-center justify-content-center gap-2 mt-4" aria-label="Galeri sayfaları">
+              <% if (page > 1) { %>
+                <a href="/galeri?sayfa=<%= page - 1 %>" class="sb-filter-chip" rel="prev">
+                  <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                  <span>Önceki</span>
+                </a>
+              <% } %>
+              <% for (let p = 1; p <= totalPages; p += 1) { %>
+                <a
+                  href="/galeri?sayfa=<%= p %>"
+                  class="sb-filter-chip <%= p === page ? 'sb-filter-chip--active' : '' %>"
+                  <%= p === page ? 'aria-current="page"' : '' %>
+                ><span><%= p %></span></a>
+              <% } %>
+              <% if (page < totalPages) { %>
+                <a href="/galeri?sayfa=<%= page + 1 %>" class="sb-filter-chip" rel="next">
+                  <span>Sonraki</span>
+                  <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </a>
+              <% } %>
+            </nav>
+          <% } %>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Tam ekran görüntüleyici (public/js/gallery.js yönetir) -->
+<div id="sbLightbox" class="sb-lightbox" role="dialog" aria-modal="true" aria-label="Görsel görüntüleyici" hidden>
+  <button type="button" class="sb-lightbox__btn sb-lightbox__close" data-lightbox-close aria-label="Görüntüleyiciyi kapat">
+    <i class="bi bi-x-lg" aria-hidden="true"></i>
+  </button>
+  <button type="button" class="sb-lightbox__btn sb-lightbox__nav sb-lightbox__nav--prev" data-lightbox-prev aria-label="Önceki görsel">
+    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+  </button>
+  <figure class="sb-lightbox__figure">
+    <img id="sbLightboxImg" class="sb-lightbox__img" src="" alt="">
+    <figcaption class="sb-lightbox__caption">
+      <strong id="sbLightboxTitle" class="sb-lightbox__title"></strong>
+      <span id="sbLightboxDesc" class="sb-lightbox__desc"></span>
+      <span id="sbLightboxCount" class="sb-lightbox__count" aria-live="polite"></span>
+    </figcaption>
+  </figure>
+  <button type="button" class="sb-lightbox__btn sb-lightbox__nav sb-lightbox__nav--next" data-lightbox-next aria-label="Sonraki görsel">
+    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+  </button>
+</div>
+
+<%- include('../partials/footer') %>
