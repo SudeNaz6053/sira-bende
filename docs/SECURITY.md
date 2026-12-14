@@ -154,6 +154,7 @@ Adreste hem `:slug` hem `:id` varsa (`/calisma-alanlari/:slug/gorevler/:id`):
 - Gövde okuyucular `limit: '100kb'` ile sınırlanır.
 - CORS: sayfalar sunucuda üretildiği ve aynı origin'den geldiği için gerekmez; `cors` paketinin akıbeti 1. günde onaylanır.
 - Sunucu yalnızca `127.0.0.1` dinler (V32).
+- Statik dosyalar `/static` sanal yolundan, yüklenen dosyalar `/uploads` sanal yolundan sunulur; gerçek klasör yapısı adreste görünmez (V56).
 
 ---
 

@@ -19,13 +19,14 @@ Express sunucusu (tek süreç, 127.0.0.1:PORT)
    → visitorTracker → res.locals middleware'i → csurf (session'dan sonra)
    → routes → [isAuth / isAdmin / workspaceAccess] → validator → controller
    → Sequelize model → MySQL (sira_bende)
-   ├─ Statik: /public (css, js, img) ve /uploads (uploads/public)
+   ├─ Statik: /static (public: css, js, img) ve /uploads (uploads/public)
    ├─ Görünümler: server/views (EJS)
    └─ errorHandler (merkezi) + 404 sayfası
 ```
 
 - Frontend ve backend tek sunucudur. Sayfalar sunucuda EJS ile üretilir, bu yüzden CORS gerekmez (`cors` paketinin kaldırılması 1. günde onaya sunulacak, V36).
 - Sunucu yalnızca `127.0.0.1` dinler (V32).
+- Statik dosyalar `/static` sanal yolundan, yüklenen dosyalar `/uploads` sanal yolundan sunulur; gerçek klasör yapısı adreste görünmez (V56).
 - **Middleware sırası önemlidir:** `body okuyucular → cookie-parser → express-session → csurf → locals → rotalar`. `express-session` `csurf`'ten **önce** gelir; çünkü `csurf` gizli anahtarı session'da saklar.
 - **Korumalı rota bağlama kuralı (çift katman):** `server/app.js` içindeki "Rotalar" bölümünde en başta korumalı önek bloğu (`isAuth` ile `/profil`, `/ayarlar`, `/calisma-alanlari`, `/gorevlerim`, `/gorev-havuzu`, `/takvim` ve `isAuth + isAdmin` ile `/admin`) yer alır. **Yeni korumalı rotalar her zaman bu koruma bloğundan SONRA bağlanır ve kendi router'ında da `isAuth` / `isAdmin` kullanır (çift katman).**
 
@@ -134,7 +135,7 @@ Not: `server/app.js` bugün `public/` ve `views/` olmadan çalışır; EJS ve se
 
 ## 7. Ziyaretçi ve çevrimiçi takibi (V45)
 
-`visitorTracker` middleware'i yalnızca sayfa isteklerinde çalışır (`/public`, `/uploads` ve `favicon` hariç):
+`visitorTracker` middleware'i yalnızca sayfa isteklerinde çalışır (`/static`, `/uploads` ve `favicon` hariç):
 1. `visitor_id` cookie'si yoksa `crypto.randomUUID()` ile üretir (1 yıl, `httpOnly`, `sameSite: 'lax'`).
 2. `visitor_logs`'a `(visitor_id, bugünün tarihi)` kaydı atar; aynı gün ikinci kez eklenmez (`findOrCreate`).
 3. `user_sessions`'ta bu `visitor_id`'nin satırını bulur veya oluşturur; `last_seen_at`'i şimdi yapar ve `user_id`'yi (girişliyse) yazar.

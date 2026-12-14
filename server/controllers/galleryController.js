@@ -72,7 +72,7 @@ async function listPublicGallery(req, res) {
     page,
     totalPages,
     total,
-    pageScripts: ['/js/gallery.js'],
+    pageScripts: ['/static/js/gallery.js'],
   });
 }
 

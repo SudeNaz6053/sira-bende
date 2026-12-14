@@ -104,8 +104,8 @@ app.use(
   })
 );
 
-// 7) Statik dosyalar (/css, /js, /img -> public/ ve /uploads -> uploads/public)
-app.use(express.static(path.resolve(__dirname, '..', 'public')));
+// 7) Statik dosyalar (/static -> public/ ve /uploads -> uploads/public; gerçek klasör yapısı adreste görünmez)
+app.use('/static', express.static(path.resolve(__dirname, '..', 'public')));
 app.use('/uploads', express.static(path.resolve(__dirname, '..', 'uploads', 'public')));
 
 // Tarayıcının otomatik /favicon.ico isteği 404 sayfasına düşmesin ve konsolda hata üretmesin

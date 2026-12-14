@@ -32,7 +32,7 @@ const {
 } = require('../middleware/locals');
 
 // Maskot dosya kontrolü uygulama açılışında YALNIZCA BİR KEZ yapılır (her istekte fs çağrılmaz — Gün 4 B1).
-const MASCOT_PUBLIC_PATH = '/img/maskot.png';
+const MASCOT_PUBLIC_PATH = '/static/img/maskot.png';
 const MASCOT_DISK_PATH = path.resolve(
   __dirname,
   '..',

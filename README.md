@@ -117,7 +117,7 @@ sira-bende/
 └── docs/                  # Proje gereksinim, mimari, veritabanı, güvenlik ve sunum dokümanları
 ```
 
-> **Not:** `public` klasörü adreste kök yoldan (`/css`, `/js`, `/img`), `uploads/public` klasörü ise `/uploads` sanal yolu ile sunulur; gerçek klasör adları (`public`, `uploads/public`) adreste görünmez.
+> **Not:** Statik dosyalar `/static` sanal yolundan, yüklenen dosyalar `/uploads` sanal yolundan sunulur; gerçek klasör yapısı (`public`, `uploads/public`) adreste görünmez.
 
 ---
 
@@ -130,7 +130,7 @@ sira-bende/
 - **Güvenlik Başlıkları ve CSP (`helmet`):** `X-Powered-By` başlığı kapalıdır; sıkı İçerik Güvenlik Politikası (CSP) satır içi `<script>` çalıştırılmasını engeller ve tüm kullanıcı çıktıları EJS `<%= %>` ile otomatik escape edilir.
 - **Sunucu Taraflı Yetki ve IDOR Koruması:** Korumalı rotalar çift katmanlı `isAuth` / `isAdmin` ve çalışma alanı bazlı `workspaceAccess` ile denetlenir; kayıtlar alan ve sahiplik koşuluyla sorgulanır, üye olunmayan çalışma alanlarında varlığı gizlemek için `404` döndürülür.
 - **Dosya Yükleme Kontrolü (`multer`):** Yüklenen görseller bellekte (`memoryStorage`) boyut, uzantı/MIME tipi ve gerçek dosya imzası (**magic bytes**) kontrolünden geçirilir, ardından rastgele UUID adıyla kaydedilir.
-- **Statik Dosyalar ve Sanal Yol İzolasyonu:** Yalnızca statik varlıklar ve `/uploads` sanal yolu dışarıya açılır; sunucu kaynak kodları, `.env` dosyası ve diskteki gerçek klasör yapısı tarayıcıdan erişilemez.
+- **Statik Dosyalar ve Sanal Yol İzolasyonu:** Yalnızca `/static` ve `/uploads` sanal yolları dışarıya açılır; sunucu kaynak kodları, `.env` dosyası ve diskteki gerçek klasör yapısı tarayıcıdan erişilemez.
 
 Ayrıntılı güvenlik kuralları ve kod kontrol listesi için [docs/SECURITY.md](docs/SECURITY.md) dosyasına bakabilirsiniz.
 

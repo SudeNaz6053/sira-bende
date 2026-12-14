@@ -10,7 +10,7 @@ const { VisitorLog, UserSession } = require('../models');
  * Gizlilik ve güvenlik ilkeleri (SECURITY.md §3, §15):
  * - IP adresi veya User-Agent kesinlikle okunmaz, işlenmez ve veritabanında saklanmaz.
  * - Ziyaretçi sayacı "sb_visited=<YYYY-MM-DD>" (Europe/Istanbul) çereziyle günde 1 kez sayar.
- * - Sadece başarılı (2xx) HTML sayfa GET render'ları sayılır; statik dosyalar (/css, /js, /img,
+ * - Sadece başarılı (2xx) HTML sayfa GET render'ları sayılır; statik dosyalar (/static,
  *   /uploads, /favicon), XML (/sitemap.xml), POST istekleri, yönlendirmeler ve 4xx/5xx hata sayfaları sayılmaz.
  * - Çevrimiçi takibinde aynı oturum için veritabanına en fazla dakikada 1 kez last_seen_at yazılır.
  * - Footer sayıları her istekte ağır sorgu atmaması için 60 saniye bellekte önbelleklenir.
@@ -28,9 +28,7 @@ const UUID_V4_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const EXCLUDED_PREFIXES = [
-  '/css/',
-  '/js/',
-  '/img/',
+  '/static/',
   '/uploads/',
   '/favicon',
 ];

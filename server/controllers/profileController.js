@@ -78,7 +78,7 @@ async function renderProfile(req, res, { status = 200, errors = {}, formData = n
     profile,
     errors,
     formData: formData || { firstName: user.firstName, lastName: user.lastName },
-    pageScripts: ['/js/profile.js'],
+    pageScripts: ['/static/js/profile.js'],
   });
 }
 
