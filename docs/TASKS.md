@@ -37,8 +37,8 @@
   - **Görev Havuzu bitti:** `tasks.claimed_at` sütunu, `?alan=<slug>` çalışma alanı filtreli `GET /gorev-havuzu` sayfası, yarış durumuna (race condition) karşı tek atomik `UPDATE` çalıştıran `POST /gorev-havuzu/:id/al` (*"Sıra bende!"*) işlemi, çalışma alanı detay panosundaki *"Havuzda"* görev kartlarında *"Sıra bende!"* butonu, ana sayfa `puzzle-hero` süzülen parçasının `/gorev-havuzu` bağlantısı (`aria-label="Görev Havuzu'na git"`) ve Son Etkinlikler'de `claimed_at` tabanlı *"X havuzdan '...' görevini aldı"* olayı tamamlandı.
   - **Üst bar sadeleştirme:** `partials/topbar.ejs` içindeki üst bar arama kutusu (`GET /ara`) ve bildirim zili kaldırıldı; arama, bildirim zili ve rozetler kapsam dışı bırakıldı (`DECISIONS.md` V55).
   - **Takvim bitti:** Kütüphanesiz (`Intl.DateTimeFormat` + `Europe/Istanbul`) `server/utils/calendar.js` yardımcısı, tek sorguyla ayın görevlerini çeken ve `?yil`/`?ay`/`?kapsam`/`?gun` doğrulaması yapan `GET /takvim` sayfası (Pazartesi başlangıçlı erişilebilir `<table>`, kategori renkli görev işaretleri + `+N`, mercan gecikme işareti, soluk tamamlananlar, sağda *"Günün Görevleri"* paneli, `≤576px` dar ekranda yalnızca CSS ile açılan gün gün görev listesi) ve ana sayfa sol alt **Mini Takvim** kartı (ortak `calendar-grid.ejs` ve `calendar-task-item.ejs` partial'larıyla) tamamlandı.
-- **Kalan işler:** Son cila turu, `README.md` ve temiz veritabanıyla sunum provası.
-- **Açık iş (hocaya danışılacak):** "Beni hatırla" için manuel cookie (e-posta hatırlama) eklenmesi hocaya danışılacak.
+- **Kalan işler:** Son cila turu ve temiz veritabanıyla sunum provası (`README.md` tamamlandı).
+- **Bekleyen işler (hocaya danışılacak):** "Beni hatırla" için e-posta çerezi (manuel cookie) eklenmesi hocaya danışılacak.
 
 Her adımda bir **Test** satırı vardır. Test kullanıcıyla birlikte geçmeden adım `[x]` yapılmaz.
 
@@ -183,11 +183,11 @@ Başlamadan önce `SECURITY.md` §7, §11 ve `DATABASE.md` baştan sona okunur.
 > Not: Bu gündeki maddeler resmî 10 hoca kriterine dahil **değildir**; ek özelliktir (V54). Takvim en son yapılır.
 
 - [x] **9.1** Görev Havuzu (`tasks.claimed_at`, `assigned_to IS NULL` görev oluşturma, `?alan=<slug>` filtreli `/gorev-havuzu` listesi, çalışma alanı panosu *"Sıra bende!"* butonu, `puzzle-hero` süzülen parça bağlantısı, Son Etkinlikler `claimed_at` olayı ve yarış durumuna karşı tek atomik `UPDATE` ile *"Sıra bende!"* üstlenme işlemi). **Test:** Üstlenilen görev kullanıcıya geçer; ikinci kez alınamaz (`db:sync` ile doğrulanır).
-- [~] **9.2** ~~Site içi arama (`GET /ara?q=`)~~ — Kapsam dışı bırakıldı (`DECISIONS.md` V55).
-- [~] **9.3** ~~Bildirim zili~~ — Kapsam dışı bırakıldı (`DECISIONS.md` V55).
+- [~] **9.2** ~~Üst bardaki site içi arama (`GET /ara?q=`)~~ — Kapsam dışı bırakıldı (`topbar.ejs`'ten kaldırıldı, `DECISIONS.md` V55).
+- [~] **9.3** ~~Üst bardaki bildirim zili~~ — Kapsam dışı bırakıldı (`topbar.ejs`'ten kaldırıldı, `DECISIONS.md` V55).
 - [~] **9.4** ~~Rozetler~~ — Kapsam dışı bırakıldı (`DECISIONS.md` V55).
-- [ ] **9.5** Takvim (en son: `/takvim` ve dashboard ay görünümü + bugünün görevleri). **Test:** Görevler teslim gününde görünür.
-- [ ] **9.6** Gün sonu: seed güncellemesi, kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
+- [x] **9.5** Takvim (en son: `/takvim` ve dashboard ay görünümü + bugünün görevleri). **Test:** Görevler teslim gününde görünür.
+- [x] **9.6** Gün sonu: seed kontrolü, kod anlatımı, `SUNUM_NOTLARI.md`, commit mesajı önerisi.
 
 ---
 
@@ -196,8 +196,9 @@ Başlamadan önce `SECURITY.md` §7, §11 ve `DATABASE.md` baştan sona okunur.
 - [ ] **S.1** Bütün sayfalar 360 px, 768 px ve 1280 px'te; açık ve koyu temada kontrol edilir. **Test:** Yatay kaydırma yok, kontrast okunaklı.
 - [ ] **S.2** Boş liste mesajları (`.sb-empty`), toast'lar, onay modal'ları, 403/404/500 sayfaları ve XSS kontrolü (`<script>` içeren girdiler düz metin).
 - [ ] **S.3** Güvenlik son kontrolü: `SECURITY.md` §16 listesi bütün rotalar için işaretlenir; `npm audit` yeniden çalıştırılır (V31, V38); depoda `.env` yok.
-- [ ] **S.4** `README.md`: kurulum, `.env` açıklaması, `npm run db:sync` ve `db:seed`, demo hesapları, 10 hoca kriteri eşlemesi.
+- [x] **S.4** `README.md`: kurulum, `.env` açıklaması, `npm run db:sync` ve `db:seed`, demo hesapları, 10 hoca kriteri eşlemesi.
 - [ ] **S.5** Temiz veritabanıyla `db:sync` + `db:seed` ve baştan sona sunum provası + `SUNUM_NOTLARI.md` son gözden geçirme.
+- [ ] **S.6** _(Bekleyen — hocaya danışılacak)_ "Beni hatırla" için e-posta çerezi (manuel cookie) eklenmesi.
 
 ---
 
