@@ -207,11 +207,77 @@
             <% } %>
           </section>
 
-          <!-- 3. SATIR: Son Etkinlikler (Sol) + Maskot & Günlük Motivasyon Sözü (Sağ) -->
-          <section class="mb-4" aria-label="Son etkinlikler ve günün motivasyonu">
+          <!-- 3. SATIR: Takvim (Sol Alt) + Son Etkinlikler (Orta) + Maskot & Günlük Motivasyon Sözü (Sağ) -->
+          <section class="mb-4" aria-label="Takvim, son etkinlikler ve günün motivasyonu">
             <div class="row g-4 align-items-start">
-              <!-- Sol: Son Etkinlikler (son 5 olay) -->
-              <div class="col-12 col-lg-7 col-xl-8">
+              <!-- Sol Alt: Mini Takvim Kartı (bu ayın küçük takvimi + sağında Bugünün görevleri en fazla 3) -->
+              <div class="col-12 col-xl-5">
+                <article class="sb-card h-100 p-3 p-sm-4" aria-labelledby="dashboardCalendarHeading">
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <h2 id="dashboardCalendarHeading" class="h5 mb-0 d-flex align-items-center gap-2">
+                      <i class="bi bi-calendar3 sb-section-icon sb-section-icon--turquoise" aria-hidden="true"></i>
+                      <span>Takvim</span>
+                    </h2>
+                    <a href="/takvim" class="sb-section-link">
+                      <span>Takvime Git</span>
+                      <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                  </div>
+
+                  <% if (dashboard.miniCalendar) { %>
+                    <div class="sb-mini-cal">
+                      <!-- Sol: Bu ayın küçük takvimi (ortak partial, variant: 'mini') -->
+                      <div class="sb-mini-cal__grid">
+                        <div class="sb-mini-cal__month-label mb-2">
+                          <%= dashboard.miniCalendar.monthTitle %>
+                        </div>
+                        <%- include('partials/calendar-grid', { calendar: dashboard.miniCalendar, variant: 'mini' }) %>
+                      </div>
+
+                      <!-- Sağ: Bugünün görevleri (en fazla 3, ortak partial, compact: true) -->
+                      <div class="sb-mini-cal__today">
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                          <h3 class="sb-mini-cal__today-title mb-0">Bugünün görevleri</h3>
+                          <span class="sb-chip sb-chip--xs sb-chip--turquoise">
+                            <%= dashboard.miniCalendar.todaySummary.totalCount %>
+                          </span>
+                        </div>
+
+                        <% if (dashboard.miniCalendar.todaySummary.previewTasks.length === 0) { %>
+                          <div class="sb-empty sb-empty--compact">
+                            <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+                            <p class="sb-empty__text">
+                              Bugün için son tarihi olan görevin yok.
+                            </p>
+                            <a href="/takvim" class="sb-section-link">
+                              <span>Ay görünümünü aç</span>
+                              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </a>
+                          </div>
+                        <% } else { %>
+                          <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                            <% dashboard.miniCalendar.todaySummary.previewTasks.forEach(function(task) { %>
+                              <%- include('partials/calendar-task-item', { task: task, compact: true }) %>
+                            <% }); %>
+                          </ul>
+
+                          <% if (dashboard.miniCalendar.todaySummary.remainingCount > 0) { %>
+                            <div class="mt-2 pt-1">
+                              <a href="<%= dashboard.miniCalendar.todaySummary.href %>" class="sb-section-link">
+                                <span>+<%= dashboard.miniCalendar.todaySummary.remainingCount %> görev daha</span>
+                                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                              </a>
+                            </div>
+                          <% } %>
+                        <% } %>
+                      </div>
+                    </div>
+                  <% } %>
+                </article>
+              </div>
+
+              <!-- Orta: Son Etkinlikler (son 5 olay) -->
+              <div class="col-12 col-lg-7 col-xl-4">
                 <article class="sb-card h-100 p-3 p-sm-4" aria-labelledby="recentActivitiesHeading">
                   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                     <h2 id="recentActivitiesHeading" class="h5 mb-0 d-flex align-items-center gap-2">
@@ -279,7 +345,7 @@
               </div>
 
               <!-- Sağ: Maskot (varsa) + Mor-Gece Dağ Silüetli Günlük Motivasyon Sözü -->
-              <div class="col-12 col-lg-5 col-xl-4 d-flex flex-column gap-3">
+              <div class="col-12 col-lg-5 col-xl-3 d-flex flex-column gap-3">
                 <% if (dashboard.mascot && dashboard.mascot.exists) { %>
                   <div class="sb-card sb-mascot-card">
                     <div class="sb-mascot-card__bubble">

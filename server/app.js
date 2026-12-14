@@ -23,6 +23,7 @@ const homeRoutes = require('./routes/homeRoutes');
 const workspaceRoutes = require('./routes/workspaceRoutes');
 const myTasksRoutes = require('./routes/myTasksRoutes');
 const taskPoolRoutes = require('./routes/taskPoolRoutes');
+const calendarRoutes = require('./routes/calendarRoutes');
 const publicContentRoutes = require('./routes/publicContentRoutes');
 const questionRoutes = require('./routes/questionRoutes');
 const adminRoutes = require('./routes/adminRoutes');
@@ -168,6 +169,7 @@ app.use('/', homeRoutes);
 app.use('/calisma-alanlari', workspaceRoutes);
 app.use('/gorevlerim', myTasksRoutes);
 app.use('/gorev-havuzu', taskPoolRoutes);
+app.use('/takvim', calendarRoutes);
 app.use('/', publicContentRoutes); // /duyurular, /duyurular/:slug, /sss (herkese açık)
 app.use('/', questionRoutes); // /sorular, /sorular/sor, /sorular/:slug, cevap ve silme rotaları
 app.use('/admin', adminRoutes); // isAuth + isAdmin router içinde de tekrarlanır

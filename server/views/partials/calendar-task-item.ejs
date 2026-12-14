@@ -1,0 +1,95 @@
+<%#
+  Ortak takvim görev satırı partial'ı:
+  - GET /takvim sağdaki "Günün Görevleri" panelinde (compact: false)
+  - GET /takvim dar ekran (<=576px) ayın gün gün listesinde (compact: false)
+  - GET / ana sayfa mini takvim kartındaki "Bugünün görevleri" bölümünde (compact: true)
+  Satır içi style="" kullanılmaz; tamamlanmış görevler soluk (.sb-cal-task--done) gösterilir.
+%><%
+  const isCompact = typeof compact === 'boolean' && compact;
+  const rowClasses = [
+    'sb-inner-row',
+    'sb-cal-task',
+    task.workspace.categoryMeta.cssClass,
+  ];
+  if (isCompact) {
+    rowClasses.push('sb-cal-task--compact');
+  }
+  if (task.isCompleted) {
+    rowClasses.push('sb-cal-task--done');
+  } else if (task.isOverdue) {
+    rowClasses.push('sb-cal-task--overdue');
+  }
+%>
+<li class="<%= rowClasses.join(' ') %>">
+  <% if (isCompact) { %>
+    <div class="d-flex align-items-start gap-2">
+      <span
+        class="sb-cal-marker sb-cal-marker--lg <%= task.workspace.categoryMeta.cssClass %> <%= task.isCompleted ? 'sb-cal-marker--done' : '' %> mt-1"
+        aria-hidden="true"
+      ></span>
+      <div class="sb-cal-task__body">
+        <div class="sb-cal-task__title"><%= task.title %></div>
+        <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+          <a
+            href="/calisma-alanlari/<%= task.workspace.slug %>"
+            class="sb-task-card__ws-link sb-cal-task__ws"
+          >
+            <i class="bi <%= task.workspace.categoryMeta.icon %>" aria-hidden="true"></i>
+            <span><%= task.workspace.name %></span>
+          </a>
+          <% if (task.isOverdue) { %>
+            <span class="sb-chip sb-chip--xs sb-chip--coral">Gecikti</span>
+          <% } else if (task.isCompleted) { %>
+            <span class="sb-chip sb-chip--xs sb-chip--green">Tamamlandı</span>
+          <% } else { %>
+            <span class="sb-chip sb-chip--xs <%= task.difficultyMeta.chipClass %>">
+              <%= task.difficultyMeta.label %>
+            </span>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  <% } else { %>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+      <a
+        href="/calisma-alanlari/<%= task.workspace.slug %>"
+        class="sb-task-card__ws-link"
+      >
+        <i class="bi <%= task.workspace.categoryMeta.icon %>" aria-hidden="true"></i>
+        <span><%= task.workspace.name %></span>
+      </a>
+
+      <div class="d-flex flex-wrap align-items-center gap-1">
+        <% if (task.isOverdue) { %>
+          <span class="sb-chip sb-chip--xs sb-chip--coral">
+            <i class="bi bi-alarm" aria-hidden="true"></i>
+            <span>Gecikti</span>
+          </span>
+        <% } %>
+        <span class="sb-chip sb-chip--xs <%= task.statusMeta.chipClass %>">
+          <%= task.statusMeta.label %>
+        </span>
+      </div>
+    </div>
+
+    <div class="sb-cal-task__title mb-2"><%= task.title %></div>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <span class="sb-chip sb-chip--xs <%= task.difficultyMeta.chipClass %>">
+        <%= task.difficultyMeta.label %> · +<%= task.difficultyMeta.points %> puan
+      </span>
+
+      <div class="sb-cal-task__assignee">
+        <% if (task.assignee) { %>
+          <%- include('avatar', { person: task.assignee, size: 'xs', title: '', decorative: true }) %>
+          <span class="sb-cal-task__assignee-name"><%= task.assignee.displayName %></span>
+        <% } else { %>
+          <a href="/gorev-havuzu" class="sb-cal-task__pool-link">
+            <i class="bi bi-puzzle" aria-hidden="true"></i>
+            <span>Havuzda</span>
+          </a>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+</li>

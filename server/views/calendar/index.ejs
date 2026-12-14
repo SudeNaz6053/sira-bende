@@ -1,0 +1,223 @@
+<%- include('../partials/head') %>
+
+<div class="sb-layout">
+  <%- include('../partials/sidebar') %>
+
+  <div class="sb-main-area">
+    <%- include('../partials/topbar') %>
+    <%- include('../partials/toast') %>
+
+    <main class="sb-content">
+      <div class="container-fluid px-0">
+        <!-- Sayfa Başlığı ve Kapsam Çipleri (?kapsam=benim | tum) -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h1 class="h2 mb-1">Takvim</h1>
+            <p class="sb-text-muted mb-0">
+              Son tarihi yaklaşan görevlerini aylık görünümde takip et, güne tıklayarak detayları incele.
+            </p>
+          </div>
+
+          <nav class="d-flex flex-wrap align-items-center gap-2" aria-label="Takvim kapsamı">
+            <% scopeChips.forEach(function(chip) { %>
+              <% const isActiveScope = calendar.scope === chip.key; %>
+              <a
+                href="<%= chip.href %>"
+                class="sb-filter-chip <%= isActiveScope ? 'sb-filter-chip--active' : '' %>"
+                <%= isActiveScope ? 'aria-current="page"' : '' %>
+              >
+                <i class="bi <%= chip.icon %>" aria-hidden="true"></i>
+                <span><%= chip.label %></span>
+              </a>
+            <% }); %>
+          </nav>
+        </div>
+
+        <div class="row g-4 align-items-start">
+          <!-- SOL SÜTUN: Ay Takvimi (Geniş ekranda tablo, <=576px dar ekranda gün gün liste) -->
+          <div class="col-12 col-xl-8">
+            <section class="sb-card sb-cal-card p-3 p-sm-4" aria-labelledby="calendarMonthHeading">
+              <!-- Ay Gezinme Üst Çubuğu (Önceki Ay / Başlık / Sonraki Ay + Bugün) -->
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                  <% if (calendar.nav.prevDisabled) { %>
+                    <span
+                      class="sb-icon-btn sb-icon-btn--disabled"
+                      aria-disabled="true"
+                      aria-label="<%= calendar.nav.prevLabel %>"
+                    >
+                      <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    </span>
+                  <% } else { %>
+                    <a
+                      href="<%= calendar.nav.prevHref %>"
+                      class="sb-icon-btn text-decoration-none"
+                      aria-label="<%= calendar.nav.prevLabel %>"
+                    >
+                      <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    </a>
+                  <% } %>
+
+                  <h2 id="calendarMonthHeading" class="h4 mb-0 px-1 sb-cal-month-title">
+                    <%= calendar.monthTitle %>
+                  </h2>
+
+                  <% if (calendar.nav.nextDisabled) { %>
+                    <span
+                      class="sb-icon-btn sb-icon-btn--disabled"
+                      aria-disabled="true"
+                      aria-label="<%= calendar.nav.nextLabel %>"
+                    >
+                      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </span>
+                  <% } else { %>
+                    <a
+                      href="<%= calendar.nav.nextHref %>"
+                      class="sb-icon-btn text-decoration-none"
+                      aria-label="<%= calendar.nav.nextLabel %>"
+                    >
+                      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </a>
+                  <% } %>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <span class="sb-chip">
+                    <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                    <span>Bu ay <%= calendar.monthTaskCount %> görev</span>
+                  </span>
+                  <a href="<%= calendar.nav.todayHref %>" class="sb-btn-ghost btn-sm py-1 px-3">
+                    <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                    <span>Bugün</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Masaüstü & Tablet (>576px): Erişilebilir Ay Tablosu -->
+              <div class="sb-cal-desktop-wrap">
+                <%- include('../partials/calendar-grid', { calendar: calendar, variant: 'full' }) %>
+
+                <!-- Renk ve İşaret Açıklaması (Legend) -->
+                <div class="sb-cal-legend mt-3 pt-3 border-top">
+                  <span class="sb-cal-legend__item">
+                    <span class="sb-cal-legend__today-box" aria-hidden="true"></span>
+                    <span>Bugün</span>
+                  </span>
+                  <span class="sb-cal-legend__item">
+                    <span class="sb-cal-day__overdue sb-cal-legend__dot" aria-hidden="true"></span>
+                    <span>Gecikmiş görev</span>
+                  </span>
+                  <span class="sb-cal-legend__item">
+                    <span class="sb-cal-marker sb-cat-proje" aria-hidden="true"></span>
+                    <span>Kategori rengi</span>
+                  </span>
+                  <span class="sb-cal-legend__item">
+                    <span class="sb-cal-marker sb-cat-proje sb-cal-marker--done" aria-hidden="true"></span>
+                    <span>Tamamlandı (soluk)</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Dar Ekran (<=576px): Sadece CSS ile açılan, aynı veriden üretilmiş gün gün görev listesi -->
+              <div class="sb-cal-mobile-list" aria-label="<%= calendar.monthTitle %> görev listesi">
+                <% if (calendar.daysWithTasks.length === 0) { %>
+                  <div class="sb-empty">
+                    <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+                    <p class="sb-empty__text">
+                      <%= calendar.monthTitle %> ayında son tarihi belirlenmiş görev bulunmuyor.
+                    </p>
+                    <% if (memberWorkspaceCount === 0) { %>
+                      <a href="/calisma-alanlari/yeni" class="sb-btn-primary btn-sm mt-1">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                        <span>Çalışma Alanı Oluştur</span>
+                      </a>
+                    <% } else { %>
+                      <a href="/gorevlerim" class="sb-btn-ghost btn-sm mt-1">
+                        <span>Görevlerime Git</span>
+                      </a>
+                    <% } %>
+                  </div>
+                <% } else { %>
+                  <% calendar.daysWithTasks.forEach(function(dayItem) { %>
+                    <div class="sb-cal-mobile-day <%= dayItem.isToday ? 'sb-cal-mobile-day--today' : '' %>">
+                      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <h3 class="h6 fw-bold mb-0">
+                          <%= dayItem.fullLabel %>
+                          <span class="sb-text-muted fw-normal">· <%= dayItem.weekdayLong %></span>
+                        </h3>
+                        <div class="d-flex align-items-center gap-1">
+                          <% if (dayItem.isToday) { %>
+                            <span class="sb-chip sb-chip--xs sb-chip--turquoise">Bugün</span>
+                          <% } %>
+                          <% if (dayItem.hasOverdue) { %>
+                            <span class="sb-chip sb-chip--xs sb-chip--coral">Gecikme</span>
+                          <% } %>
+                        </div>
+                      </div>
+                      <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        <% dayItem.tasks.forEach(function(task) { %>
+                          <%- include('../partials/calendar-task-item', { task: task, compact: false }) %>
+                        <% }); %>
+                      </ul>
+                    </div>
+                  <% }); %>
+                <% } %>
+              </div>
+            </section>
+          </div>
+
+          <!-- SAĞ SÜTUN: Seçili "Günün Görevleri" Paneli (seçili gün yoksa bugün) -->
+          <div class="col-12 col-xl-4">
+            <aside class="sb-card sb-cal-panel p-3 p-sm-4" aria-labelledby="selectedDayHeading">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                <h2 id="selectedDayHeading" class="h5 mb-0 d-flex align-items-center gap-2">
+                  <i class="bi bi-calendar2-day sb-section-icon sb-section-icon--turquoise" aria-hidden="true"></i>
+                  <span>Günün Görevleri</span>
+                </h2>
+                <% if (calendar.selectedDay.isToday) { %>
+                  <span class="sb-chip sb-chip--xs sb-chip--turquoise">Bugün</span>
+                <% } %>
+              </div>
+
+              <p class="sb-text-muted small mb-3">
+                <strong><%= calendar.selectedDay.fullLabel %></strong> · <%= calendar.selectedDay.weekdayLong %>
+              </p>
+
+              <% if (calendar.selectedDay.tasks.length === 0) { %>
+                <div class="sb-empty">
+                  <i class="bi bi-puzzle sb-empty__icon" aria-hidden="true"></i>
+                  <p class="sb-empty__text">
+                    <% if (calendar.selectedDay.isToday) { %>
+                      Bugün için son tarihi olan görev bulunmuyor.
+                    <% } else { %>
+                      Seçili günde son tarihi olan görev bulunmuyor.
+                    <% } %>
+                  </p>
+                  <% if (memberWorkspaceCount === 0) { %>
+                    <a href="/calisma-alanlari/yeni" class="sb-btn-primary btn-sm mt-1">
+                      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                      <span>İlk Çalışma Alanını Oluştur</span>
+                    </a>
+                  <% } else { %>
+                    <a href="/calisma-alanlari" class="sb-btn-ghost btn-sm mt-1">
+                      <i class="bi bi-grid" aria-hidden="true"></i>
+                      <span>Çalışma Alanlarıma Git</span>
+                    </a>
+                  <% } %>
+                </div>
+              <% } else { %>
+                <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                  <% calendar.selectedDay.tasks.forEach(function(task) { %>
+                    <%- include('../partials/calendar-task-item', { task: task, compact: false }) %>
+                  <% }); %>
+                </ul>
+              <% } %>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

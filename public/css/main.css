@@ -3414,3 +3414,463 @@ body.sb-lightbox-open {
   font-size: 0.52rem;
   vertical-align: middle;
 }
+
+
+/* ==========================================================================
+   Gün 9 (2. Kısım) — Takvim (/takvim Ay Görünümü, Dar Ekran Gün Listesi
+   ve Dashboard Mini Takvim Kartı)
+   - Satır içi style="" kullanılmaz (Helmet sıkı CSP uyumu).
+   - Koyu ve açık temada >= 4.5:1 metin kontrastı.
+   ========================================================================== */
+
+.sb-cal-card:hover,
+.sb-cal-panel:hover {
+  transform: none;
+}
+
+.sb-cal-month-title {
+  text-transform: capitalize;
+  font-weight: 800;
+}
+
+.sb-icon-btn--disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Gerçek <table> yerleşimi */
+.sb-cal-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+}
+
+.sb-cal-table--full {
+  border-spacing: 0.38rem;
+}
+
+.sb-cal-table--mini {
+  border-spacing: 0.16rem;
+}
+
+.sb-cal-th {
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sb-text-muted);
+  padding: 0.25rem 0.1rem 0.4rem;
+  user-select: none;
+}
+
+.sb-cal-table--mini .sb-cal-th {
+  font-size: 0.69rem;
+  padding: 0.1rem 0 0.28rem;
+}
+
+.sb-cal-th--weekend {
+  color: var(--sb-link);
+}
+
+.sb-cal-td {
+  padding: 0;
+  vertical-align: top;
+}
+
+.sb-cal-td--empty {
+  border-radius: 12px;
+  background: transparent;
+}
+
+/* Ay tablosu gün hücresi bağlantısı */
+.sb-cal-day {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 4.5rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--sb-subcard-border);
+  background: var(--sb-subcard-bg);
+  color: var(--sb-text);
+  text-decoration: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sb-cal-day:hover,
+.sb-cal-day:focus-visible {
+  background: var(--sb-card-bg-hover);
+  border-color: var(--sb-purple);
+  color: var(--sb-text);
+}
+
+/* Bugün: belirgin çerçeve */
+.sb-cal-day--today {
+  border: 2px solid var(--sb-turquoise);
+  box-shadow: 0 0 0 2px rgba(46, 196, 182, 0.22);
+}
+
+[data-theme="light"] .sb-cal-day--today {
+  border-color: #167c72;
+  box-shadow: 0 0 0 2px rgba(22, 124, 114, 0.18);
+}
+
+/* Seçili gün */
+.sb-cal-day--selected {
+  background: rgba(99, 81, 232, 0.26);
+  border-color: var(--sb-purple);
+  box-shadow: inset 0 0 0 1px rgba(174, 163, 255, 0.45);
+}
+
+[data-theme="light"] .sb-cal-day--selected {
+  background: rgba(99, 81, 232, 0.13);
+  border-color: #4834d4;
+  box-shadow: inset 0 0 0 1px rgba(72, 52, 212, 0.28);
+}
+
+/* Hem bugün hem seçiliyse turkuaz dış çerçeve + seçili mor zemin birlikte korunur */
+.sb-cal-day--today.sb-cal-day--selected {
+  border-color: var(--sb-turquoise);
+  box-shadow: 0 0 0 2px rgba(46, 196, 182, 0.28), inset 0 0 0 1px var(--sb-purple);
+}
+
+[data-theme="light"] .sb-cal-day--today.sb-cal-day--selected {
+  border-color: #167c72;
+  box-shadow: 0 0 0 2px rgba(22, 124, 114, 0.22), inset 0 0 0 1px #4834d4;
+}
+
+.sb-cal-day__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.sb-cal-day__num {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-cal-day--today .sb-cal-day__num {
+  font-weight: 800;
+  color: #7bf2e6;
+}
+
+[data-theme="light"] .sb-cal-day--today .sb-cal-day__num {
+  color: #0f5e56;
+}
+
+.sb-cal-day--all-done .sb-cal-day__num {
+  opacity: 0.72;
+}
+
+/* Küçük mercan "gecikme" işareti */
+.sb-cal-day__overdue {
+  width: 0.52rem;
+  height: 0.52rem;
+  border-radius: 50%;
+  background-color: var(--sb-coral);
+  box-shadow: 0 0 0 2px rgba(255, 122, 89, 0.26);
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+[data-theme="light"] .sb-cal-day__overdue {
+  background-color: #d64527;
+  box-shadow: 0 0 0 2px rgba(214, 69, 39, 0.20);
+}
+
+/* Gün hücresindeki görev işaretleri (en fazla 3 kategori renkli işaret + fazlası için +N) */
+.sb-cal-day__markers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.24rem;
+  margin-top: 0.45rem;
+}
+
+.sb-cal-marker {
+  width: 0.56rem;
+  height: 0.56rem;
+  border-radius: 50%;
+  background-color: var(--sb-cat-1, var(--sb-purple));
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.sb-cal-marker--lg {
+  width: 0.62rem;
+  height: 0.62rem;
+}
+
+/* Tamamlanmış görev işareti soluk */
+.sb-cal-marker--done {
+  opacity: 0.35;
+}
+
+.sb-cal-day__more {
+  font-size: 0.69rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--sb-text-muted);
+  margin-left: 0.08rem;
+}
+
+/* Takvim alt açıklaması (Legend) */
+.sb-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.15rem;
+  font-size: 0.8rem;
+  color: var(--sb-text-muted);
+}
+
+.sb-cal-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sb-cal-legend__today-box {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 4px;
+  border: 2px solid var(--sb-turquoise);
+  display: inline-block;
+}
+
+[data-theme="light"] .sb-cal-legend__today-box {
+  border-color: #167c72;
+}
+
+.sb-cal-legend__dot {
+  box-shadow: none;
+}
+
+/* Sağdaki "Günün Görevleri" paneli ve görev satırları */
+.sb-cal-task {
+  padding: 0.72rem 0.85rem;
+}
+
+.sb-cal-task--compact {
+  padding: 0.55rem 0.7rem;
+}
+
+.sb-cal-task--overdue {
+  border-left: 3px solid var(--sb-coral);
+}
+
+/* Tamamlanmış görevler soluk */
+.sb-cal-task--done {
+  opacity: 0.64;
+}
+
+.sb-cal-task--done .sb-cal-task__title {
+  text-decoration: line-through;
+  color: var(--sb-text-muted);
+}
+
+.sb-cal-task__body {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.sb-cal-task__title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--sb-text);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.sb-cal-task--compact .sb-cal-task__title {
+  font-size: 0.85rem;
+}
+
+.sb-cal-task__ws {
+  max-width: 100%;
+}
+
+.sb-cal-task__assignee {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.sb-cal-task__assignee-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--sb-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 12rem;
+}
+
+.sb-cal-task__pool-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sb-link);
+  text-decoration: none;
+}
+
+.sb-cal-task__pool-link:hover,
+.sb-cal-task__pool-link:focus-visible {
+  color: var(--sb-link-hover);
+  text-decoration: underline;
+}
+
+/* Dar ekran (<=576px) ay tablosu yerine gün gün görev listesi (sadece CSS ile) */
+.sb-cal-mobile-list {
+  display: none;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.sb-cal-mobile-day {
+  padding: 0.8rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid var(--sb-subcard-border);
+  background: var(--sb-kanban-bg);
+}
+
+.sb-cal-mobile-day--today {
+  border: 1.5px solid var(--sb-turquoise);
+}
+
+[data-theme="light"] .sb-cal-mobile-day--today {
+  border-color: #167c72;
+}
+
+@media (max-width: 576px) {
+  .sb-cal-desktop-wrap {
+    display: none;
+  }
+
+  .sb-cal-mobile-list {
+    display: flex;
+  }
+}
+
+/* Ana Sayfa (Dashboard) Mini Takvim Kartı */
+.sb-mini-cal {
+  display: grid;
+  grid-template-columns: minmax(176px, 204px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 575.98px) {
+  .sb-mini-cal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1359.98px) {
+  .sb-mini-cal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sb-mini-cal__grid {
+  padding: 0.55rem;
+  border-radius: 14px;
+  border: 1px solid var(--sb-subcard-border);
+  background: var(--sb-subcard-bg);
+}
+
+.sb-mini-cal__month-label {
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: capitalize;
+  color: var(--sb-text);
+}
+
+.sb-cal-day--mini {
+  min-height: 1.9rem;
+  padding: 0.16rem 0.1rem;
+  border-radius: 8px;
+  border-width: 1px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12rem;
+  background: transparent;
+  border-color: transparent;
+}
+
+.sb-cal-day--mini .sb-cal-day__num {
+  font-size: 0.75rem;
+  line-height: 1.1;
+}
+
+.sb-cal-day--mini.sb-cal-day--today {
+  border: 1.75px solid var(--sb-turquoise);
+  box-shadow: none;
+  background: rgba(46, 196, 182, 0.12);
+}
+
+[data-theme="light"] .sb-cal-day--mini.sb-cal-day--today {
+  border-color: #167c72;
+  background: rgba(22, 124, 114, 0.10);
+}
+
+.sb-cal-mini-dot {
+  width: 0.34rem;
+  height: 0.34rem;
+  border-radius: 50%;
+  background-color: var(--sb-purple);
+  display: block;
+}
+
+.sb-cal-mini-dot--overdue {
+  background-color: var(--sb-coral);
+}
+
+[data-theme="light"] .sb-cal-mini-dot--overdue {
+  background-color: #d64527;
+}
+
+.sb-cal-mini-dot--done {
+  opacity: 0.38;
+}
+
+.sb-cal-mini-dot--none {
+  background-color: transparent;
+}
+
+.sb-mini-cal__today {
+  min-width: 0;
+}
+
+.sb-mini-cal__today-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--sb-text);
+}
+
+.sb-empty--compact {
+  padding: 1.15rem 0.85rem;
+  gap: 0.4rem;
+}
+
+.sb-empty--compact .sb-empty__icon {
+  font-size: 1.55rem;
+}
+
+.sb-empty--compact .sb-empty__text {
+  font-size: 0.84rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-cal-day {
+    transition: none;
+  }
+}

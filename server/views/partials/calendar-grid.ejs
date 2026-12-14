@@ -1,0 +1,102 @@
+<%#
+  Ortak aylık takvim tablosu partial'ı (hem GET /takvim sayfasında hem de GET / ana sayfa mini takvim kartında kullanılır).
+  Parametreler:
+    - calendar: buildMonthCalendarData() çıktısı
+    - variant: 'full' | 'mini'
+  Güvenlik / CSP / Erişilebilirlik:
+    - Gerçek <table> ve <th scope="col"> kullanılır.
+    - Her gün bağlantısında Türkçe aria-label (ör. "14 Aralık 2026, 2 görev") bulunur.
+    - Satır içi style="" veya onclick="" kesinlikle yoktur.
+%><%
+  const isMini = typeof variant === 'string' && variant === 'mini';
+%>
+<table class="sb-cal-table <%= isMini ? 'sb-cal-table--mini' : 'sb-cal-table--full' %>">
+  <caption class="visually-hidden">
+    <%= calendar.monthTitle %> görev takvimi
+  </caption>
+  <thead>
+    <tr>
+      <% calendar.weekdayHeaders.forEach(function(wd) { %>
+        <th
+          scope="col"
+          abbr="<%= wd.long %>"
+          class="sb-cal-th <%= wd.isWeekend ? 'sb-cal-th--weekend' : '' %>"
+        >
+          <span aria-hidden="true"><%= wd.short %></span>
+          <span class="visually-hidden"><%= wd.long %></span>
+        </th>
+      <% }); %>
+    </tr>
+  </thead>
+  <tbody>
+    <% calendar.weeks.forEach(function(week) { %>
+      <tr>
+        <% week.forEach(function(cell) { %>
+          <% if (!cell.inMonth) { %>
+            <td class="sb-cal-td sb-cal-td--empty" aria-hidden="true"></td>
+          <% } else { %>
+            <%
+              const dayClasses = ['sb-cal-day'];
+              if (isMini) {
+                dayClasses.push('sb-cal-day--mini');
+              }
+              if (cell.isToday) {
+                dayClasses.push('sb-cal-day--today');
+              }
+              if (!isMini && cell.isSelected) {
+                dayClasses.push('sb-cal-day--selected');
+              }
+              if (cell.allCompleted) {
+                dayClasses.push('sb-cal-day--all-done');
+              }
+            %>
+            <td class="sb-cal-td">
+              <a
+                href="<%= cell.href %>"
+                class="<%= dayClasses.join(' ') %>"
+                aria-label="<%= cell.ariaLabel %>"
+                <%= (!isMini && cell.isSelected) || (isMini && cell.isToday) ? 'aria-current="date"' : '' %>
+              >
+                <% if (isMini) { %>
+                  <span class="sb-cal-day__num"><%= cell.day %></span>
+                  <% if (cell.totalCount > 0) { %>
+                    <span
+                      class="sb-cal-mini-dot <%= cell.hasOverdue ? 'sb-cal-mini-dot--overdue' : (cell.allCompleted ? 'sb-cal-mini-dot--done' : '') %>"
+                      aria-hidden="true"
+                    ></span>
+                  <% } else { %>
+                    <span class="sb-cal-mini-dot sb-cal-mini-dot--none" aria-hidden="true"></span>
+                  <% } %>
+                <% } else { %>
+                  <span class="sb-cal-day__top">
+                    <span class="sb-cal-day__num"><%= cell.day %></span>
+                    <% if (cell.hasOverdue) { %>
+                      <span
+                        class="sb-cal-day__overdue"
+                        title="Gecikmiş görev var"
+                        aria-hidden="true"
+                      ></span>
+                    <% } %>
+                  </span>
+
+                  <% if (cell.totalCount > 0) { %>
+                    <span class="sb-cal-day__markers" aria-hidden="true">
+                      <% cell.markers.forEach(function(marker) { %>
+                        <span
+                          class="sb-cal-marker <%= marker.categoryCssClass %> <%= marker.isCompleted ? 'sb-cal-marker--done' : '' %>"
+                        ></span>
+                      <% }); %>
+                      <% if (cell.extraCount > 0) { %>
+                        <span class="sb-cal-day__more">+<%= cell.extraCount %></span>
+                      <% } %>
+                    </span>
+                  <% } %>
+                <% } %>
+              </a>
+            </td>
+          <% } %>
+        <% }); %>
+      </tr>
+    <% }); %>
+  </tbody>
+</table>

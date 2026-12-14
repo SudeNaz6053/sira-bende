@@ -23,6 +23,7 @@ const {
   isTaskOverdue,
 } = require('../utils/taskHelpers');
 const { getDailyQuote } = require('../utils/quotes');
+const { loadUserCalendarData } = require('../utils/calendar');
 const { buildPublicUrl } = require('./../middleware/upload');
 const { getUserWorkspaceCards } = require('../controllers/workspaceController');
 const {
@@ -378,6 +379,7 @@ async function getUserDashboardData(userId) {
     recentCreatedTasks,
     recentClaimedTasks,
     recentCompletedTasks,
+    miniCalendarResult,
     community,
   ] = await Promise.all([
     workspaceCardsPromise,
@@ -386,6 +388,11 @@ async function getUserDashboardData(userId) {
     recentCreatedTasksPromise,
     recentClaimedTasksPromise,
     recentCompletedTasksPromise,
+    loadUserCalendarData(numericUserId, {
+      query: { kapsam: 'benim' },
+      preloadedWorkspaceIds: memberWorkspaceIds,
+      referenceDate: now,
+    }),
     getCommunityHighlights(),
   ]);
 
@@ -524,6 +531,7 @@ async function getUserDashboardData(userId) {
     workspaces: workspaceCards,
     totalWorkspaceCount,
     reminderTask,
+    miniCalendar: miniCalendarResult.calendar,
     recentActivities,
     dailyQuote: getDailyQuote(now),
     mascot: {
